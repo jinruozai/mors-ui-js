@@ -1,0 +1,68 @@
+# Mors UI JS
+
+Framework-free DOM controls for websites, games and engine editors. Native ES modules, TypeScript declarations, no runtime dependencies. [中文](./README.md) · [MIT](./LICENSE)
+
+![Interactive tree example](./docs/preview.png)
+
+## Try the examples
+
+```sh
+git clone https://github.com/jinruozai/mors-ui-js.git
+cd mors-ui-js
+npm run dev
+```
+
+Use Node 22 or later. Open [the catalog](http://127.0.0.1:4173/) and press `/` to search by function name. Each control has a live example and a copyable snippet. The catalog labels are in Chinese.
+
+## Install from GitHub
+
+```sh
+npm install git+https://github.com/jinruozai/mors-ui-js.git
+```
+
+This example uses a bundler that supports CSS imports.
+
+```js
+import { panel, vectorInput, toggle } from 'mors-ui-js/standard'
+import { fileTree } from 'mors-ui-js/editor'
+import 'mors-ui-js/style.css'
+
+const position = vectorInput({
+  label: 'Position',
+  value: [0, 0],
+  step: 1,
+  precision: 2,
+  onChange: (value, axis) => console.log('preview', value, axis),
+  onCommit: (value) => console.log('commit', value),
+})
+
+document.body.append(
+  panel([
+    fileTree({
+      label: 'Files',
+      expanded: ['root'],
+      items: [
+        { id: 'root', label: 'Assets', selectable: false, children: [{ id: 'sky', label: 'sky.svg' }] },
+      ],
+    }),
+    position,
+    toggle({ label: 'Visible', value: true }),
+  ]),
+)
+```
+
+For a plain HTML page, serve `src/` unchanged, link `./src/style.css` and import from `./src/standard/index.js` using a module script. Components return DOM nodes. No framework mount or global installation is required.
+
+| Entry                                 | Purpose                                                                                 |
+| ------------------------------------- | --------------------------------------------------------------------------------------- |
+| [standard](./src/standard/index.d.ts) | Forms, number scrubbing, vectors, tree navigation, layout, dialogs                      |
+| [game](./src/game/index.d.ts)         | Lens tabs, analog stick, abilities, status meter, slide to confirm                      |
+| [editor](./src/editor/index.d.ts)     | Scene and file tree adapters, property inspector, console, animation and gradient tools |
+
+The root exports the standard controls plus `standard`, `game` and `editor` namespaces. For partial CSS use `standard.css` first, then the optional `game.css` or `editor.css`. Override `--mors-accent` and other theme variables on a container.
+
+See [the composition example](./examples/composition.js) for a shared selection model. Drag a number or axis horizontally, hold Shift for coarse adjustment, Ctrl or Command for precision, or press Escape to cancel. Programmatic `setValue` updates are silent. Trees support single selection, search and keyboard navigation. Rows are created on first expansion. Long expanded lists are not virtualized.
+
+This is a modern browser library. The host supplies file access, persistence and the playback clock. The [full studio demo](./examples/studio.html) includes project-specific behaviors beyond the package exports.
+
+Run `npm ci`, `npx playwright install chromium` and `npm test` for type checking and browser tests.

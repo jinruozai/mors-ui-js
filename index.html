@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#0c0d14" />
+    <title>Mors UI JS · 组件文档</title>
+    <link rel="icon" href="./docs/mark.svg" />
+    <link rel="stylesheet" href="./src/style.css" />
+    <link rel="stylesheet" href="./docs/site.css" />
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <linearGradient id="mapPaper" x2=".3" y2="1">
+          <stop stop-color="#d9fff2" />
+          <stop offset="1" stop-color="#63cacf" />
+        </linearGradient>
+        <linearGradient id="packCloth" x2=".2" y2="1">
+          <stop stop-color="#e5d9ff" />
+          <stop offset="1" stop-color="#9975ed" />
+        </linearGradient>
+        <linearGradient id="prizeGold" x2=".25" y2="1">
+          <stop stop-color="#fff6b5" />
+          <stop offset=".5" stop-color="#ffd06b" />
+          <stop offset="1" stop-color="#f08a47" />
+        </linearGradient>
+        <symbol id="i-map" viewBox="0 0 24 24">
+          <g stroke="#18263c" stroke-width="1.15">
+            <path fill="url(#mapPaper)" d="m2 6 6-2 8 2 6-2v14l-6 2-8-2-6 2Z" />
+            <path fill="#448aaa" stroke="none" d="M8 4.7 16 6.6v12.7L8 17.4Z" />
+            <path
+              fill="none"
+              stroke="#ecffff"
+              stroke-width="1.4"
+              stroke-dasharray="1 2.3"
+              d="M4.6 15.7Q6 12 9 14t4 0"
+            />
+            <path
+              fill="#ff967e"
+              d="M15.5 13.6S10.4 9.1 10.4 6a5.1 5.1 0 1 1 10.2 0c0 3.1-5.1 7.6-5.1 7.6Z"
+            />
+            <circle fill="#fff8dd" stroke="none" cx="15.5" cy="5.9" r="2" />
+          </g>
+        </symbol>
+        <symbol id="i-pack" viewBox="0 0 24 24">
+          <path
+            stroke="#e2cfff"
+            stroke-width="1.8"
+            d="M9 5V3a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 3v2"
+          />
+          <g stroke="#281e48" stroke-width="1.15">
+            <rect x="1" y="11" width="22" height="9" rx="2.5" fill="#9574d8" />
+            <rect x="4" y="4" width="16" height="18" rx="4" fill="url(#packCloth)" />
+            <path d="M4.5 9.5h15M7 20v-4q0-2 2-2h6q2 0 2 2v4" fill="#7351b8" />
+            <rect x="10" y="8" width="4" height="4.6" rx="1" fill="#ffdb8f" />
+            <path d="M9 16.6h6M7.5 6.5h4" stroke="#fff4ff" />
+          </g>
+        </symbol>
+        <symbol id="i-trophy" viewBox="0 0 24 24">
+          <path stroke="#f4bb60" stroke-width="2" d="M6 5H2q0 7 6.5 7M18 5h4q0 7-6.5 7" />
+          <g stroke="#42233b" stroke-width="1">
+            <path
+              fill="url(#prizeGold)"
+              d="M5 2.5h14c0 8-2 11.8-5.8 12.5v3h2.3a2 2 0 0 1 2 2v1H6.5v-1a2 2 0 0 1 2-2h2.3v-3C7 14.3 5 10.5 5 2.5Z"
+            />
+            <path
+              fill="#ae5d39"
+              stroke="none"
+              d="m12 4.7 1.2 2.45 2.7.4-1.95 1.9.45 2.7L12 10.9l-2.4 1.25.45-2.7-1.95-1.9 2.7-.4z"
+            />
+            <path d="M5 2.8h14M7 21h10" stroke="#fff0aa" stroke-width="1.5" />
+          </g>
+        </symbol>
+      </defs></svg
+    ><svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <linearGradient id="ice" x2=".74" y2="1">
+          <stop stop-color="#fff" />
+          <stop offset=".3" stop-color="#92f8ff" />
+          <stop offset=".61" stop-color="#958dff" />
+          <stop offset="1" stop-color="#eaafff" />
+        </linearGradient>
+        <linearGradient id="violet" x2=".2" y2="1">
+          <stop stop-color="#ffe8ff" />
+          <stop offset=".34" stop-color="#b8a8ff" />
+          <stop offset="1" stop-color="#6041de" />
+        </linearGradient>
+        <linearGradient id="gold" x2=".6" y2="1">
+          <stop stop-color="#fff8c5" />
+          <stop offset=".5" stop-color="#ffc176" />
+          <stop offset="1" stop-color="#c56548" />
+        </linearGradient>
+        <radialGradient id="night">
+          <stop stop-color="#564994" />
+          <stop offset="1" stop-color="#18152d" />
+        </radialGradient>
+        <symbol id="star" viewBox="0 0 24 24">
+          <path
+            fill="currentColor"
+            stroke="none"
+            d="M12 0Q14 10 24 12 14 14 12 24 10 14 0 12 10 10 12 0"
+          />
+        </symbol>
+        <symbol id="heart" viewBox="0 0 24 24">
+          <path d="M12 21C9 19 2 14 2 8.7 2 3.8 8 1 12 6c4-5 10-2.2 10 2.7C22 14 15 19 12 21Z" />
+        </symbol>
+        <symbol id="sparkles" viewBox="0 0 24 24">
+          <use href="#star" width="19" height="19" y="4" />
+          <use href="#star" x="14" width="10" height="10" />
+          <use href="#star" width="6" height="6" x="17" y="15" />
+        </symbol>
+        <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4" /></symbol>
+        <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4V20L20 12Z" /></symbol>
+        <symbol id="reload" viewBox="0 0 24 24"><path d="M4 5v6h6M4 10a8.4 8.4 0 1 1 .8 6" /></symbol>
+        <symbol id="arrow" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></symbol>
+        <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5 11-11" stroke-width="2.8" /></symbol>
+        <symbol id="add" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" /></symbol>
+        <symbol id="subtr" viewBox="0 0 24 24"><path d="M5 12h14" /></symbol>
+        <symbol id="user" viewBox="0 0 24 24">
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4 21v-2c0-6 16-6 16 0v2" />
+        </symbol>
+        <symbol id="chat" viewBox="0 0 24 24">
+          <path
+            d="M8 19H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-5l-5 3zM7 10h10M7 14h6"
+          />
+        </symbol>
+        <symbol id="layers" viewBox="0 0 24 24">
+          <path d="m2 8 10-5 10 5-10 5zm0 5 10 5 10-5M2 17l10 5 10-5" />
+        </symbol>
+        <symbol id="info" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 11v5M12 7.7v.1" />
+        </symbol>
+        <symbol id="moon" viewBox="0 0 64 64">
+          <path
+            d="M36 6A26 26 0 1 0 58 39Q22 51 36 6"
+            fill="url(#gold)"
+            stroke="#fff0b0"
+            stroke-width="1.6"
+          />
+          <path d="M13 36Q10 20 28 12Q13 23 13 36" fill="#fffbe3" />
+          <use href="#star" width="22" height="22" x="34" y="9" color="#fff1b0" />
+          <use href="#star" width="9" height="9" x="44" y="30" color="#fff" />
+        </symbol>
+        <symbol id="gem" viewBox="0 0 64 64">
+          <g stroke-linejoin="round" stroke="#bdeaff" stroke-width="1.6">
+            <path d="m5 44 1-22 15 10 8 24z" fill="#5875d3" />
+            <path d="m39 36 21-15-3 25-25 13z" fill="#8f76fd" />
+            <path d="M18 23 32 2 46 23 40 50 32 61 23 50Z" fill="url(#ice)" />
+          </g>
+          <path d="m32 3 5 21-5 35-5-34z" fill="#93e8ff" />
+          <path d="m19 23 9 2 4-22z" fill="white" />
+          <path d="m37 24 8-1-13 36z" fill="#5f60c8" />
+          <path d="m32 59 5-35-10 1z" fill="#8297ff" />
+          <path d="m6 23 8 17 7-8zM59 22 48 42l-6-7z" fill="#98f6ff" />
+          <path d="m14 40 15 16-7-21zM48 42 33 58l21-13z" fill="#bda5ff" />
+          <use href="#star" x="38" y="10" width="16" height="16" color="white" />
+        </symbol>
+        <symbol id="bolt" viewBox="0 0 64 64">
+          <path
+            d="M36 4 10 37h17l-4 23 31-37H35l7-19Z"
+            fill="url(#ice)"
+            stroke="#e4ffff"
+            stroke-width="2.3"
+            stroke-linejoin="round"
+          />
+          <path d="M36 4 10 37l16-7z" fill="white" />
+        </symbol>
+        <symbol id="planet" viewBox="0 0 64 64">
+          <circle cx="32" cy="32" r="21" fill="url(#violet)" stroke="#e4d7ff" stroke-width="2" />
+          <path d="M12 33C-20 70 85 22 50 17" stroke="#ffe2b0" stroke-width="4" fill="none" />
+          <use href="#star" width="15" height="15" x="18" y="15" color="white" />
+        </symbol>
+      </defs>
+    </svg>
+    <header>
+      <a class="brand" href="#tree"><img src="./docs/mark.svg" alt="" />Mors UI <b>JS</b></a>
+      <nav aria-label="组件分类">
+        <a href="#tree" data-area="standard">标准</a><a href="#lensTabs" data-area="game">游戏</a
+        ><a href="#sceneTree" data-area="editor">编辑器</a>
+      </nav>
+      <div class="links">
+        <a href="./examples/composition.html">组合示例 ↗</a
+        ><a href="./examples/studio.html">完整示例 ↗</a
+        ><a aria-label="GitHub 仓库" href="https://github.com/jinruozai/mors-ui-js"
+          ><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+            <path
+              d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.26.8-.58v-2.3c-3.34.7-4.04-1.42-4.04-1.42-.55-1.4-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.84 2.8 1.3 3.48 1a2.6 2.6 0 0 1 .77-1.62C7.13 17.21 4.3 16.2 4.3 11.6c0-1.32.47-2.4 1.24-3.23-.13-.3-.54-1.53.12-3.2 0 0 1-.33 3.3 1.22a11.6 11.6 0 0 1 6 0c2.3-1.55 3.3-1.22 3.3-1.22.66 1.67.25 2.9.12 3.2a4.66 4.66 0 0 1 1.24 3.23c0 4.6-2.83 5.61-5.52 5.91.43.37.81 1.09.81 2.22v3.4c0 .32.22.7.82.58A12 12 0 0 0 12 .3Z"
+            /></svg
+        ></a>
+      </div>
+    </header>
+    <div class="shell">
+      <aside>
+        <label class="search"
+          ><span id="loupe"></span
+          ><input id="find" type="search" placeholder="搜索组件" aria-label="搜索组件" /><kbd
+            >/</kbd
+          ></label
+        >
+        <div id="catalog"></div>
+      </aside>
+      <main>
+        <div class="crumb">
+          <button id="drawer" aria-label="组件目录">☰</button><span id="area"></span><span> / </span
+          ><span id="section"></span>
+        </div>
+        <h1><span id="title"></span> <code id="name"></code></h1>
+        <p id="intro"></p>
+        <section class="show">
+          <div class="bar">
+            <strong>交互预览</strong>
+            <div id="modes"></div>
+            <button id="reset" title="重置预览" aria-label="重置预览"></button>
+          </div>
+          <div id="preview"></div>
+        </section>
+        <section class="source">
+          <div class="bar">
+            <strong>使用示例</strong><code>JavaScript</code><button id="copy">复制代码</button>
+          </div>
+          <pre><code id="source"></code></pre>
+        </section>
+        <div class="bottom">
+          <a id="types" href="./src/standard/index.d.ts">参数类型 ↗</a
+          ><a href="./examples/composition.html">组合示例 ↗</a
+          ><a href="./examples/settings.html">网站示例 ↗</a
+          ><a href="./examples/studio.html#editor">场景编辑器 ↗</a
+          ><a href="./examples/studio.html#animation">动画编辑器 ↗</a>
+        </div>
+      </main>
+    </div>
+    <template id="artboard">
+      <div class="artboard">
+        <svg class="sky" viewBox="0 0 420 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="dusk" x2="0" y2="1">
+              <stop stop-color="#131729" />
+              <stop offset=".58" stop-color="#343262" />
+              <stop offset="1" stop-color="#9270ad" />
+            </linearGradient>
+            <radialGradient id="haze">
+              <stop stop-color="#69e2ff" stop-opacity=".33" />
+              <stop offset="1" stop-color="#7b8ff5" stop-opacity="0" />
+            </radialGradient>
+            <pattern id="stars" width="157" height="135" patternUnits="userSpaceOnUse">
+              <path
+                d="M18 9h.2m96 63h.3M28 74h.2M36 98h.2m37-63h.1M134 43h.1m-5 76h.2"
+                stroke="#d4e0ff"
+                stroke-width="1.7"
+                stroke-linecap="round"
+              />
+              <use href="#star" x="38" y="45" width="7" height="7" color="#dfd5ff" />
+            </pattern>
+          </defs>
+          <path fill="url(#dusk)" d="M0 0H420V360H0Z" />
+          <circle cx="210" cy="172" r="170" fill="url(#haze)" />
+          <path fill="url(#stars)" opacity=".83" d="M0 0H420V288H0Z" />
+          <path
+            fill="#44396c"
+            d="m0 190 33-24 43 64 39-27 36 33 24-15 59 26 63-65 25 12 46-64 52 63V360H0Z"
+          />
+          <path fill="#8876bd" d="m368 130-46 64 26-9 9 12 4-28 20 4ZM33 166l43 64-35-32-11 6Z" />
+          <path fill="#24244a" d="M0 154 80 257l30-11 42 35 78-18 76-36 19 11 95-69v191H0Z" />
+          <path
+            fill="#13172c"
+            d="M0 211 40 245 122 270 185 292 242 280 300 268 343 244 420 218V360H0Z"
+          />
+          <path fill="#191e3c" d="m118 270 92-23 92 23-19 90H143Z" />
+          <ellipse cx="210" cy="269" rx="93" ry="17" fill="#353a67" stroke="#8a82e0" />
+          <ellipse cx="210" cy="269" rx="73" ry="11" fill="#272b53" stroke="#92cefa" stroke-width="2" />
+          <ellipse cx="210" cy="269" rx="47" ry="6" fill="#76b3ff" opacity=".25" />
+          <path d="m204 295 6-4 6 4-6 10ZM180 292l4 6 4-5-4-3Zm52 1 4 5 4-6-4-2Z" fill="#afc6ff" />
+        </svg>
+        <svg class="subject" viewBox="0 0 64 64" aria-hidden="true"><use href="#gem" /></svg>
+        <div class="assetLabel"><span></span><small></small></div>
+      </div>
+    </template>
+    <script type="module" src="./docs/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,162 @@
+.morsLayout.morsAnchors {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  width: 116px;
+  height: 116px;
+  gap: 0;
+  border-radius: 16px;
+  background: #0e101a;
+  border: 1px solid var(--mors-line);
+  box-shadow: inset 0 1px 5px #07061280;
+}
+.morsAnchors:before {
+  content: '';
+  position: absolute;
+  inset: 16.667%;
+  border: 1px dashed #bcc2fa52;
+  background:
+    linear-gradient(#b3b8ee24, #b3b8ee24) center / 1px 100% no-repeat,
+    linear-gradient(#b3b8ee24, #b3b8ee24) center / 100% 1px no-repeat;
+}
+.morsAnchors button {
+  position: relative;
+  border: 0;
+  background: none;
+  border-radius: 12px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.morsAnchors button:after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+  background: #565870;
+  box-shadow: 0 0 0 3px #10121b;
+  transition: var(--mors-feedback);
+}
+.morsAnchors button:hover:after {
+  background: #c4c5ed;
+  box-shadow: 0 0 0 5px #9aacf62e;
+}
+.morsAnchors [aria-pressed='true']:after {
+  background: white;
+  box-shadow:
+    0 0 0 4px #998bff,
+    0 0 18px 3px #8174ed91;
+}
+.morsGraph,
+.morsGradient {
+  position: relative;
+  border-radius: 10px;
+  background-color: #10111a;
+  box-shadow:
+    0 0 0 1px var(--mors-line),
+    inset 0 1px 4px #04061054;
+}
+.morsGraph {
+  flex: 1;
+  margin: 8px;
+  height: 104px;
+  background-image:
+    linear-gradient(#b8b9f111 1px, transparent 1px),
+    linear-gradient(90deg, #b8b9f111 1px, transparent 1px);
+  background-size: 25% 25%;
+}
+.morsGraph svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+}
+.morsGuide {
+  stroke: #a4a3dc9c;
+  stroke-dasharray: 3 3;
+}
+.morsBezier {
+  stroke: #b6b3ff;
+  stroke-width: 2.25;
+  stroke-linecap: round;
+}
+.morsGraph .morsPoint {
+  cursor: move;
+  background: #9ce9f6;
+  width: 13px;
+  height: 13px;
+  touch-action: none;
+}
+.morsGraph .morsPoint:last-child {
+  background: #ffb8db;
+}
+.morsCurve .morsButton.compact {
+  height: 27px;
+  font-size: 12px;
+}
+.morsGradient {
+  height: 30px;
+  margin: 4px 13px 0;
+  cursor: copy;
+}
+.morsGradient .morsPoint {
+  top: 100%;
+  background-image: none;
+  border: 2px solid #f9f9ffbf;
+  touch-action: pan-y;
+}
+.morsGradient .morsPoint[aria-pressed='true'] {
+  border-color: white;
+  box-shadow:
+    0 0 0 2px #181922,
+    0 0 0 3px #c5b9ff,
+    0 0 14px #ada8ffab;
+  z-index: 1;
+}
+.morsColorTools input[type='color'] {
+  padding: 2px;
+  width: 32px;
+  flex: none;
+  cursor: pointer;
+}
+.morsColorTools input[type='color']::-webkit-color-swatch-wrapper {
+  padding: 1px;
+}
+.morsColorTools input[type='color']::-webkit-color-swatch {
+  border-radius: 5px;
+  border: none;
+}
+.morsColorTools output {
+  flex: 1;
+  text-align: center;
+  font:
+    12px ui-monospace,
+    monospace;
+}
+.morsColorTools .morsNumber {
+  width: 60px;
+}
+.morsColorTools .morsButton.iconOnly {
+  flex: none;
+}
+.morsAnchors button:disabled,
+.morsPoint:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+@media (prefers-reduced-motion: reduce) {
+  .morsNumber .morsAxis,
+  .morsKnob,
+  .morsPoint,
+  .morsAnchors button:after,
+  .morsSuggestions [role='option'] {
+    transition: none;
+  }
+}
+
+.morsCurve:has(:disabled),
+.morsGradientInput:has(input:disabled),
+.morsAnchors:has(:disabled) {
+  pointer-events: none;
+  opacity: 0.5;
+}

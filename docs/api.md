@@ -1,0 +1,141 @@
+# 组件索引
+
+在项目中运行 `npm run dev`，打开[交互文档](http://127.0.0.1:4173/)。本文使用以下导入方式。类型声明是完整的参数表。
+
+```js
+import * as MorsUI from 'mors-ui-js'
+import { game, editor } from 'mors-ui-js'
+import 'mors-ui-js/style.css'
+```
+
+## 标准控件
+
+[标准 API](../src/standard/index.d.ts) · [游戏 API](../src/game/index.d.ts) · [编辑器 API](../src/editor/index.d.ts)
+
+| 目的                   | 创建函数                          | 主要参数                                                                              |
+| ---------------------- | --------------------------------- | ------------------------------------------------------------------------------------- |
+| 执行动作               | `button`                          | `label`、`tone`、`icon`、`iconOnly`、`disabled`、`busy`、`onClick`                    |
+| 切换选中               | `button`                          | 传入 `pressed: true` 或 `false` 开启切换，`onChange` 接收布尔值                       |
+| 文本、搜索、数值输入   | `input`                           | `type`、`placeholder`、`value`、`min`、`max`、`step`、`onChange`                      |
+| 多行输入               | `textarea`                        | `rows`、`value`、`placeholder`、`onChange`                                            |
+| 下拉、单选组、分段选择 | `select`、`radioGroup`、`segment` | `options`、`value`、`onChange`。选项可传字符串或 `{label, value}`，原生下拉返回字符串 |
+| 开关、复选框           | `toggle`、`check`                 | `label`、`value`、`onChange`                                                          |
+| 滑杆                   | `slider`                          | `min`、`max`、`step`、`value`、`unit`、`orientation`、`boxed`、`onChange`、`onCommit` |
+| 进度                   | `progress`                        | `value` 在 0 到 100 之间，后续用 `MorsUI.paintProgress(node, value)` 更新             |
+| 滑动确认               | `game.slide`                      | `label`、`done`、`onConfirm`。拖到 90% 后松手确认，键盘可用空格或回车                 |
+| 横排、纵排、面板       | `row`、`stack`、`panel`           | 第一个参数是子节点数组，第二个参数可传 `gap`、`wrap`、`label`                         |
+
+表单回调接收新值和触发控件。业务页面自己管理数据、持久化和异步操作。加载、选中、禁用采用 `aria-busy`、`aria-pressed`、原生 `disabled`。进入加载态时同时禁用重复提交。
+
+## 从基础库组合检查器
+
+开关、单值滑杆和向量分别由 `toggle`、`slider` 和 `vectorInput` 创建。尺寸通过 `size` 控制。属性行通过 `onChange` 更新预览，`onCommit` 写入撤销历史。外部选择变化时，用控件节点的 `setValue(value)` 同步显示，不触发修改回调。
+
+```js
+const visible = MorsUI.toggle({ label: '可见', size: 'compact', value: true })
+const angle = MorsUI.slider({
+  label: '旋转',
+  size: 'compact',
+  min: -180,
+  max: 180,
+  value: 0,
+  step: 1,
+  unit: '°',
+  boxed: true,
+})
+const position = MorsUI.vectorInput({
+  label: '位置',
+  value: [0, 0],
+  size: 'compact',
+  step: 1,
+  precision: 2,
+})
+document.querySelector('#settings').append(MorsUI.stack([position, angle, visible]))
+position.setValue([18.5, -6])
+```
+
+- 滑杆默认横向，`orientation: 'vertical'` 切换为纵向。数值默认行内显示，`boxed: true` 显示为输入框，两种都能横拖。
+- 画廊开关在通用开关上保留透镜动效。检查器用紧凑样式。进入「组件参数」可以独立预览标准、紧凑和大号尺寸。
+- 独立数值用 `numberInput`，设置 `inline: true` 可放在预览画面或工具栏。传入 `dragLabel` 指向额外的标题节点，标题也能起拖。原生 `input({ type: 'number' })` 默认启用拖动，传 `scrub: false` 可关闭。
+
+## 数值编辑
+
+在「数值」里试用浮点数、联动向量和双端滑杆，在「编辑器」里拖动检查器、2D 预览左下角的坐标或缩放值。位置按像素调节，允许两位小数。动画中的时间和帧号可以拖动定位，时长可单独调整。
+
+```js
+const gain = MorsUI.numberInput({
+  label: '增益',
+  min: -24,
+  max: 12,
+  value: 0,
+  step: 0.1,
+  precision: 2,
+  suffix: 'dB',
+  size: 'compact',
+  onChange: (value) => preview(value),
+  onCommit: (value) => save(value),
+})
+document.querySelector('#settings').append(gain)
+```
+
+- 鼠标移到数字、轴名或单位上会变成左右调节光标。水平移动达到 3 px 开始拖动，向右增加，向左减少。每像素对应一个 `step`。Shift 放大 10 倍，Ctrl 或 ⌘ 缩小到十分之一。
+- 单击选中数字。Enter 或失焦提交，Esc 恢复。上下方向键按步长微调。整数用 `precision: 0`，需要细调小数时留足精度。例如步长为 0.01 时，三位小数可以保留 0.001 的微调。
+- `onChange(value, input)` 更新预览，取消拖动时也会通知恢复。用 `onCommit(value, input)` 写入历史。需要跟踪拖动边界时，`onEdit({ phase, initialValue, value })` 提供 `begin / update / commit / cancel`。每次拖动只在松手时提交一次，回到起点按取消处理。不要在两个提交回调里重复写历史。
+- `numberInput` 返回包含原生输入框的容器。给已有数字框增加拖动时，调用 `MorsUI.bindNumber(input, { step: 0.01, precision: 3 })`。保留原有 `input` 和 `change` 监听器，范围从原生 `min`、`max` 读取。
+- 单位只负责显示，数值保持原始单位。示例中 `value: 50, suffix: '%'` 表示 50%。数值框的 `label` 用于读屏，外部标题由面板布局决定。
+
+## 复合控件
+
+| 函数                   | 示例参数                                                                  | 操作和返回值                                                                                                                                               |
+| ---------------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `vectorInput`          | `{ value: [1, 1.5, 2], linked: true, step: .01, precision: 2 }`           | 默认轴名 X、Y、Z、W，可传 `labels` 和逐轴 `bounds`。省略 `linked` 隐藏联动开关。联动以编辑开始时的比例计算，起始轴为零时使用相同增量。回调接收数组和轴索引 |
+| `rangeSlider`          | `{ value: [20, 78], min: 0, max: 100, unit: ' m' }`                       | 双端不交叉，支持轨道点击、拖动、方向键和 Home / End。返回升序数值对                                                                                        |
+| `combobox`             | `{ options: ['Node2D', 'Sprite2D'], value: 'Sprite2D' }`                  | 输入过滤，上下键和回车选择，Esc 或失焦恢复。也接受 `{label,value}` 选项，返回选项值                                                                        |
+| `tagInput`             | `{ value: ['Player'], max: 12 }`                                          | 回车或逗号添加，自动去重，输入为空时退格移除末项。返回字符串数组                                                                                           |
+| `editor.gradientInput` | `{ value: { stops: [{pos:0,color:'#71e1ec'},{pos:1,color:'#ffbad6'}] } }` | 单击色带插入，拖动或输入百分比定位，色块改色，至少保留两个色标。返回按位置排序的 `{stops}`，位置为 0 到 1，颜色为六位十六进制 RGB                          |
+| `editor.curveInput`    | `{ value: [.34, .06, .58, .92] }`                                         | 三次贝塞尔曲线，拖动控制点或用方向键调整，返回归一化的 `[x1,y1,x2,y2]`。可传 `presets` 名称到控制点数组的映射                                              |
+| `editor.anchorPicker`  | `{ value: 4 }`                                                            | 九宫格从左上到右下依次为 0 至 8。回调接收索引和归一化 `[x,y]`                                                                                              |
+
+在「组件参数」中，渐变、曲线、区间、标签和锚点可直接修改预览，代码跟随更新。复制的表达式包含初始值，项目的数据绑定和持久化由调用方提供。
+
+## 样式约定
+
+- 操作层级由 `tone` 指定。主要操作用 `primary`，普通操作用 `secondary`，工具栏和弱操作用 `quiet`，清空或删除用 `danger`。
+- `size` 独立设置密度。按钮与单行输入使用 `compact` 30px、`regular` 40px、`large` 48px。触屏把后两档调整为 44px 和 52px。滑杆轨道、图标和开关有各自的视觉尺寸。
+- 只显示图标时仍要提供 `label`。内置图标有 `star`、`check`、`right`、`add`、`close`、`search`、`reload`、`save`、`play`、`pause`、`remove`。其他图标可传页面内的 SVG symbol ID。
+- 在面板父级覆盖 `--mors-accent`、`--mors-pane`、`--mors-line`、`--mors-rim` 或 `--mors-s`、`--mors-m`、`--mors-l`。布局间距优先使用 4px 的倍数。
+- 主要动作使用柔光边缘。输入框聚焦时原位提亮，工具栏用轻量按钮。滑动和切换使用短暂的位移和回弹，静止的通用控件无需持续刷新。
+
+## 树和导航
+
+- `tree({ items, expanded, value, label, onChange, onToggle })` 返回树根节点。每一项有唯一字符串 `id` 和 `label`，还可提供 `children`、`selectable`、`icon` 和 `title`。分支设为 `selectable: false` 后点击标题即可展开。默认可选分支通过箭头展开。
+- `setValue(id)` 静默选择，`getValue()` 读取选中 ID。调用 `reveal(id, {focus: true})` 展开并定位。如果筛选条件隐藏了目标，先调用 `setFilter('')`。清除过滤会恢复之前的展开状态。
+- `setItems(items)` 替换数据并保留仍存在的 ID。`setExpanded(ids)` 和 `getExpanded()` 管理展开状态。`refresh(id)` 重新生成单行的展示内容。层级变化请用 `setItems`。
+- `renderIcon(item)` 接受内置图标名称或节点。`renderLabel(item)` 可返回文本或节点。`renderAction(item)` 返回独立操作区。每次渲染都应返回新的节点。
+- ↑ ↓ 移动焦点，← 收起或回到父项，→ 展开或进入子项，Home / End 跳至首尾，Enter 或空格选中。焦点和选择分离。输入名称前缀可在可见行中查找。
+- `tabs` 的内容可以是节点或首次选中时调用的函数。`disclosure` 通过原生 details 折叠。`toolbar` 提供方向键切换。`split` 的值是第一块面板占用的百分比。`dialog` 返回原生对话框，插入文档后再调用 `showModal()`。
+- `colorInput` 使用原生 RGB 拾色器。卸载正在显示选项浮层的 `combobox` 时调用 `destroy()` 关闭浮层并移除控件。
+
+## 游戏
+
+| 接口            | 数据约定                                                                                        |
+| --------------- | ----------------------------------------------------------------------------------------------- |
+| `game.lensTabs` | 非空 `items`，每项提供 `label`、`value` 和可选图标。用左右键切换，支持 `getValue` 和 `setValue` |
+| `game.joystick` | `onChange([x, y])` 返回单位圆内坐标。右和下为正。松开归零，可通过 `deadZone` 调整死区           |
+| `game.ability`  | `cooldown` 使用毫秒，触发时调用 `onUse`。用 `reset()` 结束冷却                                  |
+| `game.meter`    | `max` 为正数，`setValue` 同步当前值                                                             |
+| `game.slide`    | 通过拖动或键盘确认，成功时调用 `onConfirm`                                                      |
+
+## 编辑器
+
+| 接口                   | 数据约定                                                                                                                                                                                                    |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `editor.fileTree`      | 沿用标准树的数据和方法，未指定图标时按分支和叶子选择文件夹或文件图标                                                                                                                                        |
+| `editor.sceneTree`     | 节点可含 `visible`。眼睛按钮触发 `onVisibilityChange(id, visible, item)`。用 `setVisible(id, visible)` 同步数据                                                                                             |
+| `editor.inspector`     | `groups[].fields` 中每个字段有唯一 `key`。支持 `toggle / number / vector / slider / select / text / color / custom`。回调接收键、当前值、属性快照，`setValue(patch)` 只更新传入的字段，`setFilter` 过滤属性 |
+| `editor.propertyField` | 单行属性控件。详见[扩展指南](./architecture.md)                                                                                                                                                             |
+| `editor.consolePanel`  | `log(message, level)` 追加纯文本，`clear()` 清空。默认级别为 info、warn、error，保留最多 500 条                                                                                                             |
+| `editor.timeline`      | `duration`、`value` 和 `tracks[].keys` 使用秒，关键帧需升序且相邻至少间隔一个 `step`。外部时钟调用 `setValue(seconds)`，编辑后回调 `onKeyChange(trackIndex, keyIndex, seconds, keys)`                       |
+| `editor.stateGraph`    | 节点中心使用 0 到 1 的 x、y 坐标，边由两个节点 ID 组成。`onChange(id)` 报告选择，`onMove(id, point)` 提交位置                                                                                               |
+
+渐变、曲线、锚点的返回值见上方复合控件表。

@@ -1,0 +1,837 @@
+import { icon, element, size, layout, dragSession, scaleFor, decimalPlaces, bounded } from '../core.js'
+function bindToggle(el, change) {
+  el.addEventListener('click', () => {
+    const next = el.getAttribute('aria-pressed') !== 'true'
+    el.setAttribute('aria-pressed', String(next))
+    change?.(next, el)
+  })
+  return el
+}
+function button(opt = {}) {
+  const tone = ['primary', 'secondary', 'quiet', 'danger'].includes(opt.tone) ? opt.tone : 'secondary'
+  const el = size(element('button', 'morsButton ' + tone), opt)
+  el.type = 'button'
+  if (opt.busy) {
+    el.disabled = true
+    el.setAttribute('aria-busy', 'true')
+  }
+  if (opt.icon || opt.busy) el.append(icon(opt.busy ? 'reload' : opt.icon))
+  if (opt.iconOnly) el.classList.add('iconOnly')
+  else el.append(opt.label || '')
+  if (opt.iconOnly && opt.label && !opt.title) el.title = opt.label
+  if (opt.pressed != null) {
+    el.setAttribute('aria-pressed', String(opt.pressed))
+    bindToggle(el, opt.onChange)
+  }
+  if (opt.onClick) el.addEventListener('click', opt.onClick)
+  return el
+}
+function input(opt = {}) {
+  const el = size(element('input', 'morsField'), opt)
+  el.type = opt.type || 'text'
+  el.placeholder = opt.placeholder || ''
+  for (const key of ['min', 'max', 'step', 'value']) if (opt[key] != null) el[key] = opt[key]
+  if (el.type === 'number' && opt.scrub !== false) {
+    bindNumber(el, { ...opt, host: el })
+  } else if (opt.onChange)
+    el.addEventListener('input', () =>
+      opt.onChange(el.type === 'number' ? el.valueAsNumber : el.value, el),
+    )
+  return el
+}
+function textarea(opt = {}) {
+  const el = size(element('textarea', 'morsField'), opt)
+  el.rows = opt.rows ?? 3
+  el.placeholder = opt.placeholder || ''
+  el.value = opt.value || ''
+  if (opt.onChange) el.addEventListener('input', () => opt.onChange(el.value, el))
+  return el
+}
+function select(opt = {}) {
+  const el = size(element('select', 'morsField'), opt)
+  for (const item of opt.options || []) {
+    const option = new Option(item.label ?? item, item.value ?? item)
+    option.disabled = !!item.disabled
+    el.add(option)
+  }
+  if (opt.value != null) el.value = opt.value
+  if (opt.onChange) el.addEventListener('change', () => opt.onChange(el.value, el))
+  return el
+}
+function choice(opt, control) {
+  const label = size(element('label', 'morsChoice'), opt)
+  const title = element('span', 'morsLabel')
+  title.textContent = opt.label || ''
+  label.append(title, control)
+  return label
+}
+function toggle(opt = {}) {
+  const control = size(element('input', 'morsSwitch'), opt)
+  control.type = 'checkbox'
+  control.checked = !!opt.value
+  control.setAttribute('role', 'switch')
+  const row = choice(opt, control)
+  row.setValue = (value) => {
+    control.checked = !!value
+  }
+  control.addEventListener('change', () => {
+    opt.onChange?.(control.checked, control)
+    opt.onCommit?.(control.checked, control)
+  })
+  return row
+}
+function paintRange(control, value, unit = '%', out = control.nextElementSibling) {
+  const start = Number(control.min) || 0,
+    stop = control.max === '' ? 100 : Number(control.max)
+  const fill = stop === start ? 0 : ((value - start) / (stop - start)) * 100
+  control.style.setProperty('--fill', Math.min(100, Math.max(0, fill)) + '%')
+  const next = value + unit
+  if (out?.matches('.morsNumber')) out.setValue(Number(value))
+  else if (out && out.textContent !== next) out.textContent = next
+}
+function slider(opt = {}) {
+  const control = size(element('input', 'morsRange'), opt)
+  control.type = 'range'
+  control.min = opt.min ?? 0
+  control.max = opt.max ?? 100
+  control.step = opt.step ?? 1
+  if (opt.value != null) control.value = opt.value
+  const row = size(element('div', 'morsChoice morsSlider'), opt)
+  const label = element('span', 'morsLabel')
+  label.textContent = opt.label || ''
+  const numeric = numberInput({
+    size: 'compact',
+    inline: !opt.boxed,
+    label: (opt.label || '数值') + ' · 数值',
+    dragLabel: label,
+    disabled: opt.disabled,
+    value: control.valueAsNumber,
+    min: +control.min,
+    max: +control.max,
+    step: +control.step,
+    precision: opt.precision,
+    suffix: opt.unit ?? '%',
+    onEdit: opt.onEdit,
+    onCancel: opt.onCancel,
+    onChange(value) {
+      control.value = value
+      paint()
+      opt.onChange?.(control.valueAsNumber, control)
+    },
+    onCommit() {
+      numeric.setValue(control.valueAsNumber)
+      opt.onCommit?.(control.valueAsNumber, control)
+    },
+  })
+  function paint() {
+    paintRange(control, control.value, '', null)
+  }
+  row.setValue = (value) => {
+    if (control.valueAsNumber !== value) control.value = value
+    numeric.setValue(control.valueAsNumber)
+    paint()
+  }
+  row.append(label, control, numeric)
+  if (opt.orientation === 'vertical') row.classList.add('morsVertical')
+  control.addEventListener('input', () => {
+    row.setValue(control.valueAsNumber)
+    opt.onChange?.(control.valueAsNumber, control)
+  })
+  control.addEventListener('change', () => opt.onCommit?.(control.valueAsNumber, control))
+  paint()
+  return row
+}
+function segment(opt = {}) {
+  const entries = opt.options || [],
+    buttons = entries.map((entry, i) => {
+      const key = entry.value ?? entry
+      const el = button({
+        label: entry.label ?? entry,
+        size: opt.size || 'compact',
+        tone: 'quiet',
+        icon: entry.icon,
+        disabled: opt.disabled || entry.disabled,
+      })
+      el.setAttribute('aria-pressed', opt.value != null ? opt.value === key : i === 0)
+      el.addEventListener('click', () => {
+        buttons.forEach((btn) => btn.setAttribute('aria-pressed', btn === el))
+        opt.onChange?.(key, el)
+      })
+      el.addEventListener('keydown', (event) => {
+        if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return
+        event.preventDefault()
+        const enabled = buttons.filter((b) => !b.disabled)
+        const next =
+          enabled[
+            (enabled.indexOf(el) + (event.key === 'ArrowLeft' ? -1 : 1) + enabled.length) %
+              enabled.length
+          ]
+        if (!next) return
+        next.focus()
+        next.click()
+      })
+      return el
+    })
+  return layout('segment', buttons, opt)
+}
+function check(opt = {}) {
+  const control = size(element('input'), opt)
+  control.type = opt.radio ? 'radio' : 'checkbox'
+  if (opt.name) control.name = opt.name
+  control.checked = !!opt.value
+  if (opt.onChange) control.addEventListener('change', () => opt.onChange(control.checked, control))
+  const row = size(element('label', 'morsCheck'), opt)
+  const mark = element('span')
+  mark.append(icon('check'))
+  row.append(control, mark, opt.label || '')
+  return row
+}
+let groupID = 0
+function radioGroup(opt = {}) {
+  const name = opt.name || 'mors-radio-' + ++groupID
+  const items = (opt.options || []).map((item, i) => {
+    const value = item.value ?? item
+    return check({
+      radio: true,
+      label: item.label ?? item,
+      size: opt.size,
+      name,
+      disabled: opt.disabled || item.disabled,
+      value: opt.value != null ? opt.value === value : i === 0,
+      onChange: (on, control) => {
+        if (on) opt.onChange?.(value, control)
+      },
+    })
+  })
+  return layout('stack', items, { label: opt.label, gap: 4 })
+}
+function paintProgress(el, value) {
+  const n = Math.round(Math.max(0, Math.min(100, Number(value) || 0)))
+  if (el.getAttribute('role') === 'progressbar') el.setAttribute('aria-valuenow', n)
+  el.querySelector('output').textContent = n + '%'
+  el.querySelector('i').style.transform = 'scaleX(' + n / 100 + ')'
+}
+function progress(opt = {}) {
+  const el = size(element('div', 'morsProgress'), opt),
+    title = element('span'),
+    track = element('span', 'morsMeter')
+  el.setAttribute('role', 'progressbar')
+  el.setAttribute('aria-valuemin', '0')
+  el.setAttribute('aria-valuemax', '100')
+  title.append(opt.label || '', element('output'))
+  track.append(element('i'))
+  el.append(title, track)
+  paintProgress(el, opt.value)
+  return el
+}
+function bindNumber(field, opt = {}) {
+  if (field.closest('.morsNumber')) return field.closest('.morsNumber')
+  const step = Math.abs(Number(opt.step ?? field.step)) || 1
+  const precision = bounded(opt.precision ?? (step >= 1 ? 0 : Math.max(3, decimalPlaces(step))), 0, 10)
+  const normal = (n) =>
+    bounded(
+      Number(n.toFixed(precision)),
+      field.min === '' ? -Infinity : Number(field.min),
+      field.max === '' ? Infinity : Number(field.max),
+    )
+  const read = () => (Number.isFinite(field.valueAsNumber) ? field.valueAsNumber : 0)
+  const host = opt.host || element('span', 'morsField morsNumber')
+  if (!opt.host) {
+    if (field.parentNode) field.replaceWith(host)
+    if (opt.size === 'compact' || field.classList.contains('compact')) host.classList.add('compact')
+    if (opt.size === 'large') host.classList.add('large')
+    host.append(field)
+  }
+  host.classList.add('morsNumber')
+  if (opt.inline) host.classList.add('morsInline')
+  host.setValue = (value) => {
+    if (field.valueAsNumber !== value) field.value = String(normal(value))
+  }
+  if (host !== field && opt.axis) {
+    const axis = element('span', 'morsAxis')
+    axis.textContent = opt.axis
+    axis.setAttribute('aria-hidden', 'true')
+    host.prepend(axis)
+  }
+  if (host !== field && opt.suffix) {
+    const unit = element('span', 'morsSuffix')
+    unit.textContent = opt.suffix
+    host.append(unit)
+  }
+  if (host !== field) field.classList.remove('morsField', 'compact', 'large')
+  field.step = 'any'
+  host.title = opt.hint || opt.title || '左右拖动调节 · Shift ×10 · Ctrl / ⌘ ×0.1 · 单击输入 · Esc 取消'
+  let initial = read(),
+    pointer = false,
+    discard = false
+  const emit = (type) => field.dispatchEvent(new Event(type, { bubbles: true }))
+  const phase = (name, base) => opt.onEdit?.({ phase: name, initialValue: base, value: read() })
+  const write = (value) => {
+    if (field.valueAsNumber === value) return false
+    field.value = String(value)
+    emit('input')
+    return true
+  }
+  function nudge(delta, event) {
+    const base = read()
+    if (write(normal(base + delta * step * scaleFor(event)))) emit('change')
+    initial = read()
+  }
+  field.addEventListener('focus', () => {
+    initial = read()
+    host.classList.add('typing')
+  })
+  field.addEventListener('blur', () => {
+    host.classList.remove('typing')
+    if (!Number.isFinite(field.valueAsNumber)) field.value = String(initial)
+  })
+  field.addEventListener(
+    'change',
+    (event) => {
+      if (discard) {
+        event.stopImmediatePropagation()
+        return
+      }
+      const next = Number.isFinite(field.valueAsNumber) ? normal(read()) : initial
+      if (field.valueAsNumber !== next) {
+        field.value = String(next)
+        emit('input')
+      }
+      initial = next
+    },
+    true,
+  )
+  field.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      event.stopPropagation()
+      discard = true
+      write(initial)
+      opt.onCancel?.()
+      field.blur()
+      discard = false
+    } else if (event.key === 'Enter') {
+      event.preventDefault()
+      field.blur()
+    } else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+      event.preventDefault()
+      nudge(event.key === 'ArrowUp' ? 1 : -1, event)
+    }
+  })
+  host.addEventListener('click', (event) => {
+    if (event.detail && !event.target.closest('button') && event.target !== field) event.preventDefault()
+  })
+  function startScrub(event) {
+    if (
+      pointer ||
+      !event.isPrimary ||
+      event.button ||
+      field.disabled ||
+      field.readOnly ||
+      event.target.closest('button')
+    )
+      return
+    if (document.activeElement === field && event.target === field) return
+    event.preventDefault()
+    if (document.activeElement?.matches('input,textarea,select')) document.activeElement.blur()
+    if (!host.isConnected) return
+    pointer = true
+    opt.onGrab?.()
+    const base = read()
+    let started = false,
+      raw = base,
+      previous = event.clientX
+    function clean() {
+      pointer = false
+      host.classList.remove('scrubbing')
+      if (started) document.documentElement.classList.remove('morsScrubbing')
+    }
+    dragSession(host, event, {
+      threshold: 3,
+      move(e) {
+        if (!started) {
+          started = true
+          host.classList.add('scrubbing')
+          document.documentElement.classList.add('morsScrubbing')
+          phase('begin', base)
+        }
+        raw = bounded(
+          raw + (e.clientX - previous) * step * scaleFor(e),
+          field.min === '' ? -Infinity : Number(field.min),
+          field.max === '' ? Infinity : Number(field.max),
+        )
+        previous = e.clientX
+        if (write(normal(raw))) phase('update', base)
+      },
+      end() {
+        clean()
+        if (read() !== base) {
+          emit('change')
+          phase('commit', base)
+        } else {
+          opt.onCancel?.()
+          phase('cancel', base)
+        }
+      },
+      cancel() {
+        clean()
+        if (started) {
+          write(base)
+          opt.onCancel?.()
+          phase('cancel', base)
+        }
+      },
+      tap() {
+        clean()
+        field.focus({ preventScroll: true })
+        field.select()
+      },
+    })
+  }
+  host.addEventListener('pointerdown', startScrub)
+  if (opt.dragLabel) {
+    opt.dragLabel.classList.add('morsDragLabel')
+    opt.dragLabel.addEventListener('pointerdown', startScrub)
+    opt.dragLabel.addEventListener('click', (e) => {
+      if (e.detail) e.preventDefault()
+    })
+  }
+
+  field.addEventListener('input', () => {
+    if (Number.isFinite(field.valueAsNumber)) opt.onChange?.(normal(read()), field)
+  })
+  field.addEventListener('change', () => opt.onCommit?.(read(), field))
+  return host
+}
+function numberInput(opt = {}) {
+  const field = input({
+    type: 'number',
+    scrub: false,
+    label: opt.label || opt.axis || '数值',
+    min: opt.min,
+    max: opt.max,
+    value: opt.value ?? 0,
+    disabled: opt.disabled,
+  })
+  field.value = bounded(field.valueAsNumber, opt.min ?? -Infinity, opt.max ?? Infinity)
+  return bindNumber(field, opt)
+}
+function vectorInput(opt = {}) {
+  const settings = (opt.value || [0, 0, 0]).map((value, i) => ({
+    step: 0.01,
+    precision: 2,
+    ...opt,
+    ...opt.bounds?.[i],
+    value,
+  }))
+  const values = settings.map((s) => bounded(s.value, s.min ?? -Infinity, s.max ?? Infinity)),
+    axes = opt.labels || ['X', 'Y', 'Z', 'W']
+  let linked = !!opt.linked,
+    base = null
+  const controls = values.map((v, i) =>
+    numberInput({
+      ...settings[i],
+      value: v,
+      label: (opt.label || '') + ' ' + axes[i],
+      axis: axes[i],
+      onChange(next) {
+        const prev = base || values.slice()
+        values[i] = next
+        if (linked)
+          controls.forEach((control, j) => {
+            if (j === i) return
+            const field = control.querySelector('input')
+            const value = prev[i] === 0 ? prev[j] + next : (prev[j] * next) / prev[i]
+            const precision = settings[j].precision ?? ((settings[j].step ?? 1) >= 1 ? 0 : 3)
+            values[j] = bounded(
+              Number(value.toFixed(precision)),
+              field.min === '' ? -Infinity : Number(field.min),
+              field.max === '' ? Infinity : Number(field.max),
+            )
+            field.value = values[j]
+          })
+        opt.onChange?.(values.slice(), i)
+      },
+      onCommit() {
+        opt.onCommit?.(values.slice(), i)
+      },
+      onEdit(e) {
+        if (e.phase === 'begin' || !base) base = values.slice()
+        opt.onEdit?.({ ...e, value: values.slice(), initialValue: base.slice(), index: i })
+        if (e.phase === 'commit' || e.phase === 'cancel') base = null
+      },
+    }),
+  )
+  for (const control of controls) {
+    const field = control.querySelector('input')
+    field.addEventListener('focus', () => {
+      base = values.slice()
+    })
+    field.addEventListener('blur', () => {
+      base = null
+    })
+  }
+  const row = layout('morsVector', controls, { gap: 5, label: opt.label })
+  row.setValue = (next) =>
+    controls.forEach((control, i) => {
+      control.setValue(next[i])
+      values[i] = control.querySelector('input').valueAsNumber
+    })
+  if (opt.linked !== undefined)
+    row.append(
+      button({
+        label: '等比联动',
+        icon: 'link',
+        iconOnly: true,
+        pressed: linked,
+        size: 'compact',
+        tone: 'quiet',
+        disabled: opt.disabled,
+        onChange: (on) => {
+          linked = on
+        },
+      }),
+    )
+  return row
+}
+
+function rangeSlider(opt = {}) {
+  const min = opt.min ?? 0,
+    max = opt.max ?? 100,
+    step = Math.abs(opt.step) || 1
+  const limit = (n) =>
+    bounded(
+      Number(
+        (min + Math.round((n - min) / step) * step).toFixed(
+          Math.min(10, Math.max(decimalPlaces(min), decimalPlaces(step))),
+        ),
+      ),
+      min,
+      max,
+    )
+  const values = (opt.value || [min, max]).map(limit).sort((a, b) => a - b)
+  const rail = element('div', 'morsRail'),
+    fill = element('div', 'morsBand')
+  const numbers = values.map((value, i) =>
+    numberInput({
+      label: (opt.label || '范围') + (i ? '上限' : '下限'),
+      size: 'compact',
+      inline: true,
+      min,
+      max,
+      step,
+      value,
+      disabled: opt.disabled,
+      onChange: (n) => set(i, n, i),
+      onCommit() {
+        paint()
+        opt.onCommit?.(values.slice())
+      },
+    }),
+  )
+  const out = layout('morsEnds', [numbers[0], '–', numbers[1], opt.unit || ''], { gap: 4 })
+  const row = layout('stack morsInterval', [out, rail], opt)
+  const knobs = values.map((v, i) => {
+    const knob = size(element('button', 'morsKnob'), {
+      disabled: opt.disabled,
+      label: (opt.label || '范围') + (i ? '上限' : '下限'),
+    })
+    knob.type = 'button'
+    knob.setAttribute('role', 'slider')
+    knob.addEventListener('keydown', (e) => {
+      const delta = step * (e.shiftKey ? 10 : 1)
+      const next = {
+        ArrowLeft: (v) => v - delta,
+        ArrowDown: (v) => v - delta,
+        ArrowRight: (v) => v + delta,
+        ArrowUp: (v) => v + delta,
+        Home: () => min,
+        End: () => max,
+      }[e.key]
+      if (next) {
+        e.preventDefault()
+        if (set(i, next(values[i]))) opt.onCommit?.(values.slice())
+      }
+    })
+    return knob
+  })
+  rail.append(fill, ...knobs)
+  function paint(skip = -1) {
+    const pos = values.map((n) => (100 * (n - min)) / (max - min || 1))
+    knobs.forEach((knob, i) => {
+      knob.style.left = pos[i] + '%'
+      knob.setAttribute('aria-valuenow', values[i])
+      knob.setAttribute('aria-valuemin', i ? values[0] : min)
+      knob.setAttribute('aria-valuemax', i ? max : values[1])
+    })
+    fill.style.left = pos[0] + '%'
+    fill.style.right = 100 - pos[1] + '%'
+    numbers.forEach((node, i) => {
+      const field = node.querySelector('input')
+      if (i && +field.min !== values[0]) field.min = values[0]
+      else if (!i && +field.max !== values[1]) field.max = values[1]
+      if (i !== skip) node.setValue(values[i])
+    })
+  }
+  function set(i, v, skip) {
+    const next = bounded(limit(v), i ? values[0] : min, i ? max : values[1])
+    if (values[i] === next) return false
+    values[i] = next
+    paint(skip)
+    opt.onChange?.(values.slice())
+    return true
+  }
+  rail.addEventListener('pointerdown', (e) => {
+    if (opt.disabled || e.button || !e.isPrimary) return
+    e.preventDefault()
+    const rect = rail.getBoundingClientRect(),
+      read = (event) => min + ((event.clientX - rect.left) / rect.width) * (max - min)
+    let i = knobs.indexOf(e.target)
+    if (i < 0) i = Number(read(e) > (values[0] + values[1]) / 2)
+    const start = values.slice(),
+      offset = e.target === knobs[i] ? read(e) - values[i] : 0
+    knobs[i].focus({ preventScroll: true })
+    dragSession(rail, e, {
+      move: (event) => {
+        const v = read(event) - offset
+        if (start[0] === start[1] && values[0] === values[1]) i = Number(v > values[0])
+        set(i, v)
+      },
+      end() {
+        if (values[i] !== start[i]) opt.onCommit?.(values.slice())
+      },
+      cancel() {
+        set(i, start[i])
+      },
+    })
+  })
+  paint()
+  return row
+}
+function tagInput(opt = {}) {
+  const tags = [...new Set(opt.value || [])],
+    box = size(element('div', 'morsField morsTags'), opt)
+  const field = size(element('input'), { label: opt.label || '添加标签', disabled: opt.disabled })
+  field.placeholder = opt.placeholder || '添加标签'
+  field.maxLength = opt.maxLength || 32
+  const list = element('span', 'morsChips')
+  box.append(list, field)
+  function paint() {
+    list.replaceChildren(
+      ...tags.map((text, i) => {
+        const chip = element('span', 'morsChip')
+        chip.append(
+          text,
+          button({
+            label: '移除 ' + text,
+            icon: 'close',
+            iconOnly: true,
+            tone: 'quiet',
+            size: 'compact',
+            disabled: opt.disabled,
+            onClick: () => remove(i),
+          }),
+        )
+        return chip
+      }),
+    )
+  }
+  function change() {
+    paint()
+    field.focus()
+    opt.onChange?.(tags.slice())
+  }
+  function remove(i) {
+    tags.splice(i, 1)
+    change()
+  }
+  field.addEventListener('keydown', (e) => {
+    if (e.isComposing) return
+    if (e.key === 'Backspace' && !field.value && tags.length) {
+      e.preventDefault()
+      remove(tags.length - 1)
+    }
+    if (e.key === 'Escape') {
+      field.value = ''
+      return
+    }
+    if (!['Enter', ',', '，'].includes(e.key)) return
+    e.preventDefault()
+    const tag = field.value.trim()
+    if (!tag || tags.includes(tag)) {
+      field.value = ''
+      return
+    }
+    if (tags.length >= (opt.max ?? Infinity)) return
+    tags.push(tag)
+    field.value = ''
+    change()
+  })
+  box.addEventListener('click', (e) => {
+    if (e.target === box) field.focus()
+  })
+  paint()
+  return box
+}
+function combobox(opt = {}) {
+  const host = size(element('div', 'morsField morsCombo'), opt),
+    field = size(element('input'), { label: opt.label || '搜索选项', disabled: opt.disabled })
+  const entries = (opt.options || []).map((item) =>
+    typeof item === 'string' ? { label: item, value: item } : item,
+  )
+  const list = element('div', 'morsSuggestions')
+  let current = entries.find((item) => item.value === opt.value),
+    items = [],
+    index = 0,
+    scope
+  field.value = current?.label || ''
+  field.placeholder = opt.placeholder || '搜索选项'
+  field.autocomplete = 'off'
+  list.id = 'mors-options-' + ++groupID
+  list.setAttribute('role', 'listbox')
+  field.setAttribute('role', 'combobox')
+  field.setAttribute('aria-controls', list.id)
+  field.setAttribute('aria-autocomplete', 'list')
+  field.setAttribute('aria-expanded', 'false')
+  list.hidden = true
+  host.append(icon('search'), field)
+  function position() {
+    if (!host.isConnected || !host.getClientRects().length) {
+      close()
+      return
+    }
+    const rect = host.getBoundingClientRect(),
+      below = innerHeight - rect.bottom
+    const up = below < 190 && rect.top > below
+    Object.assign(list.style, {
+      left: rect.left + 'px',
+      width: rect.width + 'px',
+      maxHeight: Math.min(200, Math.max(60, (up ? rect.top : below) - 12)) + 'px',
+      top: up ? 'auto' : rect.bottom + 5 + 'px',
+      bottom: up ? innerHeight - rect.top + 5 + 'px' : 'auto',
+    })
+  }
+  host.destroy = () => {
+    close()
+    host.remove()
+  }
+  function close() {
+    scope?.abort()
+    scope = null
+    list.hidden = true
+    list.remove()
+    field.setAttribute('aria-expanded', 'false')
+    field.removeAttribute('aria-activedescendant')
+    field.value = current?.label || ''
+  }
+  function highlight(i) {
+    if (!items.length) {
+      field.removeAttribute('aria-activedescendant')
+      return
+    }
+    list.children[index]?.setAttribute('aria-selected', 'false')
+    index = (i + items.length) % items.length
+    const item = list.children[index]
+    item.setAttribute('aria-selected', 'true')
+    field.setAttribute('aria-activedescendant', item.id)
+    item.scrollIntoView({ block: 'nearest' })
+  }
+  function show(query = '') {
+    if (!scope) {
+      scope = new AbortController()
+      ;(host.closest('dialog') || document.body).append(list)
+      list.hidden = false
+      field.setAttribute('aria-expanded', 'true')
+      for (const type of ['resize', 'scroll'])
+        window.addEventListener(
+          type,
+          (e) => {
+            if (e.target !== list) position()
+          },
+          { capture: true, passive: true, signal: scope.signal },
+        )
+    }
+    items = entries.filter(
+      (item) => !item.disabled && item.label.toLowerCase().includes(query.trim().toLowerCase()),
+    )
+    list.replaceChildren(
+      ...items.map((item, i) => {
+        const el = element('div')
+        el.textContent = item.label
+        el.id = list.id + '-' + i
+        el.setAttribute('role', 'option')
+        el.dataset.index = i
+        return el
+      }),
+    )
+    if (!items.length) list.textContent = opt.empty || '没有匹配项'
+    position()
+    highlight(query ? 0 : Math.max(0, items.indexOf(current)))
+  }
+  function choose(i) {
+    if (!items[i]) return
+    current = items[i]
+    close()
+    field.blur()
+    opt.onChange?.(current.value, field)
+  }
+  list.addEventListener('mousedown', (e) => e.preventDefault())
+  list.addEventListener('click', (e) => choose(Number(e.target.dataset.index)))
+  field.addEventListener('focus', () => {
+    field.select()
+    show()
+  })
+  field.addEventListener('click', () => {
+    if (!scope) show()
+    field.select()
+  })
+  field.addEventListener('input', () => show(field.value))
+  field.addEventListener('blur', close)
+  field.addEventListener('keydown', (e) => {
+    if (e.isComposing) return
+    if (e.key === 'Escape' && scope) {
+      e.preventDefault()
+      e.stopPropagation()
+      close()
+      field.blur()
+    }
+    if (e.key === 'Enter' && scope) {
+      e.preventDefault()
+      choose(index)
+    }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault()
+      if (!scope) show()
+      else highlight(index + (e.key === 'ArrowDown' ? 1 : -1))
+    }
+  })
+  host.addEventListener('click', (e) => {
+    if (e.target === host) field.focus()
+  })
+  return host
+}
+
+export {
+  bindToggle,
+  button,
+  input,
+  textarea,
+  select,
+  toggle,
+  paintRange,
+  slider,
+  segment,
+  check,
+  radioGroup,
+  paintProgress,
+  progress,
+  bindNumber,
+  numberInput,
+  vectorInput,
+  rangeSlider,
+  tagInput,
+  combobox,
+}
+export const row = (children, opt) => layout('rowLayout', children, opt)
+export const stack = (children, opt) => layout('stack', children, opt)
+export const panel = (children, opt) => layout('stack panelBox', children, opt)

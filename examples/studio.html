@@ -1,0 +1,2361 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#0d0d10" />
+    <title>Mors UI JS · 组件库</title>
+    <link rel="icon" href="../docs/mark.svg" />
+    <link rel="stylesheet" href="./studio.css" />
+    <link rel="stylesheet" href="../src/style.css" />
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <linearGradient id="mapPaper" x2=".3" y2="1">
+          <stop stop-color="#d9fff2" />
+          <stop offset="1" stop-color="#63cacf" />
+        </linearGradient>
+        <linearGradient id="packCloth" x2=".2" y2="1">
+          <stop stop-color="#e5d9ff" />
+          <stop offset="1" stop-color="#9975ed" />
+        </linearGradient>
+        <linearGradient id="prizeGold" x2=".25" y2="1">
+          <stop stop-color="#fff6b5" />
+          <stop offset=".5" stop-color="#ffd06b" />
+          <stop offset="1" stop-color="#f08a47" />
+        </linearGradient>
+        <symbol id="i-map" viewBox="0 0 24 24">
+          <g stroke="#18263c" stroke-width="1.15">
+            <path fill="url(#mapPaper)" d="m2 6 6-2 8 2 6-2v14l-6 2-8-2-6 2Z" />
+            <path fill="#448aaa" stroke="none" d="M8 4.7 16 6.6v12.7L8 17.4Z" />
+            <path
+              fill="none"
+              stroke="#ecffff"
+              stroke-width="1.4"
+              stroke-dasharray="1 2.3"
+              d="M4.6 15.7Q6 12 9 14t4 0"
+            />
+            <path
+              fill="#ff967e"
+              d="M15.5 13.6S10.4 9.1 10.4 6a5.1 5.1 0 1 1 10.2 0c0 3.1-5.1 7.6-5.1 7.6Z"
+            />
+            <circle fill="#fff8dd" stroke="none" cx="15.5" cy="5.9" r="2" />
+          </g>
+        </symbol>
+        <symbol id="i-pack" viewBox="0 0 24 24">
+          <path
+            stroke="#e2cfff"
+            stroke-width="1.8"
+            d="M9 5V3a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 3v2"
+          />
+          <g stroke="#281e48" stroke-width="1.15">
+            <rect x="1" y="11" width="22" height="9" rx="2.5" fill="#9574d8" />
+            <rect x="4" y="4" width="16" height="18" rx="4" fill="url(#packCloth)" />
+            <path d="M4.5 9.5h15M7 20v-4q0-2 2-2h6q2 0 2 2v4" fill="#7351b8" />
+            <rect x="10" y="8" width="4" height="4.6" rx="1" fill="#ffdb8f" />
+            <path d="M9 16.6h6M7.5 6.5h4" stroke="#fff4ff" />
+          </g>
+        </symbol>
+        <symbol id="i-trophy" viewBox="0 0 24 24">
+          <path stroke="#f4bb60" stroke-width="2" d="M6 5H2q0 7 6.5 7M18 5h4q0 7-6.5 7" />
+          <g stroke="#42233b" stroke-width="1">
+            <path
+              fill="url(#prizeGold)"
+              d="M5 2.5h14c0 8-2 11.8-5.8 12.5v3h2.3a2 2 0 0 1 2 2v1H6.5v-1a2 2 0 0 1 2-2h2.3v-3C7 14.3 5 10.5 5 2.5Z"
+            />
+            <path
+              fill="#ae5d39"
+              stroke="none"
+              d="m12 4.7 1.2 2.45 2.7.4-1.95 1.9.45 2.7L12 10.9l-2.4 1.25.45-2.7-1.95-1.9 2.7-.4z"
+            />
+            <path d="M5 2.8h14M7 21h10" stroke="#fff0aa" stroke-width="1.5" />
+          </g>
+        </symbol>
+      </defs>
+    </svg>
+
+    <div class="page">
+      <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+        <defs>
+          <linearGradient id="ice" x2=".74" y2="1">
+            <stop stop-color="#fff" />
+            <stop offset=".3" stop-color="#92f8ff" />
+            <stop offset=".61" stop-color="#958dff" />
+            <stop offset="1" stop-color="#eaafff" />
+          </linearGradient>
+          <linearGradient id="violet" x2=".2" y2="1">
+            <stop stop-color="#ffe8ff" />
+            <stop offset=".34" stop-color="#b8a8ff" />
+            <stop offset="1" stop-color="#6041de" />
+          </linearGradient>
+          <linearGradient id="gold" x2=".6" y2="1">
+            <stop stop-color="#fff8c5" />
+            <stop offset=".5" stop-color="#ffc176" />
+            <stop offset="1" stop-color="#c56548" />
+          </linearGradient>
+          <radialGradient id="night">
+            <stop stop-color="#564994" />
+            <stop offset="1" stop-color="#18152d" />
+          </radialGradient>
+          <symbol id="mors" viewBox="0 0 48 48">
+            <path fill="url(#ice)" d="M2 39 11 9h8l5 15L35 9h10l-7 30H28l4-14-9 12h-4l-4-13-4 15Z" />
+          </symbol>
+          <symbol id="star" viewBox="0 0 24 24">
+            <path
+              fill="currentColor"
+              stroke="none"
+              d="M12 0Q14 10 24 12 14 14 12 24 10 14 0 12 10 10 12 0"
+            />
+          </symbol>
+          <symbol id="heart" viewBox="0 0 24 24">
+            <path d="M12 21C9 19 2 14 2 8.7 2 3.8 8 1 12 6c4-5 10-2.2 10 2.7C22 14 15 19 12 21Z" />
+          </symbol>
+          <symbol id="sparkles" viewBox="0 0 24 24">
+            <use href="#star" width="19" height="19" y="4" />
+            <use href="#star" x="14" width="10" height="10" />
+            <use href="#star" width="6" height="6" x="17" y="15" />
+          </symbol>
+          <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4" /></symbol>
+          <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4V20L20 12Z" /></symbol>
+          <symbol id="reload" viewBox="0 0 24 24"><path d="M4 5v6h6M4 10a8.4 8.4 0 1 1 .8 6" /></symbol>
+          <symbol id="arrow" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></symbol>
+          <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5 11-11" stroke-width="2.8" /></symbol>
+          <symbol id="add" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" /></symbol>
+          <symbol id="subtr" viewBox="0 0 24 24"><path d="M5 12h14" /></symbol>
+          <symbol id="user" viewBox="0 0 24 24">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 21v-2c0-6 16-6 16 0v2" />
+          </symbol>
+          <symbol id="chat" viewBox="0 0 24 24">
+            <path
+              d="M8 19H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-5l-5 3zM7 10h10M7 14h6"
+            />
+          </symbol>
+          <symbol id="layers" viewBox="0 0 24 24">
+            <path d="m2 8 10-5 10 5-10 5zm0 5 10 5 10-5M2 17l10 5 10-5" />
+          </symbol>
+          <symbol id="info" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 11v5M12 7.7v.1" />
+          </symbol>
+          <symbol id="moon" viewBox="0 0 64 64">
+            <path
+              d="M36 6A26 26 0 1 0 58 39Q22 51 36 6"
+              fill="url(#gold)"
+              stroke="#fff0b0"
+              stroke-width="1.6"
+            />
+            <path d="M13 36Q10 20 28 12Q13 23 13 36" fill="#fffbe3" />
+            <use href="#star" width="22" height="22" x="34" y="9" color="#fff1b0" />
+            <use href="#star" width="9" height="9" x="44" y="30" color="#fff" />
+          </symbol>
+          <symbol id="gem" viewBox="0 0 64 64">
+            <g stroke-linejoin="round" stroke="#bdeaff" stroke-width="1.6">
+              <path d="m5 44 1-22 15 10 8 24z" fill="#5875d3" />
+              <path d="m39 36 21-15-3 25-25 13z" fill="#8f76fd" />
+              <path d="M18 23 32 2 46 23 40 50 32 61 23 50Z" fill="url(#ice)" />
+            </g>
+            <path d="m32 3 5 21-5 35-5-34z" fill="#93e8ff" />
+            <path d="m19 23 9 2 4-22z" fill="white" />
+            <path d="m37 24 8-1-13 36z" fill="#5f60c8" />
+            <path d="m32 59 5-35-10 1z" fill="#8297ff" />
+            <path d="m6 23 8 17 7-8zM59 22 48 42l-6-7z" fill="#98f6ff" />
+            <path d="m14 40 15 16-7-21zM48 42 33 58l21-13z" fill="#bda5ff" />
+            <use href="#star" x="38" y="10" width="16" height="16" color="white" />
+          </symbol>
+          <symbol id="bolt" viewBox="0 0 64 64">
+            <path
+              d="M36 4 10 37h17l-4 23 31-37H35l7-19Z"
+              fill="url(#ice)"
+              stroke="#e4ffff"
+              stroke-width="2.3"
+              stroke-linejoin="round"
+            />
+            <path d="M36 4 10 37l16-7z" fill="white" />
+          </symbol>
+          <symbol id="planet" viewBox="0 0 64 64">
+            <circle cx="32" cy="32" r="21" fill="url(#violet)" stroke="#e4d7ff" stroke-width="2" />
+            <path d="M12 33C-20 70 85 22 50 17" stroke="#ffe2b0" stroke-width="4" fill="none" />
+            <use href="#star" width="15" height="15" x="18" y="15" color="white" />
+          </symbol>
+        </defs>
+      </svg>
+      <header>
+        <div class="logo">
+          <svg aria-hidden="true" class="sym" viewBox="0 0 24 24"><use href="#mors" /></svg>Mors
+          <small>UI JS</small>
+        </div>
+        <label class="kitFind searchBox morsField compact"
+          ><svg aria-hidden="true" class="sym" viewBox="0 0 24 24"><use href="#search" /></svg
+          ><input
+            id="findKit"
+            type="search"
+            placeholder="搜索组件"
+            aria-label="搜索全部组件"
+            autocomplete="off"
+            maxlength="48"
+          /><kbd>/</kbd></label
+        ><button class="morsButton quiet compact" id="openLab" title="组件参数" aria-label="组件参数">
+          <svg aria-hidden="true" class="sym" viewBox="0 0 24 24"><use href="#adjust" /></svg
+          ><span>组件参数</span>
+        </button>
+        <div class="inline tools">
+          <button
+            type="button"
+            data-react
+            class="surface auto"
+            aria-label="自动演示"
+            id="auto"
+            aria-pressed="true"
+          >
+            <svg aria-hidden="true" class="sym" viewBox="0 0 24 24"><use href="#pause" /></svg
+            ><svg aria-hidden="true" class="sym" viewBox="0 0 24 24"><use href="#play" /></svg
+            ><b>暂停演示</b></button
+          ><button
+            type="button"
+            data-react
+            class="surface round reset"
+            aria-label="重置所有组件"
+            id="reset"
+            title="重置所有组件"
+          >
+            <svg aria-hidden="true" class="sym" viewBox="0 0 24 24"><use href="#reload" /></svg>
+          </button>
+        </div>
+      </header>
+      <div class="heading">
+        <h1>组件库 <small id="total" aria-live="polite">64</small></h1>
+        <nav aria-label="组件分类">
+          <button type="button" data-react class="surface filter" aria-label="全部" aria-pressed="true">
+            全部</button
+          ><button
+            type="button"
+            data-react
+            class="surface filter"
+            aria-label="基础"
+            aria-pressed="false"
+          >
+            基础</button
+          ><button
+            type="button"
+            data-react
+            class="surface filter"
+            aria-label="输入"
+            aria-pressed="false"
+          >
+            输入</button
+          ><button
+            type="button"
+            data-react
+            class="surface filter"
+            aria-label="数值"
+            aria-pressed="false"
+          >
+            数值</button
+          ><button
+            type="button"
+            data-react
+            class="surface filter"
+            aria-label="容器"
+            aria-pressed="false"
+          >
+            容器</button
+          ><button
+            type="button"
+            data-react
+            class="surface filter"
+            aria-label="弹窗"
+            aria-pressed="false"
+          >
+            弹窗</button
+          ><button type="button" data-react class="surface filter" aria-pressed="false">
+            编辑器基础</button
+          ><button type="button" data-react class="surface filter" aria-pressed="false">编辑器</button
+          ><button type="button" data-react class="surface filter" aria-pressed="false">动画</button>
+        </nav>
+      </div>
+      <main class="grid">
+        <section class="cell pink" data-set="基础">
+          <div class="caption">
+            <span>01</span>
+            <h2>操作按钮</h2>
+            <small>Button</small>
+          </div>
+          <div class="stage">
+            <div class="inline">
+              <button
+                type="button"
+                data-react
+                class="morsButton primary"
+                aria-label="开始探索"
+                id="explore"
+              >
+                <svg aria-hidden="true" class="sym" viewBox="0 0 24 24"><use href="#sparkles" /></svg
+                >开始探索</button
+              ><button
+                type="button"
+                data-react
+                class="morsButton secondary round like iconOnly"
+                aria-label="收藏"
+                id="like"
+                aria-pressed="true"
+              >
+                <svg aria-hidden="true" class="sym" viewBox="0 0 24 24"><use href="#heart" /></svg>
+              </button>
+            </div>
+          </div>
+        </section>
+        <section class="cell" data-set="基础" data-search="紧凑开关 Toggle Compact">
+          <div class="caption">
+            <span>02</span>
+            <h2>开关</h2>
+            <small>CheckButton</small>
+          </div>
+          <div class="stage">
+            <div id="swSlot">
+              <span class="sw ctl" id="sw">
+                <span class="glass"
+                  ><span class="fill"></span><span class="rim"></span><span class="glint"></span
+                ></span>
+                <span class="lines"><i></i><i></i><i></i></span>
+                <span class="bead pearl knob"><span class="rim"></span><i class="spec"></i></span>
+              </span>
+            </div>
+          </div>
+        </section>
+        <section class="cell blue" data-set="容器">
+          <div class="caption">
+            <span>03</span>
+            <h2>透镜标签</h2>
+            <small>TabBar</small>
+          </div>
+          <div class="stage">
+            <div class="tabs" id="tabs" role="tablist" aria-label="游戏菜单">
+              <div class="glass"><span class="rim"></span><span class="glint"></span></div>
+              <div class="row base">
+                <button role="tab" aria-selected="false" tabindex="-1" aria-label="地图">
+                  <svg viewBox="0 0 24 24"><use href="#i-map" /></svg>
+                </button>
+                <button role="tab" aria-selected="true" tabindex="0" aria-label="背包">
+                  <svg viewBox="0 0 24 24"><use href="#i-pack" /></svg>
+                </button>
+                <button role="tab" aria-selected="false" tabindex="-1" aria-label="成就">
+                  <svg viewBox="0 0 24 24"><use href="#i-trophy" /></svg>
+                </button>
+              </div>
+              <div class="lens bead gb" aria-hidden="true">
+                <div class="mag">
+                  <div class="row">
+                    <span
+                      ><svg viewBox="0 0 24 24"><use href="#i-map" /></svg
+                    ></span>
+                    <span
+                      ><svg viewBox="0 0 24 24"><use href="#i-pack" /></svg
+                    ></span>
+                    <span
+                      ><svg viewBox="0 0 24 24"><use href="#i-trophy" /></svg
+                    ></span>
+                  </div>
+                </div>
+                <span class="rim"></span><i class="spec"></i>
+              </div>
+            </div>
+            <div class="val" id="tbv">背包</div>
+          </div>
+        </section>
+        <section class="cell blue" data-set="基础">
+          <div class="caption">
+            <span>04</span>
+            <h2>按钮层级</h2>
+            <small>Button · Style</small>
+          </div>
+          <div class="stage">
+            <div class="actionGrid" role="group" aria-label="旅行笔记操作">
+              <button class="morsButton primary" id="saveNote" title="主按钮 · 导出旅行笔记">
+                <svg class="sym" aria-hidden="true" viewBox="0 0 24 24"><use href="#mSave" /></svg
+                >保存</button
+              ><button class="morsButton secondary" id="previewNote" title="默认按钮 · 预览旅行笔记">
+                <svg class="sym" aria-hidden="true" viewBox="0 0 24 24"><use href="#eyeOpen" /></svg
+                >预览</button
+              ><button class="morsButton quiet" id="editNote" title="轻量按钮 · 编辑旅行笔记">
+                <svg class="sym" aria-hidden="true" viewBox="0 0 24 24"><use href="#chat" /></svg
+                >编辑</button
+              ><button class="morsButton danger" id="removeNote" title="危险按钮 · 清空旅行笔记">
+                <svg class="sym" aria-hidden="true" viewBox="0 0 24 24"><use href="#clear" /></svg>清空
+              </button>
+            </div>
+          </div>
+        </section>
+        <section class="cell blue" data-set="数值" data-search="紧凑滑杆 Slider Compact">
+          <div class="caption">
+            <span>05</span>
+            <h2>水平滑杆</h2>
+            <small>HSlider</small>
+          </div>
+          <div class="stage"><div id="volumeSlot"></div></div>
+        </section>
+        <section class="cell" data-set="基础">
+          <div class="caption">
+            <span>06</span>
+            <h2>滑动确认</h2>
+            <small>SlideButton</small>
+          </div>
+          <div class="stage"><div id="slideExample"></div></div>
+        </section>
+        <section class="cell" data-set="基础">
+          <div class="caption">
+            <span>07</span>
+            <h2>按钮尺寸</h2>
+            <small>Button · Size</small>
+          </div>
+          <div class="stage">
+            <div class="btnSizes" role="group" aria-label="设置操作按钮尺寸">
+              <button class="morsButton secondary compact" data-size="compact" aria-pressed="false">
+                小号</button
+              ><button class="morsButton secondary" data-size="regular" aria-pressed="true">标准</button
+              ><button class="morsButton secondary large" data-size="large" aria-pressed="false">
+                大号
+              </button>
+            </div>
+          </div>
+        </section>
+        <section class="cell blue" data-set="基础">
+          <div class="caption">
+            <span>08</span>
+            <h2>按钮状态</h2>
+            <small>Button · State</small>
+          </div>
+          <div class="stage">
+            <div class="stateExamples">
+              <div class="inline">
+                <button id="loadExample" class="morsButton secondary">
+                  <svg class="sym" aria-hidden="true" viewBox="0 0 24 24"><use href="#reload" /></svg
+                  ><span>加载资源</span></button
+                ><button id="unlockExample" class="morsButton quiet" disabled>
+                  <svg class="sym" aria-hidden="true" viewBox="0 0 24 24"><use href="#gem" /></svg
+                  ><span>未解锁</span>
+                </button>
+              </div>
+              <span id="loadHint" role="status">加载后可查看奖励</span>
+            </div>
+          </div>
+        </section>
+        <section class="cell" data-set="数值">
+          <div class="caption">
+            <span>09</span>
+            <h2>纹理进度</h2>
+            <small>TextureProgressBar</small>
+          </div>
+          <div class="stage">
+            <button type="button" data-react class="surface skill" aria-label="释放星闪" id="skill">
+              <svg class="art" aria-hidden="true" viewBox="0 0 64 64"><use href="#bolt" /></svg
+              ><svg class="ring" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="46" pathLength="100" /></svg
+              ><output></output>
+            </button>
+          </div>
+        </section>
+        <section class="cell blue" data-set="数值">
+          <div class="caption">
+            <span>10</span>
+            <h2>进度条</h2>
+            <small>ProgressBar</small>
+          </div>
+          <div class="stage">
+            <button
+              type="button"
+              data-react
+              class="surface progress morsProgress"
+              aria-label="推进加载"
+              id="progress"
+              data-clear
+            >
+              <span class="progressTitle">资源加载 <output id="pct">68%</output></span
+              ><span class="meter morsMeter"><i></i></span>
+            </button>
+          </div>
+        </section>
+        <section class="cell" data-set="基础">
+          <div class="caption">
+            <span>11</span>
+            <h2>复选框</h2>
+            <small>CheckBox</small>
+          </div>
+          <div class="stage">
+            <div class="choices">
+              <label class="morsCheck"
+                ><input type="checkbox" name="checkbox" checked /><span
+                  ><svg aria-hidden="true" class="sym" viewBox="0 0 24 24">
+                    <use href="#check" /></svg></span
+                >界面音效</label
+              ><label class="morsCheck"
+                ><input type="checkbox" name="checkbox" /><span
+                  ><svg aria-hidden="true" class="sym" viewBox="0 0 24 24">
+                    <use href="#check" /></svg></span
+                >角色语音</label
+              ><label class="morsCheck"
+                ><input type="checkbox" name="checkbox" checked /><span
+                  ><svg aria-hidden="true" class="sym" viewBox="0 0 24 24">
+                    <use href="#check" /></svg></span
+                >背景音乐</label
+              >
+            </div>
+          </div>
+        </section>
+        <section class="cell blue" data-set="基础">
+          <div class="caption">
+            <span>12</span>
+            <h2>单选组</h2>
+            <small>ButtonGroup</small>
+          </div>
+          <div class="stage">
+            <div class="choices">
+              <label class="morsCheck"
+                ><input type="radio" name="radio" /><span
+                  ><svg aria-hidden="true" class="sym" viewBox="0 0 24 24">
+                    <use href="#check" /></svg></span
+                >剧情模式</label
+              ><label class="morsCheck"
+                ><input type="radio" name="radio" checked /><span
+                  ><svg aria-hidden="true" class="sym" viewBox="0 0 24 24">
+                    <use href="#check" /></svg></span
+                >冒险模式</label
+              ><label class="morsCheck"
+                ><input type="radio" name="radio" /><span
+                  ><svg aria-hidden="true" class="sym" viewBox="0 0 24 24">
+                    <use href="#check" /></svg></span
+                >挑战模式</label
+              >
+            </div>
+          </div>
+        </section>
+        <section class="cell" data-set="数值">
+          <div class="caption">
+            <span>13</span>
+            <h2>数值微调</h2>
+            <small>SpinBox</small>
+          </div>
+          <div class="stage">
+            <div class="morsField field spin">
+              <input type="number" id="num" aria-label="数值" min="0" max="99" value="3" /><span
+                ><button type="button" data-react class="surface spinStep" aria-label="增加" id="plus">
+                  <svg aria-hidden="true" class="sym" viewBox="0 0 24 24">
+                    <use href="#arrow" />
+                  </svg></button
+                ><button type="button" data-react class="surface spinStep" aria-label="减少" id="minus">
+                  <svg aria-hidden="true" class="sym" viewBox="0 0 24 24">
+                    <use href="#arrow" />
+                  </svg></button
+              ></span>
+            </div>
+          </div>
+        </section>
+        <section class="cell blue" data-set="数值" data-search="拖动 数值编辑 scrub">
+          <div class="caption">
+            <span>14</span>
+            <h2>浮点数</h2>
+            <small>NumberInput</small>
+          </div>
+          <div class="stage">
+            <div class="morsSample" id="scrubDemo">
+              <small>左右拖动数字，单击输入<br /><kbd>Shift</kbd> 加速 · <kbd>Ctrl / ⌘</kbd> 微调</small>
+            </div>
+          </div>
+        </section>
+        <section class="cell pink" data-set="数值" data-search="比例 缩放">
+          <div class="caption">
+            <span>15</span>
+            <h2>联动向量</h2>
+            <small>VectorInput</small>
+          </div>
+          <div class="stage">
+            <div class="morsSample" id="vectorDemo"><small>拖动轴名或数字 · 锁定比例联动</small></div>
+          </div>
+        </section>
+        <section class="cell" data-set="数值" data-search="区间 范围">
+          <div class="caption">
+            <span>16</span>
+            <h2>双端滑杆</h2>
+            <small>RangeSlider</small>
+          </div>
+          <div class="stage"><div class="morsSample" id="rangeDemo"></div></div>
+        </section>
+        <section class="cell blue" data-set="输入">
+          <div class="caption">
+            <span>17</span>
+            <h2>文本输入</h2>
+            <small>LineEdit</small>
+          </div>
+          <div class="stage">
+            <label class="morsField field"
+              ><svg aria-hidden="true" class="sym" viewBox="0 0 24 24"><use href="#user" /></svg
+              ><input id="name" maxlength="12" placeholder="输入角色名" aria-label="角色名" /><small
+                id="count"
+                >0/12</small
+              ></label
+            >
+          </div>
+        </section>
+        <section class="cell" data-set="输入">
+          <div class="caption">
+            <span>18</span>
+            <h2>下拉选择</h2>
+            <small>OptionButton</small>
+          </div>
+          <div class="stage">
+            <div class="drop">
+              <button
+                type="button"
+                data-react
+                class="morsField surface wide"
+                aria-label="选择地图"
+                id="choose"
+                aria-controls="options"
+                aria-expanded="false"
+              >
+                <svg aria-hidden="true" class="sym" viewBox="0 0 24 24"><use href="#layers" /></svg
+                ><span id="region">极光海岸</span
+                ><svg aria-hidden="true" class="sym down" viewBox="0 0 24 24"><use href="#arrow" /></svg>
+              </button>
+              <div class="surface popup" id="options" hidden>
+                <button
+                  type="button"
+                  data-react
+                  class="surface option"
+                  aria-label="极光海岸"
+                  aria-pressed="true"
+                >
+                  极光海岸</button
+                ><button
+                  type="button"
+                  data-react
+                  class="surface option"
+                  aria-label="落星山谷"
+                  aria-pressed="false"
+                >
+                  落星山谷</button
+                ><button
+                  type="button"
+                  data-react
+                  class="surface option"
+                  aria-label="月影森林"
+                  aria-pressed="false"
+                >
+                  月影森林</button
+                ><button
+                  type="button"
+                  data-react
+                  class="surface option"
+                  aria-label="浮空群岛"
+                  aria-pressed="false"
+                >
+                  浮空群岛</button
+                ><button
+                  type="button"
+                  data-react
+                  class="surface option"
+                  aria-label="蓝雾港"
+                  aria-pressed="false"
+                >
+                  蓝雾港</button
+                ><button
+                  type="button"
+                  data-react
+                  class="surface option"
+                  aria-label="夕照平原"
+                  aria-pressed="false"
+                >
+                  夕照平原
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="cell blue" data-set="输入" data-search="下拉 搜索">
+          <div class="caption">
+            <span>19</span>
+            <h2>搜索选择</h2>
+            <small>ComboBox</small>
+          </div>
+          <div class="stage"><div class="morsSample" id="comboDemo"></div></div>
+        </section>
+        <section class="cell pink" data-set="输入" data-search="标记">
+          <div class="caption">
+            <span>20</span>
+            <h2>标签输入</h2>
+            <small>TagInput</small>
+          </div>
+          <div class="stage">
+            <div class="morsSample" id="tagDemo"><small>回车添加 · 退格移除</small></div>
+          </div>
+        </section>
+        <section class="cell" data-set="输入" data-search="颜色 色标">
+          <div class="caption">
+            <span>21</span>
+            <h2>渐变编辑</h2>
+            <small>GradientInput</small>
+          </div>
+          <div class="stage">
+            <div class="morsSample" id="gradientDemo">
+              <small>单击色带添加色标 · 拖动调整位置</small>
+            </div>
+          </div>
+        </section>
+        <section class="cell pink" data-set="输入">
+          <div class="caption">
+            <span>22</span>
+            <h2>拾色按钮</h2>
+            <small>ColorPickerButton</small>
+          </div>
+          <div class="stage">
+            <div class="drop">
+              <input id="color" type="hidden" value="#a395ff" /><button
+                class="morsField surface wide colorField"
+                id="paletteOpen"
+                aria-label="选择颜色"
+                aria-controls="palettePopup"
+                aria-expanded="false"
+                data-react
+              >
+                <i aria-hidden="true"></i><output id="hex">#A395FF</output
+                ><svg aria-hidden="true" class="sym down" viewBox="0 0 24 24"><use href="#arrow" /></svg>
+              </button>
+              <div class="surface popup" id="palettePopup" hidden>
+                <div class="picker">
+                  <div
+                    class="spectrum"
+                    tabindex="0"
+                    role="group"
+                    aria-label="饱和度和明度，方向键调整"
+                    title="左右调整饱和度，上下调整明度"
+                  >
+                    <i></i>
+                  </div>
+                  <div class="hueRow">
+                    <input type="range" min="0" max="359" class="hue" aria-label="色相" /><label
+                      ><i></i
+                      ><input
+                        class="colorHex"
+                        maxlength="7"
+                        aria-label="十六进制颜色"
+                        spellcheck="false"
+                    /></label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="cell" data-set="输入">
+          <div class="caption">
+            <span>23</span>
+            <h2>多行文本</h2>
+            <small>TextEdit</small>
+          </div>
+          <div class="stage">
+            <label class="morsField field multiline">
+              <textarea aria-label="旅行笔记" placeholder="写下旅行笔记…" maxlength="200">
+星海巡游
+下一站，浮空群岛。</textarea>
+            </label>
+          </div>
+        </section>
+        <section class="cell blue" data-set="基础">
+          <div class="caption">
+            <span>24</span>
+            <h2>富文本</h2>
+            <small>RichTextLabel</small>
+          </div>
+          <div class="stage">
+            <div class="rich">
+              <svg class="art" aria-hidden="true" viewBox="0 0 64 64"><use href="#gem" /></svg>
+              <div>
+                <strong>星辉水晶</strong>
+                <p>恢复 <em>120</em> 点能量</p>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="cell pink" data-set="基础">
+          <div class="caption">
+            <span>25</span>
+            <h2>纹理按钮</h2>
+            <small>TextureButton</small>
+          </div>
+          <div class="stage">
+            <div class="tip">
+              <button
+                type="button"
+                data-react
+                class="surface tile"
+                aria-label="查看星月石"
+                id="hint"
+                aria-describedby="tipText"
+              >
+                <svg class="art" aria-hidden="true" viewBox="0 0 64 64">
+                  <use href="#moon" />
+                </svg></button
+              ><span class="surface" role="tooltip" id="tipText">星月石 · 稀有</span>
+            </div>
+          </div>
+        </section>
+        <section class="cell" data-set="弹窗">
+          <div class="caption">
+            <span>26</span>
+            <h2>菜单按钮</h2>
+            <small>MenuButton</small>
+          </div>
+          <div class="stage">
+            <div class="drop">
+              <button
+                type="button"
+                data-react
+                class="morsField surface wide"
+                aria-label="更多操作"
+                id="menuButton"
+                aria-controls="actions"
+                aria-expanded="false"
+              >
+                <svg aria-hidden="true" class="sym" viewBox="0 0 24 24"><use href="#layers" /></svg
+                >更多操作<svg aria-hidden="true" class="sym down" viewBox="0 0 24 24">
+                  <use href="#arrow" />
+                </svg>
+              </button>
+              <div id="actions" class="surface popup" hidden>
+                <button type="button" data-react class="surface option" aria-label="恢复默认音量">
+                  恢复默认音量</button
+                ><button type="button" data-react class="surface option" aria-label="清空旅行笔记">
+                  清空旅行笔记</button
+                ><button type="button" data-react class="surface option" aria-label="重置颜色">
+                  重置颜色
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="cell" data-set="容器">
+          <div class="caption">
+            <span>27</span>
+            <h2>折叠面板</h2>
+            <small>FoldableContainer</small>
+          </div>
+          <div class="stage">
+            <div class="surface fold">
+              <button
+                type="button"
+                data-react
+                class="morsField surface wide"
+                aria-label="显示任务详情"
+                id="fold"
+                aria-expanded="true"
+                aria-controls="quest"
+              >
+                <svg aria-hidden="true" class="sym" viewBox="0 0 24 24"><use href="#sparkles" /></svg
+                >星海巡游<svg aria-hidden="true" class="sym down" viewBox="0 0 24 24">
+                  <use href="#arrow" />
+                </svg>
+              </button>
+              <div id="quest">
+                <p>在月影森林收集星尘　<span>3 / 5</span></p>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="cell blue" data-set="容器">
+          <div class="caption">
+            <span>28</span>
+            <h2>项目列表</h2>
+            <small>ItemList</small>
+          </div>
+          <div class="stage">
+            <div class="surface scroll" role="group" aria-label="传送地点">
+              <button
+                type="button"
+                data-react
+                class="surface option"
+                aria-label="极光海岸"
+                aria-pressed="true"
+              >
+                <svg class="art" aria-hidden="true" viewBox="0 0 64 64"><use href="#planet" /></svg
+                >极光海岸<svg aria-hidden="true" class="sym" viewBox="0 0 24 24">
+                  <use href="#check" />
+                </svg></button
+              ><button
+                type="button"
+                data-react
+                class="surface option"
+                aria-label="落星山谷"
+                aria-pressed="false"
+              >
+                <svg class="art" aria-hidden="true" viewBox="0 0 64 64"><use href="#moon" /></svg
+                >落星山谷<svg aria-hidden="true" class="sym" viewBox="0 0 24 24">
+                  <use href="#check" />
+                </svg></button
+              ><button
+                type="button"
+                data-react
+                class="surface option"
+                aria-label="月影森林"
+                aria-pressed="false"
+              >
+                <svg class="art" aria-hidden="true" viewBox="0 0 64 64"><use href="#gem" /></svg
+                >月影森林<svg aria-hidden="true" class="sym" viewBox="0 0 24 24">
+                  <use href="#check" />
+                </svg></button
+              ><button
+                type="button"
+                data-react
+                class="surface option"
+                aria-label="浮空群岛"
+                aria-pressed="false"
+              >
+                <svg class="art" aria-hidden="true" viewBox="0 0 64 64"><use href="#planet" /></svg
+                >浮空群岛<svg aria-hidden="true" class="sym" viewBox="0 0 24 24">
+                  <use href="#check" />
+                </svg></button
+              ><button
+                type="button"
+                data-react
+                class="surface option"
+                aria-label="蓝雾港"
+                aria-pressed="false"
+              >
+                <svg class="art" aria-hidden="true" viewBox="0 0 64 64"><use href="#moon" /></svg
+                >蓝雾港<svg aria-hidden="true" class="sym" viewBox="0 0 24 24">
+                  <use href="#check" />
+                </svg></button
+              ><button
+                type="button"
+                data-react
+                class="surface option"
+                aria-label="夕照平原"
+                aria-pressed="false"
+              >
+                <svg class="art" aria-hidden="true" viewBox="0 0 64 64"><use href="#gem" /></svg
+                >夕照平原<svg aria-hidden="true" class="sym" viewBox="0 0 24 24">
+                  <use href="#check" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </section>
+        <section class="cell" data-set="容器">
+          <div class="caption">
+            <span>29</span>
+            <h2>树形列表</h2>
+            <small>Tree</small>
+          </div>
+          <div class="stage"><div class="tree panel" id="mapTree"></div></div>
+        </section>
+        <section class="cell blue" data-set="容器">
+          <div class="caption">
+            <span>30</span>
+            <h2>标签容器</h2>
+            <small>TabContainer</small>
+          </div>
+          <div class="stage">
+            <div class="panel tabPanel">
+              <div role="tablist" aria-label="资源">
+                <button
+                  type="button"
+                  data-react
+                  class="surface subtab"
+                  aria-label="材料"
+                  role="tab"
+                  aria-selected="true"
+                  tabindex="0"
+                >
+                  材料</button
+                ><button
+                  type="button"
+                  data-react
+                  class="surface subtab"
+                  aria-label="宝石"
+                  role="tab"
+                  aria-selected="false"
+                  tabindex="-1"
+                >
+                  宝石</button
+                ><button
+                  type="button"
+                  data-react
+                  class="surface subtab"
+                  aria-label="收藏"
+                  role="tab"
+                  aria-selected="false"
+                  tabindex="-1"
+                >
+                  收藏
+                </button>
+              </div>
+              <div role="tabpanel">
+                <svg class="art" aria-hidden="true" viewBox="0 0 64 64"><use href="#moon" /></svg>星月石
+              </div>
+              <div role="tabpanel" hidden>
+                <svg class="art" aria-hidden="true" viewBox="0 0 64 64"><use href="#gem" /></svg>星辉水晶
+              </div>
+              <div role="tabpanel" hidden>
+                <svg class="art" aria-hidden="true" viewBox="0 0 64 64"><use href="#planet" /></svg>星环
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="cell pink" data-set="容器">
+          <div class="caption">
+            <span>31</span>
+            <h2>水平分栏</h2>
+            <small>HSplitContainer</small>
+          </div>
+          <div class="stage">
+            <div class="split panel">
+              <span
+                ><svg class="art" aria-hidden="true" viewBox="0 0 64 64"><use href="#planet" /></svg
+              ></span>
+              <div
+                role="separator"
+                id="handle"
+                aria-label="调整左右宽度"
+                aria-valuemin="28"
+                aria-valuemax="72"
+                aria-valuenow="45"
+                aria-orientation="vertical"
+                tabindex="0"
+              ></div>
+              <span
+                ><svg class="art" aria-hidden="true" viewBox="0 0 64 64"><use href="#moon" /></svg
+              ></span>
+            </div>
+          </div>
+        </section>
+        <section class="cell" data-set="弹窗">
+          <div class="caption">
+            <span>32</span>
+            <h2>确认对话框</h2>
+            <small>ConfirmationDialog</small>
+          </div>
+          <div class="stage">
+            <button
+              type="button"
+              data-react
+              class="morsButton secondary"
+              aria-label="打开弹窗"
+              id="showDialog"
+            >
+              <svg aria-hidden="true" class="sym" viewBox="0 0 24 24"><use href="#layers" /></svg
+              >打开弹窗
+            </button>
+          </div>
+        </section>
+        <section class="cell" data-set="弹窗">
+          <div class="caption">
+            <span>33</span>
+            <h2>提示对话框</h2>
+            <small>AcceptDialog</small>
+          </div>
+          <div class="stage">
+            <button
+              type="button"
+              data-react
+              class="morsButton secondary"
+              aria-label="查看提示"
+              id="showInfo"
+            >
+              <svg aria-hidden="true" class="sym" viewBox="0 0 24 24"><use href="#info" /></svg>查看提示
+            </button>
+          </div>
+        </section>
+        <section class="cell blue" data-set="弹窗">
+          <div class="caption">
+            <span>34</span>
+            <h2>弹出面板</h2>
+            <small>PopupPanel</small>
+          </div>
+          <div class="stage">
+            <div class="drop">
+              <button
+                type="button"
+                data-react
+                class="morsButton secondary"
+                aria-label="查看详情"
+                id="detail"
+                aria-expanded="false"
+                aria-controls="detailPanel"
+              >
+                <svg aria-hidden="true" class="sym" viewBox="0 0 24 24"><use href="#sparkles" /></svg
+                >查看详情
+              </button>
+              <div id="detailPanel" class="surface popup" hidden>
+                <svg class="art" aria-hidden="true" viewBox="0 0 64 64"><use href="#planet" /></svg
+                ><strong>浮空群岛</strong><small>已探索 3 / 5 个区域</small>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="cell blue" data-set="基础">
+          <div class="caption">
+            <span>35</span>
+            <h2>文本标签</h2>
+            <small>Label</small>
+          </div>
+          <div class="stage">
+            <div class="sampleText">
+              <small
+                ><svg aria-hidden="true" class="sym" viewBox="0 0 24 24"><use href="#star" /></svg>
+                CHAPTER 03</small
+              ><strong>星海巡游</strong><span>穿过云层，抵达浮空群岛。</span>
+            </div>
+          </div>
+        </section>
+        <section class="cell" data-set="基础">
+          <div class="caption">
+            <span>36</span>
+            <h2>链接按钮</h2>
+            <small>LinkButton</small>
+          </div>
+          <div class="stage">
+            <div class="linkDemo">
+              <button id="toScene">
+                <svg aria-hidden="true" class="sym" viewBox="0 0 24 24"><use href="#hierarchy" /></svg
+                >打开场景树<svg aria-hidden="true" class="sym" viewBox="0 0 24 24">
+                  <use href="#arrow" />
+                </svg></button
+              ><button id="toAnimation">
+                <svg aria-hidden="true" class="sym" viewBox="0 0 24 24"><use href="#mFilm" /></svg
+                >进入动画编辑器<svg aria-hidden="true" class="sym" viewBox="0 0 24 24">
+                  <use href="#arrow" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </section>
+        <section class="cell pink" data-set="基础">
+          <div class="caption">
+            <span>37</span>
+            <h2>纹理显示</h2>
+            <small>TextureRect</small>
+          </div>
+          <div class="stage">
+            <div class="textureDemo">
+              <div class="textureFrame">
+                <svg aria-hidden="true" class="art" viewBox="0 0 64 64"><use href="#planet" /></svg>
+              </div>
+              <div>
+                <code>Planet.svg</code>
+                <div class="textureSize" role="group" aria-label="纹理尺寸">
+                  <button aria-pressed="false" aria-label="32 像素">32</button
+                  ><button aria-pressed="false" aria-label="48 像素">48</button
+                  ><button aria-pressed="true" aria-label="64 像素">64</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="cell blue" data-set="输入">
+          <div class="caption">
+            <span>38</span>
+            <h2>代码编辑</h2>
+            <small>CodeEdit</small>
+          </div>
+          <div class="stage">
+            <div class="codeBox panel">
+              <div class="numbers" aria-hidden="true"></div>
+              <pre aria-hidden="true"></pre>
+              <textarea
+                id="codeInput"
+                aria-label="GDScript 示例代码"
+                wrap="off"
+                spellcheck="false"
+                autocapitalize="off"
+                maxlength="4096"
+              >
+extends Node2D
+
+var speed = 1.5
+func _process(dt):
+    rotate(dt * speed)</textarea>
+            </div>
+          </div>
+        </section>
+        <section class="cell pink" data-set="输入">
+          <div class="caption">
+            <span>39</span>
+            <h2>拾色器</h2>
+            <small>ColorPicker</small>
+          </div>
+          <div class="stage">
+            <div class="picker">
+              <div
+                class="spectrum"
+                tabindex="0"
+                role="group"
+                aria-label="饱和度和明度，方向键调整"
+                title="左右调整饱和度，上下调整明度"
+              >
+                <i></i>
+              </div>
+              <div class="hueRow">
+                <input type="range" min="0" max="359" class="hue" aria-label="色相" /><label
+                  ><i></i
+                  ><input class="colorHex" maxlength="7" aria-label="十六进制颜色" spellcheck="false"
+                /></label>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="cell blue" data-set="数值">
+          <div class="caption">
+            <span>40</span>
+            <h2>垂直滑杆</h2>
+            <small>VSlider</small>
+          </div>
+          <div class="stage"><div class="faders"></div></div>
+        </section>
+        <section class="cell" data-set="数值">
+          <div class="caption">
+            <span>41</span>
+            <h2>虚拟摇杆</h2>
+            <small>VirtualJoystick</small>
+          </div>
+          <div class="stage">
+            <div class="padDemo">
+              <div id="joy" role="group" tabindex="0" aria-label="虚拟摇杆，拖动或使用方向键">
+                <div class="axes"></div>
+                <i></i>
+              </div>
+              <div id="joyAxes"></div>
+            </div>
+          </div>
+        </section>
+        <section class="cell blue" data-set="容器">
+          <div class="caption">
+            <span>42</span>
+            <h2>网格容器</h2>
+            <small>GridContainer</small>
+          </div>
+          <div class="stage">
+            <div class="bagGrid" role="group" aria-label="选择物品">
+              <button aria-label="星辉水晶" title="星辉水晶" aria-pressed="true">
+                <svg aria-hidden="true" class="art" viewBox="0 0 64 64"><use href="#gem" /></svg></button
+              ><button aria-label="星月石" title="星月石" aria-pressed="false">
+                <svg aria-hidden="true" class="art" viewBox="0 0 64 64">
+                  <use href="#moon" />
+                </svg></button
+              ><button aria-label="浮空群岛" title="浮空群岛" aria-pressed="false">
+                <svg aria-hidden="true" class="art" viewBox="0 0 64 64">
+                  <use href="#planet" />
+                </svg></button
+              ><button aria-label="星能" title="星能" aria-pressed="false">
+                <svg aria-hidden="true" class="art" viewBox="0 0 64 64">
+                  <use href="#bolt" />
+                </svg></button
+              ><button aria-label="旅行背包" title="旅行背包" aria-pressed="false">
+                <svg aria-hidden="true" class="art" viewBox="0 0 64 64">
+                  <use href="#i-pack" />
+                </svg></button
+              ><button aria-label="成就" title="成就" aria-pressed="false">
+                <svg aria-hidden="true" class="art" viewBox="0 0 64 64"><use href="#i-trophy" /></svg>
+              </button>
+            </div>
+          </div>
+        </section>
+        <section class="cell pink" data-set="容器">
+          <div class="caption">
+            <span>43</span>
+            <h2>流式布局</h2>
+            <small>HFlowContainer</small>
+          </div>
+          <div class="stage">
+            <div class="flowDemo" role="group" aria-label="筛选属性">
+              <button aria-pressed="false">
+                <svg aria-hidden="true" class="sym" viewBox="0 0 24 24"><use href="#add" /></svg
+                >水晶</button
+              ><button aria-pressed="true">
+                <svg aria-hidden="true" class="sym" viewBox="0 0 24 24"><use href="#check" /></svg
+                >稀有</button
+              ><button aria-pressed="false">
+                <svg aria-hidden="true" class="sym" viewBox="0 0 24 24"><use href="#add" /></svg
+                >可制作</button
+              ><button aria-pressed="true">
+                <svg aria-hidden="true" class="sym" viewBox="0 0 24 24"><use href="#check" /></svg
+                >材料</button
+              ><button aria-pressed="false">
+                <svg aria-hidden="true" class="sym" viewBox="0 0 24 24"><use href="#add" /></svg
+                >收藏</button
+              ><button aria-pressed="false">
+                <svg aria-hidden="true" class="sym" viewBox="0 0 24 24"><use href="#add" /></svg>消耗品
+              </button>
+            </div>
+          </div>
+        </section>
+        <section class="cell blue" data-set="容器">
+          <div class="caption">
+            <span>44</span>
+            <h2>滚动容器</h2>
+            <small>ScrollContainer</small>
+          </div>
+          <div class="stage">
+            <div class="stripWrap">
+              <button aria-label="向左滚动">
+                <svg aria-hidden="true" class="sym" viewBox="0 0 24 24"><use href="#arrow" /></svg>
+              </button>
+              <div class="strip" tabindex="0" aria-label="资源缩略图" role="group">
+                <div>
+                  <svg aria-hidden="true" class="art" viewBox="0 0 64 64"><use href="#gem" /></svg
+                  ><small>星辉水晶</small>
+                </div>
+                <div>
+                  <svg aria-hidden="true" class="art" viewBox="0 0 64 64"><use href="#moon" /></svg
+                  ><small>星月石</small>
+                </div>
+                <div>
+                  <svg aria-hidden="true" class="art" viewBox="0 0 64 64"><use href="#planet" /></svg
+                  ><small>浮空群岛</small>
+                </div>
+                <div>
+                  <svg aria-hidden="true" class="art" viewBox="0 0 64 64"><use href="#bolt" /></svg
+                  ><small>星能</small>
+                </div>
+                <div>
+                  <svg aria-hidden="true" class="art" viewBox="0 0 64 64"><use href="#i-pack" /></svg
+                  ><small>旅行背包</small>
+                </div>
+                <div>
+                  <svg aria-hidden="true" class="art" viewBox="0 0 64 64"><use href="#i-trophy" /></svg
+                  ><small>成就</small>
+                </div>
+                <div>
+                  <svg aria-hidden="true" class="art" viewBox="0 0 64 64"><use href="#i-map" /></svg
+                  ><small>星域地图</small>
+                </div>
+              </div>
+              <button aria-label="向右滚动">
+                <svg aria-hidden="true" class="sym" viewBox="0 0 24 24"><use href="#arrow" /></svg>
+              </button>
+            </div>
+          </div>
+        </section>
+        <section class="cell" data-set="容器">
+          <div class="caption">
+            <span>45</span>
+            <h2>垂直分栏</h2>
+            <small>VSplitContainer</small>
+          </div>
+          <div class="stage">
+            <div class="split panel verticalSplit">
+              <span
+                ><svg aria-hidden="true" class="sym" viewBox="0 0 24 24"><use href="#layers" /></svg>
+                场景视图</span
+              >
+              <div
+                role="separator"
+                id="vHandle"
+                aria-label="调整上下高度"
+                aria-valuemin="28"
+                aria-valuemax="72"
+                aria-valuenow="50"
+                aria-orientation="horizontal"
+                tabindex="0"
+              ></div>
+              <span
+                ><svg aria-hidden="true" class="sym" viewBox="0 0 24 24"><use href="#terminal" /></svg>
+                输出台</span
+              >
+            </div>
+          </div>
+        </section>
+        <section class="cell pink" data-set="容器">
+          <div class="caption">
+            <span>46</span>
+            <h2>面板容器</h2>
+            <small>PanelContainer</small>
+          </div>
+          <div class="stage">
+            <div class="panel reward">
+              <svg aria-hidden="true" class="art" viewBox="0 0 64 64"><use href="#i-trophy" /></svg>
+              <div><small>成就已解锁</small><strong>星海领航员</strong></div>
+              <svg aria-hidden="true" class="sym" viewBox="0 0 24 24"><use href="#check" /></svg>
+            </div>
+          </div>
+        </section>
+        <section class="cell blue" data-set="容器">
+          <div class="caption">
+            <span>47</span>
+            <h2>分隔线</h2>
+            <small>HSeparator</small>
+          </div>
+          <div class="stage">
+            <div class="separation">
+              <div>
+                <svg aria-hidden="true" class="sym" viewBox="0 0 24 24"><use href="#i-map" /></svg
+                >探索记录
+              </div>
+              <hr />
+              <div>已发现区域 <output>3 / 5</output></div>
+              <div>收集星尘 <output>128</output></div>
+            </div>
+          </div>
+        </section>
+        <section class="cell" data-set="弹窗">
+          <div class="caption">
+            <span>48</span>
+            <h2>菜单栏</h2>
+            <small>MenuBar</small>
+          </div>
+          <div class="stage">
+            <div class="kitMenus" role="group" aria-label="项目菜单">
+              <div class="drop">
+                <button id="bar0" aria-expanded="false" aria-controls="barMenu0">文件</button>
+                <div class="surface popup" id="barMenu0" hidden>
+                  <button data-react class="surface option">打开资源</button
+                  ><button data-react class="surface option">导出笔记</button>
+                </div>
+              </div>
+              <div class="drop">
+                <button id="bar1" aria-expanded="false" aria-controls="barMenu1">编辑</button>
+                <div class="surface popup" id="barMenu1" hidden>
+                  <button data-react class="surface option">清空笔记</button
+                  ><button data-react class="surface option">恢复默认音量</button>
+                </div>
+              </div>
+              <div class="drop">
+                <button id="bar2" aria-expanded="false" aria-controls="barMenu2">视图</button>
+                <div class="surface popup" id="barMenu2" hidden>
+                  <button data-react class="surface option">场景编辑器</button
+                  ><button data-react class="surface option">动画工作区</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="cell blue" data-set="弹窗">
+          <div class="caption">
+            <span>49</span>
+            <h2>文件对话框</h2>
+            <small>FileDialog</small>
+          </div>
+          <div class="stage">
+            <button id="pickFile" class="morsButton secondary" data-react>
+              <svg aria-hidden="true" class="sym" viewBox="0 0 24 24"><use href="#folder" /></svg
+              >打开资源
+            </button>
+          </div>
+        </section>
+        <section class="cell blue" data-set="基础">
+          <div class="caption">
+            <span>50</span>
+            <h2>工具按钮组</h2>
+            <small>ToolButton</small>
+          </div>
+          <div class="stage">
+            <div class="partDemo">
+              <div class="microScene">
+                <div id="demoGrid" class="graph"></div>
+                <svg id="demoSprite" class="art" viewBox="0 0 64 64" aria-hidden="true">
+                  <use href="#gem" />
+                </svg>
+              </div>
+              <div class="toolRack">
+                <span data-control="history"></span><span data-control="grid"></span
+                ><button
+                  class="morsButton quiet compact iconOnly"
+                  id="resetSprite"
+                  aria-label="重置对象属性"
+                  title="重置对象属性"
+                >
+                  <svg class="sym" aria-hidden="true" viewBox="0 0 24 24"><use href="#reload" /></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="cell" data-set="输入">
+          <div class="caption">
+            <span>51</span>
+            <h2>筛选输入</h2>
+            <small>SearchBox</small>
+          </div>
+          <div class="stage">
+            <div class="partDemo">
+              <span data-control="search" data-id="partQuery" data-label="筛选资源"></span>
+              <div id="partResults" aria-label="项目资源"></div>
+            </div>
+          </div>
+        </section>
+        <section class="cell" data-set="基础">
+          <div class="caption">
+            <span>52</span>
+            <h2>多选筛选</h2>
+            <small>FilterGroup</small>
+          </div>
+          <div class="stage">
+            <div class="partDemo">
+              <span data-control="levels"></span>
+              <div class="partResult" id="lastLog"></div>
+            </div>
+          </div>
+        </section>
+        <section class="cell" data-set="数值" data-search="位置 Position XY 拖动 向量">
+          <div class="caption">
+            <span>53</span>
+            <h2>二维坐标</h2>
+            <small>Vector2</small>
+          </div>
+          <div class="stage">
+            <div class="partDemo">
+              <span data-property="position"></span>
+              <div class="stepGroup" role="group" aria-label="移动当前对象">
+                <button
+                  aria-label="向左移动"
+                  title="向左移动 10 px"
+                  class="morsButton quiet compact iconOnly"
+                  data-offset="0"
+                >
+                  <svg class="sym" aria-hidden="true" viewBox="0 0 24 24">
+                    <use href="#arrow" />
+                  </svg></button
+                ><button
+                  aria-label="向上移动"
+                  title="向上移动 10 px"
+                  class="morsButton quiet compact iconOnly"
+                  data-offset="1"
+                >
+                  <svg class="sym" aria-hidden="true" viewBox="0 0 24 24">
+                    <use href="#arrow" />
+                  </svg></button
+                ><button
+                  aria-label="向下移动"
+                  title="向下移动 10 px"
+                  class="morsButton quiet compact iconOnly"
+                  data-offset="2"
+                >
+                  <svg class="sym" aria-hidden="true" viewBox="0 0 24 24">
+                    <use href="#arrow" />
+                  </svg></button
+                ><button
+                  aria-label="向右移动"
+                  title="向右移动 10 px"
+                  class="morsButton quiet compact iconOnly"
+                  data-offset="3"
+                >
+                  <svg class="sym" aria-hidden="true" viewBox="0 0 24 24"><use href="#arrow" /></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+        <aside id="partContext" hidden>
+          <span
+            ><svg class="art" viewBox="0 0 64 64" aria-hidden="true"><use href="#gem" /></svg
+            ><b id="partName">Crystal</b></span
+          ><span>与场景编辑器同步</span
+          ><button id="viewParts" class="morsButton compact secondary">
+            打开编辑器<svg class="sym" aria-hidden="true" viewBox="0 0 24 24"><use href="#arrow" /></svg>
+          </button>
+        </aside>
+        <section class="cell" data-set="编辑器基础">
+          <div class="caption">
+            <span>54</span>
+            <h2>属性分组</h2>
+            <small>InspectorProperty</small>
+          </div>
+          <div class="stage">
+            <div class="partDemo">
+              <details class="sampleGroup" open>
+                <summary>变换</summary>
+                <span data-property="position"></span><span data-property="rotation"></span>
+              </details>
+            </div>
+          </div>
+        </section>
+        <section class="cell" data-set="编辑器基础">
+          <div class="caption">
+            <span>55</span>
+            <h2>资源引用</h2>
+            <small>ResourcePicker</small>
+          </div>
+          <div class="stage">
+            <div class="partDemo">
+              <button id="assetSlot" title="选择项目资源">
+                <svg class="art" viewBox="0 0 64 64"><use href="#gem" /></svg
+                ><span><b></b><small></small></span
+                ><svg aria-hidden="true" class="sym" viewBox="0 0 24 24"><use href="#folder" /></svg>
+              </button>
+            </div>
+          </div>
+        </section>
+        <section class="cell" data-set="编辑器基础">
+          <div class="caption">
+            <span>56</span>
+            <h2>关键帧编辑</h2>
+            <small>AnimationTrack</small>
+          </div>
+          <div class="stage">
+            <div class="partDemo">
+              <div class="keySample">
+                <span id="keySampleName"></span
+                ><button class="morsButton compact quiet" id="openLane">
+                  <svg aria-hidden="true" class="sym" viewBox="0 0 24 24"><use href="#mFilm" /></svg
+                  >时间轴
+                </button>
+              </div>
+              <div id="keyPreview"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="cell blue" data-set="编辑器基础" data-search="动画 贝塞尔 Bezier">
+          <div class="caption">
+            <span>57</span>
+            <h2>缓动曲线</h2>
+            <small>CurveInput</small>
+          </div>
+          <div class="stage"><div class="morsSample" id="curveDemo"></div></div>
+        </section>
+        <section class="cell pink" data-set="编辑器基础" data-search="位置 对齐">
+          <div class="caption">
+            <span>58</span>
+            <h2>布局锚点</h2>
+            <small>AnchorPicker</small>
+          </div>
+          <div class="stage"><div class="morsSample" id="anchorDemo"></div></div>
+        </section>
+        <div id="noKit" hidden>没有匹配的组件</div>
+        <section id="editor" class="editor" aria-label="Mors 示例项目">
+          <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+            <defs>
+              <symbol id="hierarchy" viewBox="0 0 24 24">
+                <rect x="9" y="2" width="6" height="6" rx="1.5" />
+                <path d="M12 8v4M5 16v-4h14v4" />
+                <rect x="2" y="16" width="6" height="6" rx="1.5" />
+                <rect x="16" y="16" width="6" height="6" rx="1.5" />
+              </symbol>
+              <symbol id="eyeOpen" viewBox="0 0 24 24">
+                <path d="M2 12Q12-3 22 12 12 27 2 12Z" />
+                <circle cx="12" cy="12" r="3" />
+              </symbol>
+              <symbol id="eyeOff" viewBox="0 0 24 24">
+                <path d="m3 3 18 18M6 7q-2 1-4 5 6 9 14 6m-6-13q7-2 12 7l-2 3" />
+              </symbol>
+              <symbol id="node2d" viewBox="0 0 24 24">
+                <path d="m12 2 10 10-10 10L2 12Z" />
+                <circle cx="12" cy="12" r="3" fill="currentColor" />
+              </symbol>
+              <symbol id="folder" viewBox="0 0 24 24">
+                <path d="M2 7V5q0-2 2-2h6l3 3h7q2 0 2 2v10q0 2-2 2H4q-2 0-2-2ZM3 9h18" />
+              </symbol>
+              <symbol id="search" viewBox="0 0 24 24">
+                <circle cx="10" cy="10" r="6.5" />
+                <path d="m15 15 6 6" />
+              </symbol>
+              <symbol id="adjust" viewBox="0 0 24 24">
+                <path d="M4 6h4m5 0h7M4 17h8m5 0h3" />
+                <circle cx="10" cy="6" r="2.5" />
+                <circle cx="15" cy="17" r="2.5" />
+              </symbol>
+              <symbol id="terminal" viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m9 0h7" /></symbol>
+              <symbol id="undoGlyph" viewBox="0 0 24 24">
+                <path d="m8 4-5 5 5 5M4 9h11a5 5 0 0 1 0 10h-5" />
+              </symbol>
+              <symbol id="clear" viewBox="0 0 24 24">
+                <path d="M3 6h18M6 7l1 14h10l1-14M9 6V3h6v3m-5 5v6m4-6v6" />
+              </symbol>
+              <symbol id="gridIcon" viewBox="0 0 24 24">
+                <path d="M8 3v18M16 3v18M3 8h18M3 16h18" />
+              </symbol>
+              <symbol id="view" viewBox="0 0 24 24">
+                <path d="M2 8V3h5m10 0h5v5M2 16v5h5m10 0h5v-5" />
+                <circle cx="12" cy="12" r="4" />
+              </symbol>
+            </defs>
+          </svg>
+          <div class="explorer">
+            <section class="dock scene">
+              <div class="dockTitle">
+                <svg class="sym"><use href="#hierarchy" /></svg>
+                <h2>场景树</h2>
+                <small>Scene</small>
+              </div>
+              <span data-control="search" data-id="sceneQuery" data-label="筛选节点"></span>
+              <div class="sceneTree hierarchy" id="sceneTree" aria-label="场景节点"></div>
+            </section>
+            <section class="dock files">
+              <div class="dockTitle">
+                <svg class="sym"><use href="#folder" /></svg>
+                <h2>文件系统</h2>
+                <small>FileSystem</small>
+              </div>
+              <span data-control="search" data-id="fileQuery" data-label="筛选文件"></span>
+              <div class="fileTree hierarchy" id="fileTree" aria-label="文件目录"></div>
+              <p id="filePath"></p>
+            </section>
+          </div>
+          <section class="dock viewport">
+            <div class="dockTitle">
+              <svg class="sym"><use href="#view" /></svg>
+              <h2>2D 预览</h2>
+              <small>示例项目</small>
+              <button class="morsButton compact secondary" id="openMotion" title="在动画编辑器中打开">
+                <svg class="sym"><use href="#mFilm" /></svg>动画
+              </button>
+              <span data-control="grid"></span>
+            </div>
+            <div id="world">
+              <svg
+                class="sky"
+                viewBox="0 0 420 360"
+                preserveAspectRatio="xMidYMid slice"
+                aria-hidden="true"
+              >
+                <defs>
+                  <linearGradient id="dusk" x2="0" y2="1">
+                    <stop stop-color="#131729" />
+                    <stop offset=".58" stop-color="#343262" />
+                    <stop offset="1" stop-color="#9270ad" />
+                  </linearGradient>
+                  <radialGradient id="haze">
+                    <stop stop-color="#69e2ff" stop-opacity=".33" />
+                    <stop offset="1" stop-color="#7b8ff5" stop-opacity="0" />
+                  </radialGradient>
+                  <pattern id="stars" width="157" height="135" patternUnits="userSpaceOnUse">
+                    <path
+                      d="M18 9h.2m96 63h.3M28 74h.2M36 98h.2m37-63h.1M134 43h.1m-5 76h.2"
+                      stroke="#d4e0ff"
+                      stroke-width="1.7"
+                      stroke-linecap="round"
+                    />
+                    <use href="#star" x="38" y="45" width="7" height="7" color="#dfd5ff" />
+                  </pattern>
+                </defs>
+                <path fill="url(#dusk)" d="M0 0H420V360H0Z" />
+                <circle cx="210" cy="172" r="170" fill="url(#haze)" />
+                <path fill="url(#stars)" opacity=".83" d="M0 0H420V288H0Z" />
+                <path
+                  fill="#44396c"
+                  d="m0 190 33-24 43 64 39-27 36 33 24-15 59 26 63-65 25 12 46-64 52 63V360H0Z"
+                />
+                <path fill="#8876bd" d="m368 130-46 64 26-9 9 12 4-28 20 4ZM33 166l43 64-35-32-11 6Z" />
+                <path fill="#24244a" d="M0 154 80 257l30-11 42 35 78-18 76-36 19 11 95-69v191H0Z" />
+                <path
+                  fill="#13172c"
+                  d="M0 211 40 245 122 270 185 292 242 280 300 268 343 244 420 218V360H0Z"
+                />
+                <path fill="#191e3c" d="m118 270 92-23 92 23-19 90H143Z" />
+                <ellipse cx="210" cy="269" rx="93" ry="17" fill="#353a67" stroke="#8a82e0" />
+                <ellipse
+                  cx="210"
+                  cy="269"
+                  rx="73"
+                  ry="11"
+                  fill="#272b53"
+                  stroke="#92cefa"
+                  stroke-width="2"
+                />
+                <ellipse cx="210" cy="269" rx="47" ry="6" fill="#76b3ff" opacity=".25" />
+                <path d="m204 295 6-4 6 4-6 10ZM180 292l4 6 4-5-4-3Zm52 1 4 5 4-6-4-2Z" fill="#afc6ff" />
+              </svg>
+              <div class="graph"></div>
+              <div id="sprite" tabindex="0" role="group" aria-label="预览对象，拖动或用方向键移动">
+                <svg viewBox="0 0 64 64" aria-hidden="true"><use href="#gem" /></svg>
+              </div>
+              <div id="coords" role="group" aria-label="预览变换">
+                <span data-axis="x"></span><span data-axis="y"></span><span data-axis="scale"></span
+                ><small>对象已隐藏</small>
+              </div>
+            </div>
+          </section>
+          <section class="dock inspector">
+            <div class="dockTitle">
+              <svg class="sym"><use href="#adjust" /></svg>
+              <h2>检查器</h2>
+              <small>Inspector</small>
+              <span data-control="history"></span>
+            </div>
+            <div class="inspectName">
+              <svg class="art" viewBox="0 0 64 64"><use href="#gem" /></svg><strong></strong
+              ><small>Sprite2D</small>
+            </div>
+            <span data-control="search" data-id="propertyQuery" data-label="筛选属性"></span>
+            <div id="properties">
+              <details open>
+                <summary>变换 <small>Transform</small></summary>
+                <span data-property="position"></span>
+                <span data-property="rotation"></span>
+                <span data-property="scale"></span>
+              </details>
+              <details open>
+                <summary>显示 <small>Visibility</small></summary>
+                <span data-property="opacity"></span>
+                <span data-property="visible"></span>
+              </details>
+              <details open>
+                <summary>路径 <small>Paths</small></summary>
+                <button class="prop path" id="scenePath" data-search="node scene path">
+                  <span>场景节点</span
+                  ><span class="target"
+                    ><code></code><svg class="sym"><use href="#view" /></svg
+                  ></span>
+                </button>
+                <button class="prop path" id="assetPath" data-search="file resource path">
+                  <span>资源文件</span
+                  ><span class="target"
+                    ><code></code><svg class="sym"><use href="#view" /></svg
+                  ></span>
+                </button>
+              </details>
+              <p class="empty" id="noProperty" hidden>没有匹配的属性</p>
+            </div>
+          </section>
+          <section class="dock console">
+            <div class="dockTitle">
+              <svg class="sym"><use href="#terminal" /></svg>
+              <h2>输出台</h2>
+              <small>Output</small>
+              <span data-control="levels"></span>
+              <span data-control="search" data-id="logQuery" data-label="筛选消息"></span>
+              <button
+                id="merge"
+                class="morsButton compact quiet iconOnly"
+                title="合并相邻重复消息"
+                aria-label="合并相邻重复消息"
+                aria-pressed="false"
+              >
+                <svg class="sym"><use href="#layers" /></svg>
+              </button>
+              <button
+                id="clearLog"
+                class="destructive morsButton compact quiet iconOnly"
+                title="清空输出"
+                aria-label="清空输出"
+              >
+                <svg class="sym"><use href="#clear" /></svg>
+              </button>
+            </div>
+            <div id="logs" role="log" aria-label="示例项目输出" tabindex="0"></div>
+          </section>
+        </section>
+        <section id="motion" aria-label="动画工作区">
+          <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+            <defs>
+              <symbol id="mFilm" viewBox="0 0 24 24">
+                <rect x="2" y="4" width="20" height="16" rx="3" />
+                <path d="M3 9h18M7 4l3 5m3-5 3 5M9 15h6" />
+              </symbol>
+              <symbol id="mNodes" viewBox="0 0 24 24">
+                <rect x="2" y="8" width="7" height="7" rx="2" />
+                <rect x="15" y="2" width="7" height="7" rx="2" />
+                <rect x="15" y="15" width="7" height="7" rx="2" />
+                <path d="M9 11h3V5h3M9 12h3v7h3" />
+              </symbol>
+              <symbol id="mNext" viewBox="0 0 24 24"><path d="m6 6 8 6-8 6ZM18 5v14" /></symbol>
+              <symbol id="mLoop" viewBox="0 0 24 24">
+                <path d="M4 11V9a4 4 0 0 1 4-4h12m-3-3 3 3-3 3m3 5v2a4 4 0 0 1-4 4H4m3 3-3-3 3-3" />
+              </symbol>
+              <symbol id="mKey" viewBox="0 0 24 24"><path d="m12 2 10 10-10 10L2 12Z" /></symbol>
+              <symbol id="mLink" viewBox="0 0 24 24">
+                <rect x="2" y="14" width="6" height="6" rx="2" />
+                <rect x="16" y="4" width="6" height="6" rx="2" />
+                <path d="M8 17q4 0 4-5t4-5" />
+              </symbol>
+              <symbol id="mWave" viewBox="0 0 24 24"><path d="M2 12q5-15 10 0t10 0" /></symbol>
+              <symbol id="mSpin" viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-2 8M20 4v6h-6" /></symbol>
+              <symbol id="mGrow" viewBox="0 0 24 24">
+                <path d="M10 4H4v6m10-6h6v6M4 14v6h6m4 0h6v-6M4 4l5 5m6 6 5 5" />
+              </symbol>
+              <symbol id="mJump" viewBox="0 0 24 24"><path d="M4 19Q12-11 20 19m-5-3 5 3 2-6" /></symbol>
+              <symbol id="mSave" viewBox="0 0 24 24">
+                <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" />
+              </symbol>
+              <symbol id="mCurve" viewBox="0 0 24 24">
+                <path d="M3 19C15 19 9 5 21 5" />
+                <circle cx="3" cy="19" r="1.6" />
+                <circle cx="21" cy="5" r="1.6" />
+              </symbol>
+            </defs>
+          </svg>
+          <div class="motionBar">
+            <div class="modePick" role="group" aria-label="编辑模式">
+              <button class="morsButton compact quiet" id="toTime" aria-pressed="true">
+                <svg class="sym"><use href="#mFilm" /></svg>动画编辑器
+              </button>
+              <button class="morsButton compact quiet" id="toTree" aria-pressed="false">
+                <svg class="sym"><use href="#mNodes" /></svg>AnimationTree
+              </button>
+            </div>
+            <div class="transport">
+              <button
+                class="morsButton compact quiet iconOnly"
+                id="mPrev"
+                title="上一关键帧"
+                aria-label="上一关键帧"
+              >
+                <svg class="sym back"><use href="#mNext" /></svg>
+              </button>
+              <button
+                class="morsButton compact primary iconOnly"
+                id="mPlay"
+                title="播放或暂停 · 空格"
+                aria-label="暂停"
+              >
+                <svg class="sym"><use href="#pause" /></svg>
+              </button>
+              <button
+                class="morsButton compact quiet iconOnly"
+                id="mNextKey"
+                title="下一关键帧"
+                aria-label="下一关键帧"
+              >
+                <svg class="sym"><use href="#mNext" /></svg>
+              </button>
+              <button
+                class="morsButton compact quiet iconOnly"
+                id="mRepeat"
+                title="循环播放"
+                aria-label="循环播放"
+                aria-pressed="true"
+              >
+                <svg class="sym"><use href="#mLoop" /></svg>
+              </button>
+              <select class="morsField compact" id="mSpeed" aria-label="播放速度">
+                <option value=".25">0.25×</option>
+                <option value=".5">0.5×</option>
+                <option value="1" selected>1×</option>
+                <option value="1.5">1.5×</option>
+                <option value="2">2×</option>
+              </select>
+              <div class="clockDisplay">
+                <input
+                  type="number"
+                  id="mClock"
+                  aria-label="当前时间（秒）"
+                  min="0"
+                  max="3"
+                  value="0.00"
+                />
+                /
+                <input
+                  type="number"
+                  id="mDuration"
+                  aria-label="动画时长（秒）"
+                  min=".5"
+                  max="30"
+                  value="3.00"
+                />
+                s
+              </div>
+            </div>
+            <div class="historyTools">
+              <button
+                class="morsButton compact quiet iconOnly"
+                id="mUndo"
+                title="撤销"
+                aria-label="撤销动画编辑"
+                disabled
+              >
+                <svg class="sym"><use href="#undoGlyph" /></svg>
+              </button>
+              <button
+                class="morsButton compact quiet iconOnly"
+                id="mRedo"
+                title="重做"
+                aria-label="重做动画编辑"
+                disabled
+              >
+                <svg class="sym back"><use href="#undoGlyph" /></svg>
+              </button>
+              <button
+                class="morsButton compact secondary"
+                id="mExport"
+                title="导出动画项目 JSON"
+                aria-label="导出动画项目"
+              >
+                <svg class="sym"><use href="#mSave" /></svg>导出
+              </button>
+            </div>
+          </div>
+          <div class="motionPanes">
+            <section class="dock clipsPane">
+              <div class="dockTitle">
+                <svg class="sym"><use href="#layers" /></svg>
+                <h2>动画片段</h2>
+                <small id="clipCount">04</small
+                ><button
+                  class="morsButton compact quiet iconOnly"
+                  id="mCreate"
+                  title="新建片段"
+                  aria-label="新建片段"
+                >
+                  <svg class="sym"><use href="#add" /></svg>
+                </button>
+              </div>
+              <div id="clips"></div>
+              <div class="mMeta">
+                <label for="mLength">时长 · 秒</label
+                ><input
+                  class="morsField compact"
+                  id="mLength"
+                  type="number"
+                  step=".1"
+                  min=".5"
+                  max="30"
+                  value="3"
+                />
+              </div>
+            </section>
+            <section class="dock screening" aria-label="动画预览">
+              <div id="motionScene">
+                <svg
+                  class="panorama"
+                  viewBox="0 0 640 320"
+                  preserveAspectRatio="xMidYMid slice"
+                  aria-hidden="true"
+                >
+                  <defs>
+                    <linearGradient id="twilight" x1="0" x2="0" y2="1">
+                      <stop stop-color="#11172f" />
+                      <stop offset=".5" stop-color="#3a3875" />
+                      <stop offset=".83" stop-color="#a86ea4" />
+                      <stop offset="1" stop-color="#d998b0" />
+                    </linearGradient>
+                    <radialGradient id="mistLight">
+                      <stop stop-color="#90ccff" stop-opacity=".44" />
+                      <stop offset="1" stop-color="#638fff" stop-opacity="0" />
+                    </radialGradient>
+                    <linearGradient id="haloLine">
+                      <stop stop-color="#c3a3ff" />
+                      <stop offset=".48" stop-color="#f1e3ff" />
+                      <stop offset="1" stop-color="#76e0ff" />
+                    </linearGradient>
+                  </defs>
+                  <path fill="url(#twilight)" d="M0 0h640v320H0z" />
+                  <ellipse fill="url(#mistLight)" cx="320" cy="159" rx="205" ry="194" />
+                  <path fill="url(#stars)" opacity=".72" d="M0 0h640v250H0z" />
+                  <g fill="none" stroke="#b6d8ff" stroke-opacity=".17">
+                    <circle cx="320" cy="153" r="106" />
+                    <circle cx="320" cy="153" r="99" stroke-dasharray="2 10" />
+                    <ellipse cx="320" cy="153" rx="211" ry="43" transform="rotate(-19 320 153)" />
+                  </g>
+                  <path
+                    fill="#575487"
+                    d="m0 144 85-55 68 86 57-28 69 76 76 9 60-53 29 8 84-92 112 91v134H0Z"
+                  />
+                  <path
+                    fill="#9f86c2"
+                    d="m85 89 68 86-43-34-9 12-15-26-46 4Zm443 6-84 92 60-35 14 15 11-36 38 8Z"
+                  />
+                  <path
+                    fill="#333660"
+                    d="M0 118 65 172 129 146 216 227 285 239 369 244 437 209 476 218 556 146 591 161 640 124V320H0Z"
+                  />
+                  <path
+                    fill="#212643"
+                    d="M0 146 88 194 120 184 181 237 265 261 374 269 487 217 517 202 558 214 640 163v157H0Z"
+                  />
+                  <path
+                    fill="#13192f"
+                    d="M0 180 84 227 128 222 210 265 328 294 490 243 542 247 640 199V320H0Z"
+                  />
+                  <path fill="#202244" d="m196 249 124-27 124 27-12 71H208z" />
+                  <ellipse cx="320" cy="250" rx="124" ry="22" fill="#3e437b" stroke="#9890e6" />
+                  <ellipse
+                    cx="320"
+                    cy="250"
+                    rx="106"
+                    ry="17"
+                    fill="#282956"
+                    stroke="url(#haloLine)"
+                    stroke-width="1.8"
+                  />
+                  <ellipse
+                    cx="320"
+                    cy="250"
+                    rx="76"
+                    ry="11"
+                    fill="#547cd4"
+                    fill-opacity=".34"
+                    stroke="#868df0"
+                  />
+                  <path
+                    fill="#b7ccff"
+                    d="m313 283 7-5 7 5-7 12ZM273 280l5-4 5 4-5 7zm84 0 5-4 5 4-5 7Z"
+                  />
+                  <g color="#b6eaff">
+                    <use href="#star" x="209" y="79" width="10" height="10" />
+                    <use href="#star" x="401" y="192" width="7" height="7" />
+                    <use href="#star" x="393" y="70" width="13" height="13" />
+                    <use href="#star" x="232" y="178" width="14" height="14" />
+                  </g>
+                </svg>
+                <div class="graph off" id="motionGrid"></div>
+                <div id="castShadow"></div>
+                <div id="mActor" tabindex="0" role="group" aria-label="动画对象，可拖动设置位置关键帧">
+                  <svg viewBox="0 0 64 64"><use href="#gem" /></svg>
+                </div>
+                <div class="screenTop">
+                  <select class="morsField compact" id="mTarget" aria-label="预览资源"></select
+                  ><button
+                    class="morsButton compact quiet iconOnly"
+                    id="mGrid"
+                    title="预览网格"
+                    aria-pressed="false"
+                    aria-label="预览网格"
+                  >
+                    <svg class="sym"><use href="#gridIcon" /></svg>
+                  </button>
+                </div>
+                <div class="screenBottom">
+                  <span id="liveName"></span
+                  ><span id="frameCount"
+                    ><input
+                      id="frameIndex"
+                      type="number"
+                      min="0"
+                      max="90"
+                      value="0"
+                      aria-label="当前帧"
+                    />
+                    / <span id="frameTotal"></span> F</span
+                  >
+                </div>
+              </div>
+            </section>
+            <section class="dock animInspector">
+              <div class="dockTitle">
+                <svg class="sym"><use href="#adjust" /></svg>
+                <h2 id="mPanelName">动画属性</h2>
+                <small id="mLabel">Transform</small>
+              </div>
+              <div id="mProperties"></div>
+              <div id="mGraphProps" hidden></div>
+            </section>
+          </div>
+          <section class="dock timelinePane" id="timePane">
+            <div class="dockTitle">
+              <svg class="sym"><use href="#mFilm" /></svg>
+              <h2>时间轴</h2>
+              <small>30 FPS</small>
+              <button class="morsButton compact quiet" id="mSnap" aria-pressed="true" title="对齐到整帧">
+                吸附
+              </button>
+              <button
+                class="morsButton compact quiet"
+                id="mCurves"
+                aria-pressed="true"
+                title="显示轨道曲线"
+              >
+                <svg class="sym"><use href="#mCurve" /></svg>曲线
+              </button>
+              <button class="morsButton compact quiet" id="mAddKey" title="当前位置插入关键帧">
+                <svg class="sym"><use href="#mKey" /></svg>插帧
+              </button>
+              <button
+                class="morsButton compact quiet iconOnly destructive"
+                id="mRemoveKey"
+                title="删除关键帧"
+                aria-label="删除关键帧"
+              >
+                <svg class="sym"><use href="#clear" /></svg>
+              </button>
+            </div>
+            <div class="timeScroll">
+              <div id="timeline">
+                <div id="lanes"></div>
+                <div id="playField">
+                  <div id="needle"><i></i></div>
+                </div>
+              </div>
+            </div>
+            <div class="mFoot">
+              <span id="timeHelp">拖动标尺预览 · 双击轨道插帧 · 拖动菱形调整时间</span
+              ><span id="keyCount"></span>
+            </div>
+          </section>
+          <section class="dock statePane" id="treePane" hidden>
+            <div class="dockTitle">
+              <svg class="sym"><use href="#mNodes" /></svg>
+              <h2>状态机</h2>
+              <small>StateMachine</small>
+              <button class="morsButton compact quiet" id="autoState" aria-pressed="true">
+                自动切换
+              </button>
+              <button class="morsButton compact quiet" id="wireMode" aria-pressed="false">
+                <svg class="sym"><use href="#mLink" /></svg>连线
+              </button>
+              <button
+                class="morsButton compact quiet iconOnly destructive"
+                id="dropWire"
+                title="移除选中连线"
+                aria-label="移除选中连线"
+              >
+                <svg class="sym"><use href="#clear" /></svg>
+              </button>
+            </div>
+            <div class="boardScroll">
+              <div id="board">
+                <svg id="wires" aria-label="状态转换"></svg>
+                <div id="stateNodes"></div>
+              </div>
+            </div>
+            <div class="mFoot">
+              <span id="stateHelp">点击状态播放 · 拖动调整布局 · 点击箭头编辑过渡</span
+              ><span id="wireCount"></span>
+            </div>
+          </section>
+          <dialog class="surface" id="clipDialog">
+            <form id="clipForm">
+              <h2>新建动画片段</h2>
+              <label
+                >名称<input
+                  class="morsField"
+                  id="clipName"
+                  required
+                  maxlength="16"
+                  placeholder="输入片段名"
+                  autocomplete="off" /></label
+              ><label
+                >初始内容<select class="morsField compact" id="clipSource">
+                  <option value="copy">复制当前片段</option>
+                  <option value="blank">空白片段</option>
+                </select></label
+              >
+              <div class="inline">
+                <button class="morsButton quiet" type="button" id="cancelClip">取消</button
+                ><button class="morsButton primary" type="submit">创建</button>
+              </div>
+            </form>
+          </dialog>
+        </section>
+      </main>
+      <dialog id="configLab" aria-labelledby="configTitle">
+        <div class="labHead">
+          <h2 id="configTitle">组件参数</h2>
+          <button class="morsButton quiet compact iconOnly" aria-label="关闭" id="exitLab">
+            <svg class="sym" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6" /></svg>
+          </button>
+        </div>
+        <div id="labTypes"></div>
+        <div class="labPreview" id="labPreview"></div>
+        <div id="labOptions"></div>
+        <div class="labCode">
+          <code id="labCode"></code
+          ><button class="morsButton compact secondary" id="copyLab">复制代码</button>
+        </div>
+      </dialog>
+
+      <template data-control-template="search"
+        ><label class="searchBox morsField compact"
+          ><svg aria-hidden="true" class="sym" viewBox="0 0 24 24"><use href="#search" /></svg
+          ><input type="search" /></label
+      ></template>
+      <template data-control-template="history"
+        ><button
+          class="morsButton compact quiet iconOnly"
+          id="undo"
+          data-action="undo"
+          aria-label="撤销"
+          title="撤销"
+          disabled
+        >
+          <svg class="sym"><use href="#undoGlyph" /></svg>
+        </button>
+        <button
+          class="morsButton compact quiet iconOnly"
+          id="redo"
+          data-action="redo"
+          aria-label="重做"
+          title="重做"
+          disabled
+        >
+          <svg class="sym"><use href="#undoGlyph" /></svg></button
+      ></template>
+      <template data-control-template="grid"
+        ><button
+          class="morsButton compact quiet iconOnly"
+          title="显示网格"
+          aria-label="显示网格"
+          id="showGrid"
+          data-action="grid"
+          aria-pressed="true"
+        >
+          <svg class="sym"><use href="#gridIcon" /></svg></button
+      ></template>
+      <template data-control-template="levels"
+        ><div class="levels">
+          <button class="morsButton compact quiet" data-level="info" aria-pressed="true">
+            消息 <b></b></button
+          ><button class="morsButton compact quiet" data-level="warning" aria-pressed="true">
+            警告 <b></b></button
+          ><button class="morsButton compact quiet" data-level="error" aria-pressed="true">
+            错误 <b></b>
+          </button></div
+      ></template>
+      <dialog id="noteDialog" class="surface" aria-labelledby="noteTitle">
+        <form method="dialog">
+          <h2 id="noteTitle">旅行笔记</h2>
+          <p id="noteBody"></p>
+          <div class="inline">
+            <button class="morsButton secondary" value="cancel">关闭</button
+            ><button class="morsButton danger" value="clear" id="confirmErase">确认清空</button>
+          </div>
+        </form>
+      </dialog>
+
+      <dialog id="assetPicker" class="surface" aria-labelledby="assetTitle">
+        <form method="dialog">
+          <h2 id="assetTitle">打开项目资源</h2>
+          <label class="searchBox"
+            ><svg aria-hidden="true" class="sym" viewBox="0 0 24 24"><use href="#search" /></svg
+            ><input
+              id="assetQuery"
+              type="search"
+              aria-label="筛选项目资源"
+              placeholder="按名称或路径筛选"
+              autofocus
+          /></label>
+          <div id="assetList" role="group" aria-label="示例项目文件"></div>
+          <div class="inline">
+            <button class="morsButton secondary" type="button" id="closeAssets">取消</button
+            ><button class="morsButton primary" id="useAsset" type="submit">在编辑器打开</button>
+          </div>
+        </form>
+      </dialog>
+      <dialog id="infoBox" class="surface">
+        <form method="dialog">
+          <svg class="art" aria-hidden="true" viewBox="0 0 64 64"><use href="#gem" /></svg>
+          <h2>探索完成</h2>
+          <p>获得星辉水晶 × 3</p>
+          <button type="submit" data-react class="morsButton primary" aria-label="确定">确定</button>
+        </form>
+      </dialog>
+      <dialog class="surface" id="modal">
+        <form method="dialog">
+          <svg class="art" aria-hidden="true" viewBox="0 0 64 64"><use href="#planet" /></svg>
+          <h2>前往浮空群岛？</h2>
+          <p>确认后将切换当前地图。</p>
+          <div class="inline">
+            <button
+              type="submit"
+              data-react
+              class="morsButton secondary"
+              aria-label="取消"
+              value="cancel"
+            >
+              取消</button
+            ><button type="submit" data-react class="morsButton primary" aria-label="确认" value="go">
+              确认前往
+            </button>
+          </div>
+        </form>
+      </dialog>
+      <div id="notice" role="status" class="surface">
+        <svg aria-hidden="true" class="sym" viewBox="0 0 24 24"><use href="#check" /></svg><span></span>
+      </div>
+      <footer>
+        <span>MORS / TOON GLASS</span><span class="hud"><i id="hd"></i><b id="hud">IDLE · 0 RAF</b></span
+        ><span>64 COMPONENTS</span>
+      </footer>
+    </div>
+    <div id="grain"></div>
+    <script type="module" src="./studio.js"></script>
+  </body>
+</html>

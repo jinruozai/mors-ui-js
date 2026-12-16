@@ -1,0 +1,1041 @@
+:root {
+  --mors-accent: #b5a7ff;
+  --mors-ink: #f2f1fa;
+  --mors-dim: #b4b4c6;
+  --mors-line: #cbccee25;
+  --mors-pane: #12131c;
+  --mors-s: 30px;
+  --mors-m: 40px;
+  --mors-l: 48px;
+  --mors-font: Inter, -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+  --mors-rim: conic-gradient(
+    from 206deg,
+    #a498ed,
+    #93dcf8 15%,
+    #a0aedd50 29%,
+    #d0e5ff46 36%,
+    #ffe0c6 48%,
+    #edadd3 60%,
+    #9b97ec 74%,
+    #bac8ff57 88%,
+    #a498ed
+  );
+  --mors-blue: color-mix(in srgb, var(--mors-accent) 50%, #9cdeff);
+  --mors-focus: inset 0 0 12px #ada5ff12, 0 0 14px #9185ff25;
+  --mors-ease: cubic-bezier(0.2, 0.8, 0.25, 1);
+  --mors-feedback:
+    color 0.18s, background-color 0.22s, border-color 0.2s, box-shadow 0.22s, opacity 0.2s;
+}
+@media (pointer: coarse) {
+  :root {
+    --mors-m: 44px;
+    --mors-l: 52px;
+  }
+}
+:is(.morsButton, .morsField, .morsSlide, .morsSwitch, .morsRange, .morsLayout, .morsChoice) {
+  box-sizing: border-box;
+  font-family: var(--mors-font);
+  -webkit-tap-highlight-color: transparent;
+  color-scheme: dark;
+}
+:where(.morsButton, .morsField, .morsSlide, .morsSwitch, .morsRange, .morsChoice) {
+  --btn-h: var(--mors-m);
+  --btn-icon: 20px;
+  --mors-text: 16px;
+  --mors-padding: 18px;
+  --mors-radius: 12px;
+}
+:is(.morsButton, .morsField, .morsSlide, .morsSwitch, .morsRange, .morsChoice).compact {
+  --btn-h: var(--mors-s);
+  --btn-icon: 16px;
+  --mors-text: 13px;
+  --mors-padding: 10px;
+  --mors-radius: 8px;
+}
+:is(.morsButton, .morsField, .morsSlide, .morsSwitch, .morsRange, .morsChoice).large {
+  --btn-h: var(--mors-l);
+  --btn-icon: 22px;
+  --mors-text: 17px;
+  --mors-padding: 22px;
+  --mors-radius: 14px;
+}
+.morsButton,
+.morsSlide {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  isolation: isolate;
+  min-height: var(--btn-h);
+  border: 0;
+  appearance: none;
+  border-radius: 999px;
+  gap: 8px;
+  font-size: var(--mors-text);
+  font-weight: 500;
+  line-height: 1.22;
+  letter-spacing: 0.015em;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    var(--mors-feedback),
+    scale 0.24s var(--mors-ease);
+  padding: 0 var(--mors-padding);
+  color: var(--mors-ink);
+  --mors-tint: var(--mors-accent);
+  --mors-edge: var(--mors-rim);
+  --mors-light: 0.53;
+}
+.morsButton.compact {
+  gap: 6px;
+  border-radius: var(--mors-radius);
+  font-weight: 450;
+  letter-spacing: 0;
+}
+.morsButton.iconOnly {
+  width: var(--btn-h);
+  height: var(--btn-h);
+  padding: 0;
+  flex-shrink: 0;
+}
+.morsButton .sym,
+.morsField .sym,
+.morsSlide .sym {
+  width: var(--btn-icon);
+  height: var(--btn-icon);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  pointer-events: none;
+  flex: none;
+}
+.morsButton:not(.quiet),
+.morsSlide {
+  background:
+    radial-gradient(ellipse 78% 85% at 29% 0, #d4d7ff19, transparent),
+    radial-gradient(ellipse 76% 100% at 84% 110%, #ad8be412, transparent), var(--mors-fill, #161720);
+  box-shadow:
+    inset 0 1px 3px #f2eaff21,
+    inset 0 -2px 6px #aca9ff13,
+    0 4px 10px #02020b45;
+}
+.morsButton.primary {
+  --mors-fill: color-mix(in srgb, var(--mors-tint) 21%, #111121);
+  --mors-light: 1;
+  color: white;
+  font-weight: 550;
+  text-shadow: 0 1px 3px #09091baa;
+}
+.morsButton.primary:not(.compact),
+.morsSlide {
+  box-shadow:
+    inset 0 1px 4px #fff4,
+    inset 0 -3px 10px #b9b5ff21,
+    0 0 13px #9991ff22,
+    0 4px 10px #02020b59;
+}
+.morsButton.danger,
+.morsSlide.danger {
+  --mors-fill: #2c1926;
+  --mors-tint: #ff9dad;
+  --mors-edge: linear-gradient(128deg, #ffdece, #ffa1c5 30%, #ad7395 63%, #ffc6ae);
+  --mors-light: 0.74;
+  color: #ffbfcd;
+}
+.morsButton:not(.quiet)::before,
+.morsSlide::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  padding: 1.25px;
+  background: var(--mors-edge);
+  opacity: var(--mors-light);
+  transition: opacity 0.28s;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+.morsButton:not(.quiet, .compact)::after,
+.morsSlide::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    radial-gradient(ellipse 42% 37% at 26% 0, #eef7ff22, transparent),
+    radial-gradient(ellipse 44% 35% at 80% 100%, #ddb9ff28, transparent);
+  opacity: 0.6;
+  box-shadow: inset 0 0 0 1px #fff2;
+  transition: opacity 0.25s;
+}
+.morsButton.compact:not(.quiet) {
+  --mors-light: 0.32;
+  box-shadow: inset 0 0 0 1px #ffffff0a;
+}
+.morsButton.quiet {
+  color: var(--mors-dim);
+  background: transparent;
+  box-shadow: none;
+}
+.morsButton.quiet.destructive {
+  --mors-tint: #ffacba;
+}
+.morsButton.quiet.destructive:enabled:hover {
+  color: #ffbccb;
+}
+.morsButton:is(.quiet, .secondary)[aria-pressed='true'] {
+  --mors-tint: var(--level, var(--mors-accent));
+  color: var(--level, #edeaff);
+  background-color: color-mix(in srgb, var(--mors-tint) 15%, #13141e);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--mors-tint) 27%, transparent),
+    inset 0 0 9px #b4a8ff10;
+}
+.morsButton:enabled:is(:hover, :focus-visible),
+.morsSlide:enabled:hover {
+  background-color: color-mix(in srgb, var(--mors-tint) 14%, var(--mors-fill, #13131d));
+  box-shadow:
+    inset 0 1px 4px #edeaff36,
+    inset 0 0 12px #bfbaff1c,
+    0 0 18px color-mix(in srgb, var(--mors-tint) 21%, transparent);
+}
+.morsButton:is(.quiet, .compact):enabled:is(:hover, :focus-visible) {
+  background-color: color-mix(in srgb, var(--mors-tint) 13%, #141520);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--mors-tint) 31%, transparent),
+    inset 0 0 10px #f1efff06;
+}
+.morsButton[aria-pressed='true']:enabled:hover {
+  background-color: color-mix(in srgb, var(--mors-tint) 24%, #171722);
+}
+.morsButton:enabled:is(:hover, :focus-visible)::before,
+.morsButton:enabled:is(:hover, :focus-visible)::after,
+.morsSlide:hover::before {
+  opacity: 1;
+}
+.morsButton:enabled:active {
+  background-color: #131420;
+  box-shadow:
+    inset 0 2px 7px #0007,
+    0 0 8px #bbaaff36;
+  transition-duration: 0.09s;
+}
+.morsButton:enabled:not(.compact, .quiet):active {
+  scale: 0.975;
+}
+.morsButton:disabled,
+.morsField:disabled,
+.morsSlide:disabled,
+.morsSwitch:disabled,
+.morsRange:disabled,
+.morsChoice:has(:disabled) {
+  opacity: 0.38;
+  cursor: default;
+  box-shadow: none;
+}
+.morsButton[aria-busy='true'] {
+  opacity: 0.84;
+  cursor: progress;
+}
+.morsButton[aria-busy='true'] > .sym {
+  animation: morsSpin 0.9s linear infinite;
+}
+@keyframes morsSpin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+:is(.morsButton, .morsSlide, .morsRange, .morsSwitch):focus-visible {
+  outline: 2px solid var(--mors-accent);
+  outline-offset: 2px;
+}
+.morsButton.compact:focus-visible {
+  outline-offset: -1px;
+}
+.morsField {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 0 10px;
+  height: var(--btn-h);
+  font-size: var(--mors-text);
+  color: var(--mors-ink);
+  background: #101118;
+  border: 1px solid var(--mors-line);
+  border-radius: var(--mors-radius);
+  outline: 0;
+  transition: var(--mors-feedback);
+  box-shadow: inset 0 1px 3px #05050b47;
+}
+.morsField input,
+.morsField textarea {
+  min-width: 0;
+  flex: 1;
+  background: none;
+  border: 0;
+  outline: 0;
+  padding: 0;
+  color: var(--mors-ink);
+  font: inherit;
+  caret-color: var(--mors-accent);
+}
+.morsField:hover {
+  border-color: #b8b8df60;
+  background-color: #181924;
+}
+.morsField:is(:focus, :focus-within, [aria-expanded='true']) {
+  border-color: color-mix(in srgb, var(--mors-accent) 78%, white);
+  box-shadow: var(--mors-focus);
+  background-color: #191a29;
+}
+.morsField::placeholder,
+.morsField input::placeholder {
+  color: #9899ad;
+}
+select.morsField {
+  cursor: pointer;
+}
+.morsSwitch {
+  appearance: none;
+  cursor: pointer;
+  position: relative;
+  border: 0;
+  width: calc(var(--dot) * 2 + 6px);
+  height: calc(var(--dot) + 6px);
+  --dot: 21px;
+  border-radius: 50px;
+  background: #171822;
+  box-shadow:
+    inset 0 0 0 1px #c4c7ff45,
+    inset 0 1px 3px #e3eaff28;
+  transition: var(--mors-feedback);
+  margin: 0;
+}
+.morsSwitch.compact {
+  --dot: 13px;
+}
+.morsSwitch.large {
+  --dot: 25px;
+}
+.morsSwitch:before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 20%, #fff, #dfd9f4 45%, #aaa8d2);
+  box-shadow:
+    inset 0 0 0 1px #ffffffe0,
+    0 1px 5px #05051c66;
+  transition: transform 0.33s cubic-bezier(0.23, 1.28, 0.28, 1);
+}
+.morsSwitch:checked {
+  background: color-mix(in srgb, var(--mors-accent) 60%, #17162f);
+  box-shadow:
+    inset 0 0 0 1px #d7d1ff91,
+    inset 0 2px 5px #efedff3b,
+    0 0 10px #a392ff2e;
+}
+.morsSwitch:checked:before {
+  transform: translateX(var(--dot));
+}
+.morsSwitch:hover:enabled {
+  box-shadow:
+    inset 0 0 0 1px #c9c2ffba,
+    0 0 12px #baaaff47;
+}
+.morsRange {
+  appearance: none;
+  min-width: 0;
+  height: 24px;
+  cursor: pointer;
+  background: transparent;
+  --mors-track: 7px;
+  --mors-knob: 17px;
+  border-radius: 9px;
+  margin: 0;
+}
+.morsRange.compact {
+  --mors-track: 5px;
+  --mors-knob: 13px;
+}
+.morsRange.large {
+  --mors-track: 9px;
+  --mors-knob: 21px;
+}
+.morsRange::-webkit-slider-runnable-track {
+  height: var(--mors-track);
+  border-radius: 8px;
+  background:
+    linear-gradient(90deg, #ae93ee, var(--mors-blue)) left center/var(--fill) 100% no-repeat,
+    #0b0c13;
+  box-shadow: 0 0 0 1px #ffffff1c;
+}
+.morsRange::-moz-range-track {
+  height: var(--mors-track);
+  border-radius: 8px;
+  background: #0b0c13;
+}
+.morsRange::-moz-range-progress {
+  height: var(--mors-track);
+  border-radius: 8px;
+  background: linear-gradient(90deg, #ae93ee, var(--mors-blue));
+}
+.morsRange::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--mors-knob);
+  height: var(--mors-knob);
+  margin-top: calc((var(--mors-track) - var(--mors-knob)) / 2);
+  border-radius: 100%;
+  background: radial-gradient(circle at 40% 22%, white, #dedcf9 55%, #afa9d8);
+  box-shadow:
+    inset 0 0 0 1px #ffffffab,
+    0 0 9px #c5caff80,
+    0 2px 4px #0007;
+  transition: box-shadow 0.2s;
+}
+.morsRange:hover::-webkit-slider-thumb {
+  box-shadow:
+    inset 0 0 0 1px white,
+    0 0 0 4px #cdd6ff12,
+    0 0 13px #b6aeffb0;
+}
+.morsRange::-moz-range-thumb {
+  width: var(--mors-knob);
+  height: var(--mors-knob);
+  border-radius: 100%;
+  background: #efeefc;
+}
+.morsLayout,
+.morsChoice {
+  display: flex;
+  align-items: center;
+  gap: var(--mors-gap, 8px);
+  min-width: 0;
+  color: var(--mors-ink);
+}
+.morsLayout.stack {
+  flex-direction: column;
+  align-items: stretch;
+}
+.morsLayout.panelBox {
+  padding: 16px;
+  background: var(--mors-pane);
+  border: 1px solid var(--mors-line);
+  border-radius: 16px;
+}
+.morsLayout.segment {
+  padding: 4px;
+  background: #11121a;
+  border: 1px solid var(--mors-line);
+  border-radius: 12px;
+  gap: 4px;
+}
+.morsChoice {
+  justify-content: space-between;
+  gap: 14px;
+  cursor: pointer;
+  font-size: var(--mors-text);
+  min-height: var(--btn-h);
+}
+.morsChoice .morsRange {
+  flex: 1;
+}
+.morsChoice output {
+  font:
+    12px ui-monospace,
+    monospace;
+  color: #cecae9;
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.morsButton, .morsField, .morsSlide, .morsRange, .morsSwitch, .morsChoice),
+  :is(.morsButton, .morsSlide) *,
+  .morsSwitch::before {
+    transition: none !important;
+    animation: none !important;
+    scale: none !important;
+  }
+}
+@media (forced-colors: active) {
+  .morsField:focus-within,
+  .morsButton:focus-visible,
+  .morsSlide:focus-visible {
+    outline: 2px solid Highlight;
+  }
+}
+
+.morsButton:is(.primary, .danger)[aria-pressed='true'] {
+  --mors-light: 1;
+  box-shadow:
+    inset 0 0 0 1.5px var(--mors-tint),
+    inset 0 0 14px color-mix(in srgb, var(--mors-tint) 22%, transparent),
+    0 0 13px color-mix(in srgb, var(--mors-tint) 24%, transparent);
+}
+.morsButton.primary:not(.compact)::before,
+.morsSlide::before {
+  background:
+    radial-gradient(ellipse 20% 15% at 29% 0, #ffffffd9, transparent),
+    radial-gradient(ellipse 18% 14% at 80% 100%, #f7f2ffcc, transparent), var(--mors-edge);
+}
+.morsSlide.dragging .morsOrb {
+  box-shadow:
+    0 1px 7px #070713c9,
+    0 0 12px #cbddff9c,
+    -8px 0 24px #d99cff73,
+    0 0 2px 1px #fff9;
+}
+textarea.morsField {
+  height: auto;
+  resize: vertical;
+  padding: 8px 10px;
+  line-height: 1.5;
+}
+.morsCheck {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  min-height: 30px;
+  padding-inline: 8px;
+  border-radius: 8px;
+  font: 15px var(--mors-font);
+  color: var(--mors-ink);
+  transition: var(--mors-feedback);
+}
+.morsCheck.compact {
+  font-size: 13px;
+  min-height: 26px;
+}
+.morsCheck.large {
+  font-size: 17px;
+  min-height: 40px;
+}
+.morsCheck input {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  opacity: 0;
+  cursor: pointer;
+  margin: 0;
+}
+.morsCheck span {
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: linear-gradient(140deg, #262637, #15161f);
+  box-shadow:
+    inset 0 0 0 1px #bbb6f574,
+    inset 0 1px 4px #ffffff20;
+  transition: var(--mors-feedback);
+}
+.morsCheck span .sym {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: white;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform: scale(0);
+  transition: transform 0.24s cubic-bezier(0.3, 1.4, 0.35, 1);
+}
+.morsCheck:hover {
+  background-color: #aeaaff14;
+}
+.morsCheck input:focus-visible + span {
+  outline: 2px solid var(--mors-accent);
+  outline-offset: 2px;
+}
+.morsCheck input:checked + span {
+  background: color-mix(in srgb, var(--mors-accent) 73%, #262641);
+  box-shadow:
+    inset 0 1px 3px #fffa,
+    0 0 10px #b6aaff39;
+}
+.morsCheck input:checked + span .sym {
+  transform: scale(1);
+}
+.morsCheck [type='radio'] + span {
+  border-radius: 50%;
+}
+.morsCheck [type='radio']:checked + span {
+  background: #272537;
+  box-shadow:
+    inset 0 0 0 1px #b2a9e7a1,
+    inset 0 1px 4px #fff3;
+}
+.morsCheck [type='radio'] + span .sym {
+  width: 10px;
+  height: 10px;
+  stroke: none;
+  border-radius: 50%;
+  background: linear-gradient(#ecfbff, #9e9aff);
+  box-shadow: 0 0 9px #b5a8ff91;
+}
+.morsCheck:has(:disabled) {
+  opacity: 0.4;
+  cursor: default;
+}
+.morsProgress {
+  display: grid;
+  gap: 10px;
+  color: var(--mors-ink);
+  font: 15px var(--mors-font);
+}
+.morsProgress > span:first-child {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.morsProgress output {
+  color: var(--mors-dim);
+  font:
+    12px ui-monospace,
+    monospace;
+}
+.morsMeter {
+  display: block;
+  box-sizing: border-box;
+  background: #090b12;
+  height: 14px;
+  border-radius: 20px;
+  border: 1px solid var(--mors-line);
+  padding: 3px;
+}
+.morsMeter i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #a48be0, var(--mors-accent), #a3e4ed);
+  box-shadow: 0 0 10px #a49bff35;
+  transform-origin: left;
+  transition: transform 0.6s var(--mors-ease);
+}
+@media (prefers-reduced-motion: reduce) {
+  .morsCheck span .sym,
+  .morsMeter i {
+    transition: none;
+  }
+}
+
+/* Numeric controls */
+.morsNumber {
+  position: relative;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  font-variant-numeric: tabular-nums;
+  gap: 6px;
+  max-width: 100%;
+  width: 156px;
+}
+.morsNumber.compact {
+  width: 110px;
+  padding: 0 6px;
+  gap: 4px;
+}
+.morsNumber .morsAxis {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 100%;
+  color: var(--axis, var(--mors-dim));
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  font-weight: 600;
+  transition: var(--mors-feedback);
+  user-select: none;
+}
+.morsNumber:has(.morsAxis) {
+  padding-left: 0;
+  overflow: hidden;
+}
+.morsNumber:is(:hover, .scrubbing, :focus-within) .morsAxis {
+  background: color-mix(in srgb, currentColor 19%, transparent);
+}
+.morsNumber.scrubbing {
+  border-color: var(--mors-blue);
+  background-color: #1c1c30;
+  box-shadow:
+    inset 0 0 11px #8cbfff1c,
+    0 0 12px #ac98ff2e;
+}
+.morsScrubbing,
+.morsScrubbing * {
+  cursor: ew-resize !important;
+  user-select: none !important;
+}
+.morsNumber input[type='number'] {
+  width: 0;
+  text-align: center;
+  cursor: ew-resize;
+  user-select: none;
+  appearance: textfield;
+  font-variant-numeric: tabular-nums;
+  height: 100%;
+  border-radius: 0;
+  box-shadow: none;
+}
+.morsNumber input[type='number']:focus {
+  cursor: text;
+  user-select: text;
+  outline: none;
+}
+.morsNumber input::-webkit-inner-spin-button,
+.morsNumber input::-webkit-outer-spin-button {
+  appearance: none;
+}
+.morsNumber:has(input:disabled) {
+  opacity: 0.44;
+  pointer-events: none;
+}
+.morsSuffix {
+  font-size: 0.83em;
+  color: var(--mors-dim);
+  user-select: none;
+}
+.morsVector > .morsNumber {
+  width: 0;
+  flex: 1;
+  --axis: #ff9fab;
+}
+.morsVector > .morsNumber:nth-child(2) {
+  --axis: #80e5cc;
+}
+.morsVector > .morsNumber:nth-child(3) {
+  --axis: #8ecbff;
+}
+.morsVector > .morsNumber:nth-child(4) {
+  --axis: #e1b9ff;
+}
+.morsVector > .morsButton {
+  flex: none;
+}
+
+.morsInterval output {
+  align-self: center;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  color: var(--mors-ink);
+}
+.morsRail {
+  height: 30px;
+  margin-inline: 10px;
+  position: relative;
+  touch-action: pan-y;
+  cursor: pointer;
+}
+.morsRail:before,
+.morsBand {
+  position: absolute;
+  inset: calc(50% - 3px) 0;
+  height: 6px;
+  border-radius: 5px;
+  content: '';
+  background: #0d0e16;
+  box-shadow: 0 0 0 1px #cbccee26;
+}
+.morsBand {
+  background: linear-gradient(90deg, #95cbfa, #b9a0ff 68%, #eab3dc);
+  box-shadow: 0 0 12px #aa98ff38;
+}
+.morsKnob,
+.morsPoint {
+  position: absolute;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  translate: -50% -50%;
+  padding: 0;
+  border-radius: 50%;
+  box-sizing: border-box;
+  border: 1px solid #fff9;
+  background: radial-gradient(circle at 36% 24%, white, #e5e3ff 50%, #aaa3d5);
+  box-shadow:
+    0 1px 4px #0b091980,
+    0 0 9px #a99bfe59;
+  cursor: ew-resize;
+  transition: var(--mors-feedback);
+}
+:is(.morsKnob, .morsPoint)::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: inherit;
+}
+:is(.morsKnob, .morsPoint):is(:hover, :focus-visible, :active) {
+  box-shadow:
+    0 0 0 4px #b5a7ff36,
+    0 0 16px #ac99ff99;
+  z-index: 2;
+}
+.morsTags,
+.morsCombo {
+  width: 100%;
+  cursor: text;
+}
+.morsTags {
+  min-height: var(--btn-h);
+  height: auto;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 5px 7px;
+  max-height: 112px;
+  overflow: auto;
+}
+.morsTags .morsChips {
+  display: contents;
+}
+.morsTags .morsChip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 2px 0 8px;
+  background: #a49bf41c;
+  border: 1px solid #cbbaff2e;
+  color: #dedaff;
+  border-radius: 7px;
+  font-size: 13px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.morsChip .morsButton.iconOnly {
+  width: 21px;
+  height: 23px;
+  flex: none;
+  padding: 0;
+  border-radius: 6px;
+}
+.morsChip .morsButton.iconOnly .sym {
+  width: 12px;
+  height: 12px;
+}
+.morsTags input {
+  flex: 1 1 70px;
+  font-size: 13px;
+  max-width: 100%;
+  min-height: 22px;
+}
+.morsCombo .sym {
+  color: var(--mors-dim);
+}
+.morsSuggestions {
+  position: fixed;
+  z-index: 2000;
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+  background: #1b1c29;
+  color: var(--mors-dim);
+  box-shadow:
+    0 9px 28px #03040c88,
+    inset 0 1px 1px #fff1;
+  border: 1px solid var(--mors-line);
+  border-radius: 12px;
+  padding: 5px;
+  font: 14px/1.4 var(--mors-font);
+  color-scheme: dark;
+}
+.morsSuggestions [role='option'] {
+  padding: 7px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: var(--mors-feedback);
+}
+.morsSuggestions [aria-selected='true'] {
+  color: var(--mors-ink);
+  background: #a892ff24;
+}
+.morsSuggestions [role='option']:hover {
+  background: #bac7ff2e;
+  color: white;
+}
+.morsInterval:has(:disabled),
+:is(.morsCombo, .morsTags):has(input:disabled) {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .morsNumber .morsAxis,
+  .morsKnob,
+  .morsPoint,
+  .morsAnchors button:after,
+  .morsSuggestions [role='option'] {
+    transition: none;
+  }
+}
+
+.morsTags.compact .morsChip .morsButton {
+  height: 19px;
+}
+.morsTags.compact {
+  padding-block: 3px;
+}
+.morsTags.large input,
+.morsTags.large .morsChip {
+  font-size: 15px;
+}
+
+/* Inline numerical readouts share numberInput's keyboard and pointer session. */
+.morsDragLabel {
+  cursor: ew-resize;
+  user-select: none;
+  touch-action: pan-y;
+}
+.morsNumber.morsInline {
+  --btn-h: 26px;
+  width: 6.4ch;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  box-shadow: none;
+  background: transparent;
+  font:
+    13px ui-monospace,
+    monospace;
+  padding: 0 3px;
+  gap: 1px;
+  color: var(--mors-dim);
+}
+.morsNumber.morsInline input[type='number'] {
+  color: inherit;
+}
+.morsNumber.morsInline:hover {
+  color: var(--mors-ink);
+  background: #aaa3ff14;
+  border-color: #cec8ff26;
+}
+.morsNumber.morsInline:is(.scrubbing, :focus-within) {
+  color: var(--mors-ink);
+  background: #afa7ff1a;
+  border-color: #b9adfc99;
+  box-shadow: var(--mors-focus);
+}
+.morsNumber.morsInline > .morsAxis {
+  background: none;
+  width: 1.4em;
+}
+.morsInline .morsSuffix {
+  font-size: inherit;
+}
+.morsSlider {
+  cursor: default;
+  gap: 8px;
+}
+.morsSlider .morsLabel {
+  flex: none;
+}
+.morsSlider .morsLabel:empty {
+  display: none;
+}
+.morsSlider .morsNumber {
+  flex: none;
+  width: 7ch;
+}
+.morsSlider .morsNumber:has(.morsSuffix) input {
+  text-align: right;
+}
+.morsSlider:not(.morsVertical) .morsRange {
+  flex-basis: 0;
+}
+.morsSlider.morsVertical {
+  display: grid;
+  justify-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--mors-dim);
+}
+.morsVertical .morsLabel {
+  grid-row: 3;
+}
+.morsVertical .morsNumber {
+  grid-row: 1;
+  width: 5ch;
+}
+.morsVertical .morsRange {
+  grid-row: 2;
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: 36px;
+  height: 88px;
+  --mors-track: 7px;
+}
+.morsVertical .morsRange::-webkit-slider-runnable-track {
+  width: var(--mors-track);
+  height: auto;
+  background:
+    linear-gradient(to top, #9582ef, #a5e7ff) bottom center/100% var(--fill) no-repeat,
+    #0b0c13;
+}
+.morsVertical .morsRange::-webkit-slider-thumb {
+  margin-top: 0;
+  margin-left: calc((var(--mors-track) - var(--mors-knob)) / 2);
+}
+.morsVertical .morsRange::-moz-range-track {
+  width: var(--mors-track);
+  height: 100%;
+}
+.morsVertical .morsRange::-moz-range-progress {
+  width: var(--mors-track);
+  height: auto;
+}
+.morsEnds {
+  justify-content: center;
+  font-size: 13px;
+}
+.morsEnds .morsInline {
+  width: 5.5ch;
+}
+
+input.morsNumber[type='number'] {
+  appearance: textfield;
+  user-select: none;
+  text-align: center;
+}
+input.morsNumber[type='number']:focus {
+  cursor: text;
+  user-select: text;
+}
+input.morsNumber::-webkit-inner-spin-button,
+input.morsNumber::-webkit-outer-spin-button {
+  appearance: none;
+}
+.morsSlider:has(:disabled) .morsDragLabel {
+  cursor: default;
+}
+.morsSlider .morsLabel {
+  transition: var(--mors-feedback);
+}
+.morsSlider:hover .morsLabel {
+  color: var(--mors-ink);
+}
+.morsSlider.morsVertical .morsNumber:has(.morsSuffix) {
+  width: 6.5ch;
+}
+
+.morsIcon {
+  width: 1.15em;
+  height: 1.15em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+  vertical-align: middle;
+}

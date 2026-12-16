@@ -1,0 +1,136 @@
+# Mors UI JS
+
+**为网站、游戏界面和引擎编辑器设计的 JavaScript 组件库。** 原生 ES 模块，零运行时依赖，附 TypeScript 声明。每个组件返回真实 DOM 节点。
+
+[English](./README.en.md) · [组件索引](./docs/api.md) · [扩展指南](./docs/architecture.md) · [贡献指南](./CONTRIBUTING.md) · [MIT](./LICENSE)
+
+![Mors UI JS 的交互文档，展示标准树、场景树和文件树](./docs/preview.png)
+
+## 运行交互文档
+
+使用 Node.js 22 或更新版本。预览服务器只用到 Node 内置模块。
+
+```sh
+git clone https://github.com/jinruozai/mors-ui-js.git
+cd mors-ui-js
+npm run dev
+```
+
+打开 [127.0.0.1:4173](http://127.0.0.1:4173/)。按 `/` 搜索组件。首页的「树视图」「场景树」「文件树」共享一个树控件。试试过滤、展开、键盘导航，或者点场景树右边的眼睛。页面使用 ES 模块，请通过 HTTP 访问。
+
+## 在自己的项目里使用
+
+从 GitHub 安装。要锁定依赖，可在地址后加入 `#` 和提交 SHA。
+
+```sh
+npm install git+https://github.com/jinruozai/mors-ui-js.git
+```
+
+在支持 CSS 导入的构建工具中使用下面的示例。只用标准控件时，加载标准样式即可。
+
+```js
+import { panel, slider, toggle } from 'mors-ui-js/standard'
+import 'mors-ui-js/standard.css'
+
+const volume = slider({
+  label: '主音量',
+  value: 65,
+  unit: '%',
+  onChange(value) {
+    console.log('预览', value)
+  },
+  onCommit(value) {
+    console.log('保存', value)
+  },
+})
+
+document.body.append(panel([toggle({ label: '环境音效', value: true }), volume], { gap: 12 }))
+
+volume.setValue(80) // 外部同步，不重复触发回调
+```
+
+直接使用原生 HTML 时，将 `src/` 放在站点中，保留目录结构。
+
+```html
+<link rel="stylesheet" href="./src/style.css" />
+<script type="module">
+  import { button } from './src/standard/index.js'
+  document.body.append(button({ label: '开始探索', icon: 'star', tone: 'primary' }))
+</script>
+```
+
+## 三个入口
+
+| 入口                  | 可复用组件                                                               | 代码与参数                            |
+| --------------------- | ------------------------------------------------------------------------ | ------------------------------------- |
+| `mors-ui-js/standard` | 26 个标准组件，覆盖按钮、输入、向量、树、选择、分栏和弹窗                | [类型声明](./src/standard/index.d.ts) |
+| `mors-ui-js/game`     | 透镜标签、摇杆、技能冷却、状态条、滑动确认                               | [类型声明](./src/game/index.d.ts)     |
+| `mors-ui-js/editor`   | 场景树、文件树、检查器、属性行、输出台、渐变、曲线、锚点、时间轴和状态图 | [类型声明](./src/editor/index.d.ts)   |
+
+根入口导出标准组件和 `standard`、`game`、`editor` 三个命名空间。整套样式用 `mors-ui-js/style.css`。分开加载时，先加载 `standard.css`，再按需加载 `game.css` 或 `editor.css`。所有组件都可通过 CSS 自定义属性调整视觉参数。
+
+### 从树视图到场景树
+
+树负责层级线、展开、焦点与选择。应用提供稳定的 ID、图标、行操作和数据。场景树增加显隐控制，文件树提供文件夹和文件图标。
+
+```js
+import { input, stack } from 'mors-ui-js/standard'
+import { sceneTree } from 'mors-ui-js/editor'
+import 'mors-ui-js/style.css'
+
+const scene = sceneTree({
+  label: '场景',
+  items: [
+    {
+      id: 'world',
+      label: 'World',
+      selectable: false,
+      children: [
+        { id: 'moon', label: 'Moon' },
+        { id: 'crystal', label: 'Crystal' },
+      ],
+    },
+  ],
+  expanded: ['world'],
+  value: 'moon',
+  onChange: (id) => console.log('选中', id),
+  onVisibilityChange: (id, visible) => console.log(id, visible),
+})
+
+const filter = input({ type: 'search', label: '筛选', onChange: (q) => scene.setFilter(q) })
+document.body.append(stack([filter, scene]))
+```
+
+### 组合示例
+
+![从标准、游戏、编辑器三个入口组装的资源预览](./docs/composition.png)
+
+[组合示例源码](./examples/composition.js) 把场景树、文件树、检查器、游戏摇杆、能量条、时间轴和日志连接到同一份项目数据。调用方持有数据，界面只订阅变化。拖动数值时使用 `onChange` 更新预览，`onCommit` 写一条历史。Esc 取消，Shift 加速，Ctrl 或 ⌘ 微调。
+
+| 本地页面                                                                                                                                                                                         | 适合查看                                    |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------- |
+| [文档](http://127.0.0.1:4173/)                                                                                                                                                                   | 41 个可交互的组件示例、代码复制和参数类型   |
+| [声音设置](http://127.0.0.1:4173/examples/settings.html)                                                                                                                                         | 独立使用标准控件，处理草稿、取消和应用      |
+| [组合示例](http://127.0.0.1:4173/examples/composition.html)                                                                                                                                      | 跨模块共享状态，适合作为接入起点            |
+| [完整画廊](http://127.0.0.1:4173/examples/studio.html)                                                                                                                                           | 64 个展示项，包含样式变体、控件参数和工作区 |
+| [场景编辑](http://127.0.0.1:4173/examples/studio.html#editor) · [动画时间轴](http://127.0.0.1:4173/examples/studio.html#animation) · [状态机](http://127.0.0.1:4173/examples/studio.html#states) | 示例工程中的撤销、关键帧编辑与状态转换      |
+
+![动画编辑工作区](./docs/animation.png)
+
+## 设计与边界
+
+- 控件保留柔和的玻璃边缘与短时反馈。通过 `--mors-accent`、`--mors-pane`、`--mors-s` 等变量调整主题。支持 `prefers-reduced-motion`。
+- 树只在首次展开时创建子行，过滤时保留匹配路径。当前支持单选，已展开的长列表没有虚拟滚动。
+- 运行环境为现代浏览器，使用原生 DOM、Pointer Events、CSS `:has()` 和 `color-mix()`。引擎集成需要可用的 Web 视图。当前自动化测试覆盖 Chromium。
+- 文件树展示应用传入的数据。项目读写、资源解析、播放时钟和持久化由宿主负责。完整画廊中的特效和工程操作也包含示例专用代码。对外 API 以独立模块导出和类型声明为准。
+
+## 开发
+
+```sh
+npm ci
+npx playwright install chromium
+npm test
+npm pack --dry-run
+```
+
+测试包含 TypeScript 调用检查和真实浏览器交互。可通过 `CHROME_PATH` 指向已安装的 Chrome。开发流程和新增控件的约定见 [CONTRIBUTING.md](./CONTRIBUTING.md)。

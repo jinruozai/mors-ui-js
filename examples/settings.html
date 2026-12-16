@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>声音设置 · Mors UI</title>
+    <link rel="icon" href="../docs/mark.svg" />
+    <link rel="stylesheet" href="../src/standard/style.css" />
+
+    <style>
+      body {
+        margin: 0;
+        display: grid;
+        min-height: 100svh;
+        place-items: center;
+        color: var(--mors-ink);
+        background: radial-gradient(ellipse at 50% 24%, #181921, #09090e 68%);
+        font-family: var(--mors-font);
+      }
+      main {
+        width: min(360px, 90vw);
+      }
+      h1 {
+        font-size: 19px;
+        font-weight: 550;
+        margin: 4px 0 0;
+      }
+      h1 small {
+        font:
+          11px ui-monospace,
+          monospace;
+        letter-spacing: 0.07em;
+        color: var(--mors-dim);
+        margin-left: 10px;
+      }
+      main .panelBox {
+        padding: 22px;
+        box-shadow:
+          inset 0 1px 0 #fff1,
+          0 20px 60px #05050a80;
+      }
+      main .rowLayout {
+        justify-content: end;
+        margin-top: 6px;
+      }
+      main .rowLayout:has(.morsNumber) {
+        justify-content: space-between;
+        margin: 0;
+      }
+      p {
+        font-size: 13px;
+        line-height: 1.5;
+        color: var(--mors-dim);
+        margin: 14px 0;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>声音设置 <small>MORS / AUDIO</small></h1>
+      <p id="status" role="status">预览设置，应用后在当前页面保留。</p>
+    </main>
+    <script type="module">
+      import * as MorsUI from '../src/standard/index.js'
+      const ui = MorsUI,
+        host = document.querySelector('main'),
+        title = host.querySelector('h1')
+      const statusLine = document.querySelector('#status')
+      const initial = { device: '系统默认', music: 58, gain: 0, sfx: 82, ambient: true }
+      let active = { ...initial }
+      function draw(settings) {
+        const draft = { ...settings }
+        const set = (key) => (value) => {
+          draft[key] = value
+          statusLine.textContent = Object.keys(active).some((k) => active[k] !== draft[k])
+            ? '有尚未应用的更改'
+            : '设置与当前应用值一致'
+        }
+        const controls = ui.panel(
+          [
+            title,
+            ui.combobox({
+              label: '输出设备',
+              options: ['系统默认', '耳机', '扬声器'],
+              value: draft.device,
+              onChange: set('device'),
+            }),
+            ui.slider({ label: '背景音乐', value: draft.music, onChange: set('music') }),
+            ui.slider({ label: '界面音效', value: draft.sfx, onChange: set('sfx') }),
+            ui.row([
+              '增益',
+              ui.numberInput({
+                label: '增益',
+                min: -24,
+                max: 12,
+                step: 0.1,
+                precision: 2,
+                suffix: 'dB',
+                value: draft.gain,
+                onChange: set('gain'),
+              }),
+            ]),
+            ui.toggle({ label: '环境音效', value: draft.ambient, onChange: set('ambient') }),
+            ui.row(
+              [
+                ui.button({
+                  label: '重置',
+                  tone: 'quiet',
+                  onClick() {
+                    draw(initial)
+                    statusLine.textContent = '已恢复默认值，点击应用保存'
+                  },
+                }),
+                ui.button({
+                  label: '取消',
+                  tone: 'secondary',
+                  onClick() {
+                    draw(active)
+                    statusLine.textContent = '已撤销未应用的更改'
+                  },
+                }),
+                ui.button({
+                  label: '应用',
+                  tone: 'primary',
+                  icon: 'check',
+                  onClick() {
+                    active = { ...draft }
+                    statusLine.textContent = '已应用 · ' + active.device
+                  },
+                }),
+              ],
+              { wrap: true },
+            ),
+          ],
+          { gap: 16 },
+        )
+        host.replaceChildren(controls, statusLine)
+      }
+      draw(active)
+    </script>
+  </body>
+</html>

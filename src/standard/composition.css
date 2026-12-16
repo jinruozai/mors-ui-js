@@ -1,0 +1,115 @@
+.morsToolbar {
+  gap: var(--mors-gap, 4px);
+}
+.morsTabs > .segment {
+  width: fit-content;
+  max-width: 100%;
+  overflow: auto;
+}
+.morsTabBody {
+  margin-top: 12px;
+}
+.morsDisclosure,
+.morsDialog,
+.morsColor {
+  color: var(--mors-ink);
+  font: 14px/1.5 var(--mors-font);
+}
+.morsDisclosure > summary {
+  padding: 6px 9px;
+  color: var(--mors-dim);
+  cursor: pointer;
+  background: #c9c2ff0b;
+  border-radius: 8px;
+  transition: var(--mors-feedback);
+  user-select: none;
+}
+.morsDisclosure > summary:hover {
+  color: var(--mors-ink);
+  background: #c9c2ff17;
+}
+.morsDisclosure[open] > summary {
+  margin-bottom: 6px;
+}
+.morsDialog {
+  min-width: min(280px, 72vw);
+  max-width: 85vw;
+  border: 1px solid var(--mors-line);
+  background: var(--mors-pane);
+  border-radius: 17px;
+  box-shadow: 0 14px 60px #0008;
+  padding: 20px;
+  color-scheme: dark;
+}
+.morsDialog::backdrop {
+  background: #060710a8;
+}
+.morsDialogHead {
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.morsDialogFoot {
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+.morsSplit {
+  display: grid;
+  grid-template-columns: minmax(0, calc(var(--first) - 5px)) 10px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+.morsSplit.vertical {
+  grid-template-rows: minmax(0, calc(var(--first) - 5px)) 10px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+}
+.morsSplit > * {
+  overflow: auto;
+  min-width: 0;
+  min-height: 0;
+}
+.morsGrip {
+  position: relative;
+  cursor: col-resize;
+  touch-action: none;
+}
+.morsGrip:after {
+  position: absolute;
+  content: '';
+  inset: 0 4px;
+  background: var(--mors-line);
+  border-radius: 4px;
+  transition: var(--mors-feedback);
+}
+.vertical > .morsGrip {
+  cursor: row-resize;
+}
+.vertical > .morsGrip:after {
+  inset: 4px 0;
+}
+.morsGrip:is(:hover, :focus-visible, :active):after {
+  background: var(--mors-accent);
+}
+.morsColor {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  font:
+    13px ui-monospace,
+    monospace;
+}
+.morsColor input {
+  width: 36px;
+  height: 32px;
+  padding: 1px;
+  border-radius: 8px;
+  border: 1px solid var(--mors-line);
+  background: var(--mors-pane);
+  cursor: pointer;
+}
+.morsColor input::-webkit-color-swatch {
+  border: 0;
+  border-radius: 4px;
+}
+.morsColor:hover input {
+  border-color: var(--mors-accent);
+}

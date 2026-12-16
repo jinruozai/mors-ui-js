@@ -1,0 +1,76 @@
+.morsTreeRow:has([data-shown='false']) .morsTreeLabel {
+  opacity: 0.5;
+}
+.morsTreeRow .morsEye {
+  color: var(--mors-dim);
+}
+.morsInspector,
+.morsConsole {
+  font: 13px/1.5 var(--mors-font);
+  color: var(--mors-dim);
+  min-width: 0;
+}
+.morsProperty:not([hidden]) {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  min-width: 0;
+  padding-inline: 4px;
+  border-radius: 7px;
+  font-size: 13px;
+  color: var(--mors-dim);
+  transition: var(--mors-feedback);
+}
+.morsProperty:hover {
+  background: #bbbaff09;
+  color: var(--mors-ink);
+}
+.morsProperty > span:first-child {
+  flex: none;
+  width: var(--mors-label-width, 30%);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.morsProperty > .morsVector,
+.morsProperty:not(.morsSlider) > .morsField {
+  flex: 1;
+}
+.morsProperty .morsVector .morsNumber {
+  padding-inline: 0 3px;
+  gap: 1px;
+}
+.morsProperty .morsAxis {
+  width: 18px;
+}
+.morsProperty .morsRange {
+  width: 0;
+}
+.morsInspector details + details {
+  margin-top: 6px;
+}
+.morsConsole .morsToolbar {
+  flex-wrap: wrap;
+}
+.morsLog {
+  overflow: auto;
+  max-height: var(--mors-log-height, 180px);
+  padding: 6px;
+  font:
+    12px/1.8 ui-monospace,
+    monospace;
+  overflow-wrap: anywhere;
+}
+.morsLog span {
+  color: #9bd9ff;
+  display: inline-block;
+  min-width: 48px;
+}
+.morsLog [data-level='warn'] span {
+  color: #ffcb8c;
+}
+.morsLog [data-level='error'] span {
+  color: #ffa3b4;
+}

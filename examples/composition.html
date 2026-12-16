@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Mors UI JS · 组合示例</title>
+    <link rel="icon" href="../docs/mark.svg" />
+    <link rel="stylesheet" href="../src/style.css" />
+    <link rel="stylesheet" href="composition.css" />
+  </head>
+  <body>
+    <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0">
+      <defs>
+        <linearGradient id="ice" x2=".74" y2="1">
+          <stop stop-color="#fff" />
+          <stop offset=".3" stop-color="#92f8ff" />
+          <stop offset=".61" stop-color="#958dff" />
+          <stop offset="1" stop-color="#eaafff" />
+        </linearGradient>
+        <linearGradient id="violet" x2=".2" y2="1">
+          <stop stop-color="#ffe8ff" />
+          <stop offset=".34" stop-color="#b8a8ff" />
+          <stop offset="1" stop-color="#6041de" />
+        </linearGradient>
+        <linearGradient id="gold" x2=".6" y2="1">
+          <stop stop-color="#fff8c5" />
+          <stop offset=".5" stop-color="#ffc176" />
+          <stop offset="1" stop-color="#c56548" />
+        </linearGradient>
+        <symbol id="star" viewBox="0 0 24 24">
+          <path
+            fill="currentColor"
+            stroke="none"
+            d="M12 0Q14 10 24 12 14 14 12 24 10 14 0 12 10 10 12 0"
+          />
+        </symbol>
+        <symbol id="moon" viewBox="0 0 64 64">
+          <path
+            d="M36 6A26 26 0 1 0 58 39Q22 51 36 6"
+            fill="url(#gold)"
+            stroke="#fff0b0"
+            stroke-width="1.6"
+          />
+          <path d="M13 36Q10 20 28 12Q13 23 13 36" fill="#fffbe3" />
+          <use href="#star" width="22" height="22" x="34" y="9" color="#fff1b0" />
+          <use href="#star" width="9" height="9" x="44" y="30" color="#fff" />
+        </symbol>
+        <symbol id="gem" viewBox="0 0 64 64">
+          <g stroke-linejoin="round" stroke="#bdeaff" stroke-width="1.6">
+            <path d="m5 44 1-22 15 10 8 24z" fill="#5875d3" />
+            <path d="m39 36 21-15-3 25-25 13z" fill="#8f76fd" />
+            <path d="M18 23 32 2 46 23 40 50 32 61 23 50Z" fill="url(#ice)" />
+          </g>
+          <path d="m32 3 5 21-5 35-5-34z" fill="#93e8ff" />
+          <path d="m19 23 9 2 4-22z" fill="white" />
+          <path d="m37 24 8-1-13 36z" fill="#5f60c8" />
+          <path d="m32 59 5-35-10 1z" fill="#8297ff" />
+          <path d="m6 23 8 17 7-8zM59 22 48 42l-6-7z" fill="#98f6ff" />
+          <path d="m14 40 15 16-7-21zM48 42 33 58l21-13z" fill="#bda5ff" />
+          <use href="#star" x="38" y="10" width="16" height="16" color="white" />
+        </symbol>
+        <symbol id="bolt" viewBox="0 0 64 64">
+          <path
+            d="M36 4 10 37h17l-4 23 31-37H35l7-19Z"
+            fill="url(#ice)"
+            stroke="#e4ffff"
+            stroke-width="2.3"
+            stroke-linejoin="round"
+          />
+          <path d="M36 4 10 37l16-7z" fill="white" />
+        </symbol>
+        <symbol id="planet" viewBox="0 0 64 64">
+          <circle cx="32" cy="32" r="21" fill="url(#violet)" stroke="#e4d7ff" stroke-width="2" />
+          <path d="M12 33C-20 70 85 22 50 17" stroke="#ffe2b0" stroke-width="4" fill="none" />
+          <use href="#star" width="15" height="15" x="18" y="15" color="white" />
+        </symbol>
+      </defs>
+    </svg>
+    <header>
+      <a href="../"><img src="../docs/mark.svg" width="32" alt="" /> Mors UI JS</a><span>组合示例</span
+      ><a href="./studio.html#editor">完整编辑器 ↗</a>
+    </header>
+    <main>
+      <section id="objects"></section>
+      <section id="view">
+        <svg class="sky" viewBox="0 0 420 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="dusk" x2="0" y2="1">
+              <stop stop-color="#131729" />
+              <stop offset=".58" stop-color="#343262" />
+              <stop offset="1" stop-color="#9270ad" />
+            </linearGradient>
+            <radialGradient id="haze">
+              <stop stop-color="#69e2ff" stop-opacity=".33" />
+              <stop offset="1" stop-color="#7b8ff5" stop-opacity="0" />
+            </radialGradient>
+            <pattern id="stars" width="157" height="135" patternUnits="userSpaceOnUse">
+              <path
+                d="M18 9h.2m96 63h.3M28 74h.2M36 98h.2m37-63h.1M134 43h.1m-5 76h.2"
+                stroke="#d4e0ff"
+                stroke-width="1.7"
+                stroke-linecap="round"
+              />
+              <use href="#star" x="38" y="45" width="7" height="7" color="#dfd5ff" />
+            </pattern>
+          </defs>
+          <path fill="url(#dusk)" d="M0 0H420V360H0Z" />
+          <circle cx="210" cy="172" r="170" fill="url(#haze)" />
+          <path fill="url(#stars)" opacity=".83" d="M0 0H420V288H0Z" />
+          <path
+            fill="#44396c"
+            d="m0 190 33-24 43 64 39-27 36 33 24-15 59 26 63-65 25 12 46-64 52 63V360H0Z"
+          />
+          <path fill="#8876bd" d="m368 130-46 64 26-9 9 12 4-28 20 4ZM33 166l43 64-35-32-11 6Z" />
+          <path fill="#24244a" d="M0 154 80 257l30-11 42 35 78-18 76-36 19 11 95-69v191H0Z" />
+          <path
+            fill="#13172c"
+            d="M0 211 40 245 122 270 185 292 242 280 300 268 343 244 420 218V360H0Z"
+          />
+          <path fill="#191e3c" d="m118 270 92-23 92 23-19 90H143Z" />
+          <ellipse cx="210" cy="269" rx="93" ry="17" fill="#353a67" stroke="#8a82e0" />
+          <ellipse cx="210" cy="269" rx="73" ry="11" fill="#272b53" stroke="#92cefa" stroke-width="2" />
+          <ellipse cx="210" cy="269" rx="47" ry="6" fill="#76b3ff" opacity=".25" />
+          <path d="m204 295 6-4 6 4-6 10ZM180 292l4 6 4-5-4-3Zm52 1 4 5 4-6-4-2Z" fill="#afc6ff" />
+        </svg>
+        <svg id="sprite" viewBox="0 0 64 64" width="90" aria-label="预览对象"><use href="#gem" /></svg>
+      </section>
+      <section id="properties"></section>
+      <section id="output"></section>
+      <section id="motion"></section>
+    </main>
+    <script type="module" src="./composition.js"></script>
+  </body>
+</html>

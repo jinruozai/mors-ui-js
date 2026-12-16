@@ -1,0 +1,123 @@
+const svgNS = 'http://www.w3.org/2000/svg'
+const paths = {
+  folder: 'M3 5h7l2 2h9v12H3Z',
+  file: 'M6 3h8l4 4v14H6ZM14 3v5h4',
+  cube: 'M12 2 3 7v10l9 5 9-5V7ZM3 7l9 5 9-5M12 12v10',
+  eye: 'M2 12Q12-3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
+  eyeOff: 'M3 3l18 18M8 6Q16 3 22 12l-3 4M5 8l-3 4q7 10 15 6',
+  layers: 'M2 8 12 3 22 8 12 13ZM3 12l9 5 9-5M3 16l9 5 9-5',
+  chevron: 'M9 5l7 7-7 7',
+
+  link: 'M10 13a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2m2 7a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2',
+  star: 'M12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9Z',
+  check: 'M5 12l5 5 10-11',
+  right: 'M5 12h14m-7-7 7 7-7 7',
+  add: 'M4 12h16M12 4v16',
+  close: 'M5 5l14 14M5 19 19 5',
+  search: 'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6',
+  reload: 'M4 11a8 8 0 1 1 2 6M4 4v7h7',
+  save: 'M5 15v5h14v-5M12 3v12m-5-5 5 5 5-5',
+  play: 'M6 4v16l13-8Z',
+  pause: 'M8 5v14M16 5v14',
+  remove: 'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7',
+}
+function icon(name) {
+  const svg = document.createElementNS(svgNS, 'svg')
+  svg.setAttribute('class', 'sym morsIcon')
+  svg.setAttribute('viewBox', '0 0 24 24')
+  svg.setAttribute('aria-hidden', 'true')
+  const item = document.createElementNS(svgNS, Object.hasOwn(paths, name) ? 'path' : 'use')
+  item.setAttribute(
+    Object.hasOwn(paths, name) ? 'd' : 'href',
+    Object.hasOwn(paths, name) ? paths[name] : '#' + name,
+  )
+  svg.append(item)
+  return svg
+}
+function element(tag, classes = '') {
+  const item = document.createElement(tag)
+  item.className = classes
+  return item
+}
+function size(el, opt) {
+  if (opt.size === 'compact' || opt.size === 'large') el.classList.add(opt.size)
+  if (opt.disabled) el.disabled = true
+  if (opt.label) el.setAttribute('aria-label', opt.label)
+  if (opt.title) el.title = opt.title
+  return el
+}
+function layout(kind, children, opt = {}) {
+  const item = element('div', 'morsLayout ' + kind)
+  if (opt.gap != null) item.style.setProperty('--mors-gap', Number(opt.gap) + 'px')
+  if (opt.wrap) item.style.flexWrap = 'wrap'
+  if (opt.label) {
+    item.setAttribute('role', 'group')
+    item.setAttribute('aria-label', opt.label)
+  }
+  item.append(...children)
+  return item
+}
+// One pointer session for continuous edits. Only the last move per frame is painted.
+function dragSession(node, start, { move, end, cancel, tap, threshold = 0, axis = 'x' }) {
+  const id = start.pointerId,
+    scope = new AbortController(),
+    opts = { signal: scope.signal }
+  let frame = 0,
+    last = null,
+    active = false,
+    closed = false
+  const flush = () => {
+    frame = 0
+    if (last) {
+      const event = last
+      last = null
+      move(event)
+    }
+  }
+  function update(event) {
+    if (event.pointerId !== id || closed) return
+    const dx = event.clientX - start.clientX,
+      dy = event.clientY - start.clientY
+    if (!active && (axis === 'x' ? Math.abs(dx) : Math.hypot(dx, dy)) < threshold) return
+    active = true
+    last = event
+    if (!frame) frame = requestAnimationFrame(flush)
+  }
+  function finish(event, abort) {
+    if (closed || (event.pointerId != null && event.pointerId !== id)) return
+    closed = true
+    scope.abort()
+    if (frame) cancelAnimationFrame(frame)
+    if (node.hasPointerCapture(id)) node.releasePointerCapture(id)
+    if (abort) cancel?.()
+    else if (active) {
+      flush()
+      end?.()
+    } else tap?.()
+  }
+  node.setPointerCapture(id)
+  node.addEventListener('pointermove', update, opts)
+  node.addEventListener('pointerup', (event) => finish(event, false), opts)
+  for (const type of ['pointercancel', 'lostpointercapture'])
+    node.addEventListener(type, (event) => finish(event, true), opts)
+  window.addEventListener('blur', (event) => finish(event, true), opts)
+  window.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        event.stopPropagation()
+        finish(event, true)
+      }
+    },
+    { capture: true, signal: scope.signal },
+  )
+  if (!threshold) update(start)
+}
+const scaleFor = (event) => (event.shiftKey ? 10 : 1) / (event.ctrlKey || event.metaKey ? 10 : 1)
+const decimalPlaces = (n) =>
+  Math.max(0, (String(n).split('.')[1] || '').length, Number(String(n).split('e-')[1] || 0))
+function bounded(n, low, high) {
+  return Math.max(low, Math.min(high, n))
+}
+export { svgNS, icon, element, size, layout, dragSession, scaleFor, decimalPlaces, bounded }

@@ -1,0 +1,110 @@
+.morsTimeline {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1px 18px;
+  padding: 12px 18px 12px 12px;
+  color: var(--mors-dim);
+  font: 13px var(--mors-font);
+  background: #0d0e18;
+  border: 1px solid var(--mors-line);
+  border-radius: 12px;
+}
+.morsTimeline output {
+  font:
+    12px ui-monospace,
+    monospace;
+  color: var(--mors-accent);
+  font-variant-numeric: tabular-nums;
+}
+.morsTimeline input {
+  width: 100%;
+  --fill: inherit;
+}
+.morsTrack {
+  position: relative;
+  height: 37px;
+  background:
+    linear-gradient(transparent 48%, #aca8ff30 49% 51%, transparent 52%),
+    repeating-linear-gradient(90deg, #acb1ef12 0 1px, transparent 1px 10%), #191a26;
+  cursor: crosshair;
+  touch-action: none;
+}
+.morsTrack:after {
+  position: absolute;
+  content: '';
+  height: 100%;
+  width: 2px;
+  background: #ffd3e8;
+  left: var(--fill);
+  pointer-events: none;
+}
+.morsTrack button {
+  border: none;
+  padding: 0;
+  background: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 100%;
+  position: absolute;
+  translate: -50%;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.morsTrack button:before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border: 1px solid #fff6;
+  rotate: 45deg;
+  border-radius: 2px;
+  background: var(--mors-accent);
+  box-shadow: 0 0 9px #b5a7ff55;
+}
+.morsTrack button:hover:before {
+  background: white;
+}
+.morsGraphBoard {
+  position: relative;
+  height: var(--mors-graph-height, 210px);
+  border-radius: 12px;
+  overflow: hidden;
+  background:
+    radial-gradient(#8184bb3b 1px, transparent 1px) 0 0/16px 16px,
+    #0d0e17;
+  border: 1px solid var(--mors-line);
+}
+.morsGraphBoard > svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #878aba;
+  stroke-width: 1.5;
+}
+.morsGraphBoard > button {
+  position: absolute;
+  translate: -50% -50%;
+  background: #202134;
+  color: var(--mors-ink);
+  border: 1px solid #414560;
+  padding: 10px 14px;
+  border-radius: 9px;
+  cursor: grab;
+  touch-action: none;
+  white-space: nowrap;
+  font: 13px var(--mors-font);
+  transition: var(--mors-feedback);
+}
+.morsGraphBoard > button:hover {
+  background: #30314d;
+}
+.morsGraphBoard > button[aria-pressed='true'] {
+  border-color: var(--mors-accent);
+  box-shadow: var(--mors-focus);
+  background: #373457;
+}
+.morsGraphBoard > button:active {
+  cursor: grabbing;
+}

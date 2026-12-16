@@ -1,0 +1,72 @@
+{
+  "name": "mors-ui-js",
+  "version": "0.1.0",
+  "description": "Framework-free JavaScript UI for websites, games and engine editors. Composable DOM controls, draggable values, accessible trees and a dark glass theme.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Gooooo",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jinruozai/mors-ui-js.git"
+  },
+  "homepage": "https://github.com/jinruozai/mors-ui-js#readme",
+  "bugs": {
+    "url": "https://github.com/jinruozai/mors-ui-js/issues"
+  },
+  "keywords": [
+    "ui",
+    "javascript",
+    "dom",
+    "components",
+    "game-ui",
+    "treeview",
+    "inspector",
+    "animation",
+    "mors"
+  ],
+  "files": [
+    "src"
+  ],
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.js",
+      "default": "./src/index.js"
+    },
+    "./style.css": "./src/style.css",
+    "./standard": {
+      "types": "./src/standard/index.d.ts",
+      "import": "./src/standard/index.js",
+      "default": "./src/standard/index.js"
+    },
+    "./standard.css": "./src/standard/style.css",
+    "./game": {
+      "types": "./src/game/index.d.ts",
+      "import": "./src/game/index.js",
+      "default": "./src/game/index.js"
+    },
+    "./game.css": "./src/game/style.css",
+    "./editor": {
+      "types": "./src/editor/index.d.ts",
+      "import": "./src/editor/index.js",
+      "default": "./src/editor/index.js"
+    },
+    "./editor.css": "./src/editor/style.css"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "test": "npm run typecheck && playwright test",
+    "typecheck": "tsc --noEmit -p tests/tsconfig.json",
+    "format": "prettier --write src docs examples tests scripts *.html *.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "prettier": "3.10.3",
+    "typescript": "5.9.3"
+  }
+}
