@@ -63,28 +63,28 @@
 .morsTreeChildren {
   padding-left: var(--indent);
 }
-.morsTreeChildren > .morsTreeNode:before,
-.morsTreeChildren > .morsTreeNode:after {
+:is(.morsTreeChildren > .morsTreeNode, .morsTreeNode.nested):before,
+:is(.morsTreeChildren > .morsTreeNode, .morsTreeNode.nested):after {
   content: '';
   position: absolute;
   pointer-events: none;
   background: var(--stem);
   left: calc(var(--twist-width) / 2 - var(--indent));
 }
-.morsTreeChildren > .morsTreeNode:before {
+:is(.morsTreeChildren > .morsTreeNode, .morsTreeNode.nested):before {
   top: 0;
   bottom: 0;
   width: 1px;
 }
-.morsTreeChildren > .morsTreeNode.last:before {
+:is(.morsTreeChildren > .morsTreeNode, .morsTreeNode.nested).last:before {
   height: var(--joint);
 }
-.morsTreeChildren > .morsTreeNode:after {
+:is(.morsTreeChildren > .morsTreeNode, .morsTreeNode.nested):after {
   top: var(--joint);
   height: 1px;
   width: calc(var(--indent) - 7px);
 }
-.morsTreeChildren > .morsTreeNode:not([aria-expanded]):after {
+:is(.morsTreeChildren > .morsTreeNode, .morsTreeNode.nested):not([aria-expanded]):after {
   width: calc(var(--indent) + var(--twist-width) / 2 - 4px);
 }
 .morsTreeNode[aria-expanded='true'] > .morsTreeRow > .morsTwist:after {
@@ -138,4 +138,51 @@
   .morsTreeRow {
     transition: none;
   }
+}
+
+.morsWindow {
+  position: relative;
+  overflow-anchor: none;
+}
+.morsWindow > * {
+  position: absolute;
+  left: 0;
+  right: 0;
+  box-sizing: border-box;
+}
+.morsVirtualTree {
+  height: 220px;
+  outline: none;
+}
+.morsGuideStem {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--stem);
+  pointer-events: none;
+}
+.morsTree[data-lines='none'] .morsTreeNode,
+.morsTree[data-lines='selected'] .morsTreeNode:not(.guided) {
+  --stem: transparent;
+}
+.morsTree[data-lines='selected'] .morsTreeNode.guided {
+  --stem: #a6a9d36b;
+}
+.morsVirtualTree:focus-visible .cursor > .morsTreeRow,
+.morsTreeRow[data-drop='inside'] {
+  outline: 1px solid var(--mors-accent);
+  outline-offset: -1px;
+}
+.morsTreeRow[data-drop='before'] {
+  box-shadow: inset 0 2px var(--mors-accent);
+}
+.morsTreeRow[data-drop='after'] {
+  box-shadow: inset 0 -2px var(--mors-accent);
+}
+.morsTreeNode[aria-busy='true'] > .morsTreeRow .morsTwist {
+  opacity: 0.48;
+}
+.morsTreeNode[aria-invalid='true'] > .morsTreeRow {
+  color: #f7a5bd;
 }

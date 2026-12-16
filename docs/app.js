@@ -131,11 +131,7 @@ function exampleTree({ id }) {
 function codeFor(build) {
   const body = build.toString().split(/=>/).slice(1).join('=>').trim()
   if (!body.startsWith('{')) return 'const view = ' + body + '\ndocument.body.append(view)'
-  return body
-    .slice(1, -1)
-    .replace(/\n  /g, '\n')
-    .trim()
-    .replace(/return ([^]*?)$/, 'document.body.append($1)')
+  return 'const view = (' + build.toString() + ')()\ndocument.body.append(view)'
 }
 function highlight(text) {
   const code = $('#source')
@@ -170,6 +166,7 @@ function render() {
   $('#intro').textContent = intro
   $('#types').href = './src/' + area + '/index.d.ts'
   const preview = $('#preview')
+  preview.firstElementChild?.destroy?.()
   preview.replaceChildren()
   preview.className = build ? 'single' : 'trees'
   const modes = $('#modes')

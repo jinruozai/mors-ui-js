@@ -587,3 +587,30 @@ pre code {
     z-index: 3;
   }
 }
+
+#preview.single {
+  grid-template-columns: minmax(0, 1fr);
+}
+#preview.single
+  > :is(
+    .morsCollection,
+    .morsStruct,
+    .morsPath,
+    .morsFilePath,
+    .morsFiles,
+    .morsList,
+    .morsScroll,
+    .morsClipList,
+    .morsDivider,
+    .morsChart,
+    .morsTable,
+    .morsAbsolute
+  ) {
+  width: min(100%, 320px);
+}
+#preview.single > :is(.morsDock, .morsCode, .morsDataGrid, .morsBrowser) {
+  width: min(100%, 520px);
+}
+#preview.single > * {
+  max-width: 100%;
+}

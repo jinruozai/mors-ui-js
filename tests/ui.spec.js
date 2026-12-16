@@ -1,5 +1,23 @@
 import { test, expect } from '@playwright/test'
 import { execFileSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
+import * as library from 'mors-ui-js'
+import { catalog } from '../docs/catalog.js'
+
+test('catalog and all 59 migration entries resolve to public factories', async () => {
+  const entries = new Map(catalog.map((item) => [item.id, item.area]))
+  expect(entries.size).toBe(catalog.length)
+  for (const [name, area] of entries) expect(typeof library[area][name], name).toBe('function')
+  const source = readFileSync(new URL('../docs/coverage.md', import.meta.url), 'utf8')
+  const mappings = Array.from(
+    source.matchAll(/\[\x60(standard|editor)\.(\w+)\x60\]\(http:\/\/127\.0\.0\.1:4173\/#(\w+)\)/g),
+  )
+  expect(mappings).toHaveLength(59)
+  for (const [, area, name, id] of mappings) {
+    expect(id).toBe(name)
+    expect(entries.get(name), name).toBe(area)
+  }
+})
 
 const open = async (page, path = '/') => {
   await page.goto(path)
@@ -128,7 +146,7 @@ test('all component pages mount, examples parse, and small screens fit', async (
     for (const id of await page.locator('#catalog a').evaluateAll((nodes) => nodes.map((n) => n.hash)))
       hashes.add(id)
   }
-  expect(hashes.size).toBeGreaterThanOrEqual(40)
+  expect(hashes.size).toBe(82)
   const code = []
   await page.setViewportSize({ width: 375, height: 810 })
   for (const hash of hashes) {
@@ -141,6 +159,25 @@ test('all component pages mount, examples parse, and small screens fit', async (
     code.push('{\n' + (await page.locator('#source').textContent()).replace(/^import .+$/gm, '') + '\n}')
   }
   execFileSync(process.execPath, ['--check', '--input-type=module'], { input: code.join('\n') })
+  await page.evaluate(async (snippets) => {
+    const { standard, game, editor } = await import('/src/index.js')
+    const target = document.createElement('section')
+    document.body.append(target)
+    for (const snippet of snippets) {
+      const run = new Function(
+        'ui',
+        'game',
+        'editor',
+        'target',
+        snippet.replace('document.body.append', 'target.append'),
+      )
+      run(standard, game, editor, target)
+      if (!target.firstElementChild) throw Error('Example did not mount: ' + snippet)
+      target.firstElementChild.destroy?.()
+      target.replaceChildren()
+    }
+    target.remove()
+  }, code)
   expect(errors).toEqual([])
 })
 test('standalone settings support draft and cancel', async ({ page }) => {
@@ -183,10 +220,10 @@ test('studio separates documented components, variants and full examples', async
   await open(page, '/examples/studio.html')
   const cards = page.locator('[data-component]:visible')
   for (const [area, count] of [
-    ['all', 41],
-    ['standard', 26],
+    ['all', 82],
+    ['standard', 57],
     ['game', 5],
-    ['editor', 10],
+    ['editor', 20],
   ]) {
     await page.locator('.areas [data-area=' + area + ']').click()
     await expect(cards).toHaveCount(count)
@@ -203,7 +240,7 @@ test('studio separates documented components, variants and full examples', async
   await page.locator('#findKit').fill('unlisted')
   await expect(page.locator('#noKit')).toBeVisible()
   await page.locator('#clearSearch').click()
-  await expect(cards).toHaveCount(10)
+  await expect(cards).toHaveCount(20)
   await page.locator('.views a').last().click()
   await expect(page.locator('#editor')).toBeVisible()
   await expect(page.locator('.cell:visible')).toHaveCount(0)
@@ -216,7 +253,7 @@ test('studio separates documented components, variants and full examples', async
   await expect(page.locator('#treePane')).toBeVisible()
   await page.locator('.views a').first().click()
   await expect(page).toHaveURL(/#editor-components$/)
-  await expect(cards).toHaveCount(10)
+  await expect(cards).toHaveCount(20)
 })
 
 test('game HUD and embedded examples fit narrow screens and preserve state', async ({ page }) => {

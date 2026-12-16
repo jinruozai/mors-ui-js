@@ -41,7 +41,7 @@ export const sections = [
           ui.row(
             [
               ui.button({ label: '保存', tone: 'primary', icon: 'save' }),
-              ui.button({ label: '预览', icon: 'play', pressed: false }),
+              ui.button({ off: { label: '预览', icon: 'play' }, on: { label: '暂停', icon: 'pause' } }),
               ui.button({ label: '删除', tone: 'danger', icon: 'remove' }),
             ],
             { wrap: true },
@@ -112,16 +112,20 @@ export const sections = [
         '数值编辑',
         '在数字上左右拖动，单击输入。Shift 加速，Ctrl 或 ⌘ 微调，Esc 取消。',
         () =>
-          ui.numberInput({
-            label: '曝光',
-            min: -5,
-            max: 5,
-            value: 1.25,
-            step: 0.01,
-            precision: 3,
-            suffix: 'EV',
-            onCommit: console.log,
-          }),
+          ui.stack([
+            ui.numberInput({
+              label: '曝光',
+              min: -5,
+              max: 5,
+              value: 1.25,
+              step: 0.01,
+              precision: 3,
+              suffix: 'EV',
+              onCommit: console.log,
+            }),
+            ui.numberInput({ label: '透明度', value: 0.72, percent: true, min: 0, max: 1 }),
+            ui.numberInput({ label: '掩码', value: 255, radix: 'hex', suffix: 'HEX' }),
+          ]),
       ],
       [
         'vectorInput',
@@ -164,8 +168,14 @@ export const sections = [
       [
         'colorInput',
         '颜色',
-        '使用系统拾色器编辑 RGB 颜色。',
-        () => ui.colorInput({ label: '强调色', value: '#b5a7ff' }),
+        '点击色块取色，拖动透明度，点击星标收藏或移除当前颜色。',
+        () =>
+          ui.colorInput({
+            label: '强调色',
+            value: '#b5a7ffcc',
+            alpha: true,
+            favorites: ['#a9dfffcc', '#efbbd3ff'],
+          }),
       ],
     ],
   ],
@@ -223,10 +233,17 @@ export const sections = [
       [
         'tabs',
         '标签页',
-        '延迟创建标签内容并保留已经编辑过的表单。',
+        '可以添加、关闭和拖动标签。切换后保留已编辑的表单。',
         () =>
           ui.tabs({
             label: '设置',
+            closable: true,
+            onReorder: console.log,
+            onAdd: () => ({
+              label: '草稿',
+              value: crypto.randomUUID(),
+              content: () => ui.input({ label: '草稿', placeholder: '输入名称' }),
+            }),
             items: [
               { label: '画面', value: 'video', content: () => ui.toggle({ label: '全屏' }) },
               { label: '声音', value: 'audio', content: () => ui.slider({ label: '音量', value: 50 }) },
@@ -348,7 +365,7 @@ export const sections = [
         'gradientInput',
         '渐变编辑',
         '点击色带插入色标，拖动调整位置，点击色块修改颜色。',
-        () => editor.gradientInput({ onCommit: console.log }),
+        () => editor.gradientInput({ alpha: true, onCommit: console.log }),
       ],
       [
         'curveInput',
@@ -409,6 +426,545 @@ export const sections = [
               ['idle', 'jump'],
             ],
             onMove: console.log,
+          }),
+      ],
+    ],
+  ],
+  [
+    'standard',
+    '文本与状态',
+    [
+      [
+        'text',
+        '文本',
+        '为标题、正文和说明设置字号、字重和对齐。',
+        () =>
+          ui.stack([
+            ui.text({ text: '星屿巡游', size: 'large', weight: 600 }),
+            ui.text({ text: '浮空群岛 · 第三章', size: 'compact' }),
+          ]),
+      ],
+      [
+        'image',
+        '图片',
+        '原生图片按需解码，支持裁剪、尺寸和替代文本。',
+        () =>
+          ui.image({
+            src:
+              'data:image/svg+xml,' +
+              encodeURIComponent(
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 152 86"><rect width="152" height="86" fill="#393465"/><circle cx="104" cy="32" r="17" fill="#ffe4bc"/><path d="M0 12L45 61 65 42 120 74 152 28V86H0" fill="#7972ba"/><path d="M0 37L75 78 152 49V86H0" fill="#151a37"/></svg>',
+              ),
+            alt: '月光下的群山',
+            width: 152,
+            height: 86,
+          }),
+      ],
+      [
+        'badge',
+        '徽标',
+        '用短文本标注状态与数量。',
+        () =>
+          ui.row([
+            ui.badge({ text: '12' }),
+            ui.badge({ text: '已连接', tone: 'success' }),
+            ui.badge({ text: '待更新', tone: 'warning' }),
+          ]),
+      ],
+      [
+        'tag',
+        '标签',
+        '设置标签颜色，通过回调处理移除。',
+        () =>
+          ui.row([
+            ui.tag({ text: '角色' }),
+            ui.tag({ text: '环境', color: '#8ce0d3', onRemove: (el) => el.remove() }),
+          ]),
+      ],
+      ['kbd', '快捷键', '用于展示组合键。', () => ui.row([ui.kbd('⌘'), ui.kbd('Shift'), ui.kbd('P')])],
+      [
+        'spinner',
+        '加载指示',
+        '支持三种尺寸和减少动态效果偏好。',
+        () =>
+          ui.row([ui.spinner({ size: 'compact' }), ui.spinner(), ui.spinner({ size: 'large' })], {
+            gap: 22,
+          }),
+      ],
+      ['divider', '分隔线', '标签可省略，支持横向与纵向分隔。', () => ui.divider({ label: '显示设置' })],
+      [
+        'banner',
+        '横幅通知',
+        '可嵌入页面的状态与操作提示。',
+        () => ui.banner({ tone: 'success', label: '保存完成', content: '所有资源已同步' }),
+      ],
+      [
+        'seriesChart',
+        '序列图表',
+        '同一数值范围下的多条曲线，通过 setValue 更新。',
+        () =>
+          ui.seriesChart({
+            label: '帧耗时',
+            series: [
+              { label: '绘制', values: [7, 5, 8, 5, 10, 8, 13, 9, 11, 8, 9, 11, 10, 14, 9, 12] },
+              { label: '布局', values: [1, 2, 4, 2, 3, 6, 3, 4, 3, 6, 4, 3, 4, 5, 3, 2] },
+            ],
+          }),
+      ],
+    ],
+  ],
+  [
+    'standard',
+    '布局与数据',
+    [
+      [
+        'absolute',
+        '绝对布局',
+        '支持百分比定位与像素定位。',
+        () =>
+          ui.absolute(
+            [
+              { left: '10%', top: 6, content: ui.badge({ text: '左上' }) },
+              {
+                right: '10%',
+                bottom: 6,
+                content: ui.button({ size: 'compact', label: '下一步', icon: 'right' }),
+              },
+            ],
+            { height: 96 },
+          ),
+      ],
+      [
+        'scrollArea',
+        '滚动区',
+        '限定高度与滚动方向，支持键盘滚动。',
+        () =>
+          ui.scrollArea(
+            [
+              ui.stack(
+                Array.from({ length: 12 }, (_, i) =>
+                  ui.text({ text: '第 ' + (i + 1) + ' 章 · 群岛航线' }),
+                ),
+              ),
+            ],
+            { maxHeight: 98 },
+          ),
+      ],
+      [
+        'view',
+        '视图容器',
+        '可滚动带内边距的内容区。',
+        () => ui.view([ui.stack([ui.badge({ text: '预览中' }), ui.text({ text: 'Forest.scene' })])]),
+      ],
+      [
+        'breadcrumbs',
+        '面包屑',
+        '点击任一级路径触发回调。',
+        () =>
+          ui.breadcrumbs({
+            items: [{ label: '项目' }, { label: '场景' }, { label: '森林' }],
+            onChange: (item) => ui.toast(item.label),
+          }),
+      ],
+      [
+        'list',
+        '列表',
+        '支持虚拟滚动。用 Shift 或 Ctrl / ⌘ 多选。',
+        () =>
+          ui.list({
+            height: 128,
+            virtual: true,
+            multi: true,
+            selected: ['1'],
+            items: Array.from({ length: 10000 }, (_, i) => ({
+              id: String(i),
+              label: '素材 ' + String(i + 1).padStart(5, '0'),
+              icon: 'cube',
+            })),
+          }),
+      ],
+      [
+        'table',
+        '表格',
+        '按列排序，可自定义单元格内容。',
+        () =>
+          ui.table({
+            columns: [
+              { key: 'name', label: '纹理', sortable: true },
+              { key: 'size', label: '大小 ↓', sortable: true },
+            ],
+            rows: [
+              { name: 'Moon', size: '68 KB' },
+              { name: 'Crystal', size: '32 KB' },
+              { name: 'Aurora', size: '124 KB' },
+            ],
+          }),
+      ],
+    ],
+  ],
+  [
+    'standard',
+    '扩展输入',
+    [
+      [
+        'choiceMenu',
+        '菜单选择',
+        '自绘下拉支持图标、非字符串值和 setOptions。',
+        () =>
+          ui.choiceMenu({
+            label: '工作视图',
+            value: 1,
+            options: [
+              { value: 1, label: '场景', icon: 'layers' },
+              { value: 2, label: '资源', icon: 'folder' },
+            ],
+          }),
+      ],
+      [
+        'enumInput',
+        '位标志',
+        '组合选项得到位掩码，可用于权限和图层。',
+        () =>
+          ui.enumInput({
+            value: 3,
+            label: '权限',
+            options: [
+              { label: '读取', value: 1 },
+              { label: '写入', value: 2 },
+              { label: '执行', value: 4 },
+            ],
+          }),
+      ],
+      [
+        'fileInput',
+        '文件输入',
+        '可选择或拖入本机文件。示例只显示名称，不上传文件。',
+        () =>
+          ui.fileInput({
+            label: '选择图片',
+            accept: 'image/*',
+            multiple: true,
+            prompt: '选择或拖入图片',
+          }),
+      ],
+      [
+        'pathInput',
+        '路径输入',
+        '宿主提供浏览回调，可返回路径字符串或 Promise。',
+        () =>
+          ui.pathInput({
+            label: '项目路径',
+            value: 'res://',
+            mode: 'folder',
+            onBrowse: (path) => (path === 'res://' ? 'res://scenes/' : 'res://'),
+          }),
+      ],
+      [
+        'arrayInput',
+        '数组输入',
+        '添加、移除或移动元素，自动根据值选择编辑控件。',
+        () => ui.arrayInput({ value: ['待机', '奔跑'], createItem: () => '新动作' }),
+      ],
+      [
+        'arrayEditor',
+        '数组编辑器',
+        '自定义元素编辑器和创建方式。',
+        () =>
+          ui.arrayEditor({
+            value: [12, 24],
+            createItem: () => 0,
+            renderItem: (v, write, index) =>
+              ui.numberInput({
+                size: 'compact',
+                value: v,
+                label: '时间 ' + index,
+                suffix: '帧',
+                onChange: (n) => write(n),
+              }),
+          }),
+      ],
+      [
+        'dictInput',
+        '字典输入',
+        '支持键名更改、值类型推断与重复键保护。',
+        () => ui.dictInput({ value: { speed: 12, health: 80 }, createValue: () => 0 }),
+      ],
+      [
+        'structInput',
+        '结构体输入',
+        '按字段构建嵌套对象，变更回调提供相对路径。',
+        () => ui.structInput({ value: { 名称: 'Crystal', 帧率: 60, 循环: true } }),
+      ],
+    ],
+  ],
+  [
+    'standard',
+    '菜单与浮层',
+    [
+      [
+        'popover',
+        '锚定浮层',
+        '点击外侧或按 Esc 关闭，靠近窗口边缘时自动翻转。',
+        () =>
+          ui.button({
+            label: '图层选项',
+            icon: 'layers',
+            onClick: (e) =>
+              ui.popover({
+                anchor: e.currentTarget,
+                content: ui.toggle({ label: '显示网格', value: true }),
+              }),
+          }),
+      ],
+      [
+        'tooltip',
+        '悬浮提示',
+        '支持悬停、键盘聚焦和 Esc 关闭。',
+        () => {
+          const b = ui.button({ label: '星标', icon: 'star', iconOnly: true })
+          ui.tooltip(b, { text: '添加到常用资源' })
+          return b
+        },
+      ],
+      [
+        'menuButton',
+        '菜单按钮',
+        '通过选项描述生成菜单，支持方向键。',
+        () =>
+          ui.menuButton({
+            label: '文件',
+            icon: 'folder',
+            items: [
+              { label: '新建', icon: 'add', shortcut: '⌘ N' },
+              { label: '保存', icon: 'save', shortcut: '⌘ S' },
+            ],
+            onSelect: (item) => ui.toast(item.label),
+          }),
+      ],
+      [
+        'menu',
+        '操作菜单',
+        '以任意节点为锚点，支持禁用项和快捷键标注。',
+        () =>
+          ui.button({
+            label: '操作',
+            icon: 'more',
+            onClick: (e) =>
+              ui.menu({
+                anchor: e.currentTarget,
+                items: [
+                  { label: '复制', icon: 'copy' },
+                  { label: '删除', icon: 'remove' },
+                ],
+                onSelect: (item) => ui.toast(item.label),
+              }),
+          }),
+      ],
+      [
+        'contextMenu',
+        '右键菜单',
+        '在目标上右键或使用键盘菜单键。返回解除绑定函数。',
+        () => {
+          const b = ui.button({ label: '右键打开', icon: 'cube' })
+          ui.contextMenu(b, {
+            items: [{ label: '隐藏', icon: 'eyeOff' }, { label: '重命名' }],
+            onSelect: (i) => ui.toast(i.label),
+          })
+          return b
+        },
+      ],
+      [
+        'quickPick',
+        '快速选择',
+        '输入关键词过滤项目，再用上下键和回车选择。',
+        () =>
+          ui.button({
+            label: '查找节点',
+            icon: 'search',
+            onClick: (e) =>
+              ui.quickPick({
+                anchor: e.currentTarget,
+                items: ['Moon', 'Crystal', 'Planet'].map((label) => ({ label, icon: 'cube' })),
+                onSelect: (item) => ui.toast(item.label),
+              }),
+          }),
+      ],
+      [
+        'drawer',
+        '侧边抽屉',
+        '使用原生模态框管理焦点与键盘关闭。',
+        () => {
+          const panel = ui.drawer({
+            label: '偏好设置',
+            content: ui.stack([
+              ui.toggle({ label: '背景音乐', value: true }),
+              ui.slider({ label: '音量', value: 65 }),
+            ]),
+          })
+          return ui.row([ui.button({ label: '偏好设置', onClick: () => panel.showModal() }), panel])
+        },
+      ],
+      [
+        'toast',
+        '短时提示',
+        '自动回收，最多同时显示四条。',
+        () =>
+          ui.button({
+            label: '显示提示',
+            onClick: () => ui.toast('已保存当前场景', { tone: 'success' }),
+          }),
+      ],
+    ],
+  ],
+  [
+    'editor',
+    '资源与数据',
+    [
+      [
+        'fileBrowser',
+        '文件浏览器',
+        '由宿主提供文件条目，在列表与网格之间切换。支持筛选、排序和多选。',
+        () =>
+          editor.fileBrowser({
+            view: 'grid',
+            multi: true,
+            entries: [
+              { id: 'f', label: 'Scenes', folder: true },
+              { id: 'a', label: 'Crystal.svg', size: 64, icon: 'gem' },
+              { id: 'b', label: 'Moon.svg', size: 38, icon: 'moon' },
+            ],
+          }),
+      ],
+      [
+        'collectionBrowser',
+        '集合浏览器',
+        '以相同的选择与筛选逻辑展示任意项目。',
+        () =>
+          editor.collectionBrowser({
+            entries: [
+              { id: 'a', label: 'Sprite2D', icon: 'cube' },
+              { id: 'b', label: 'CanvasLayer', icon: 'layers' },
+              { id: 'c', label: 'Light2D', icon: 'star' },
+            ],
+          }),
+      ],
+      [
+        'resourceField',
+        '资源引用',
+        '按类型筛选候选资源，可拖入匹配的路径或资源 ID。',
+        () =>
+          editor.resourceField({
+            value: 'moon',
+            items: [
+              { id: 'moon', label: 'Moon.svg', icon: 'moon' },
+              { id: 'gem', label: 'Crystal.svg', icon: 'gem' },
+            ],
+          }),
+      ],
+      [
+        'filePathInput',
+        '文件路径',
+        '可插入自定义预览和路径相关操作。',
+        () =>
+          editor.filePathInput({
+            value: 'res://moon.svg',
+            preview: (path) => ui.icon(path.includes('moon') ? 'moon' : 'gem'),
+            onBrowse: (path) => (path.includes('moon') ? 'res://gem.svg' : 'res://moon.svg'),
+          }),
+      ],
+      [
+        'codeInput',
+        '代码输入',
+        '使用文本节点显示轻量语法高亮与行号。',
+        () =>
+          editor.codeInput({
+            label: '脚本',
+            value: 'const speed = 12\nfunction step(dt) {\n  return speed * dt\n}',
+            rows: 4,
+          }),
+      ],
+      [
+        'dataGrid',
+        '数据网格',
+        '双击或按 Enter 编辑，Shift 扩选，可复制或粘贴多行制表符数据。',
+        () =>
+          editor.dataGrid({
+            height: 128,
+            columns: [
+              { key: 'name', label: '角色', width: 106 },
+              { key: 'hp', label: '生命', width: 82, parse: Number },
+              { key: 'sp', label: '能量', width: 80, parse: Number },
+            ],
+            rows: [
+              { name: 'Nova', hp: 120, sp: 34 },
+              { name: 'Iris', hp: 92, sp: 60 },
+              { name: 'Luna', hp: 70, sp: 88 },
+              { name: 'Eden', hp: 93, sp: 40 },
+            ],
+          }),
+      ],
+      [
+        'propertyForm',
+        '多对象属性',
+        '支持嵌套路径、多目标混合值、字段校验与重置。',
+        () =>
+          editor.propertyForm({
+            targets: [{ stats: { hp: 80 } }, { stats: { hp: 110 } }],
+            defaults: { stats: { hp: 100 } },
+            groups: [
+              {
+                label: '角色属性',
+                fields: [
+                  {
+                    key: 'stats.hp',
+                    label: '生命',
+                    kind: 'number',
+                    validate: (v) => (v < 0 ? '生命值不能小于零' : ''),
+                  },
+                ],
+              },
+            ],
+            onMutation: console.log,
+          }),
+      ],
+      [
+        'changeReview',
+        '变更审阅',
+        '勾选变更后批量交给宿主处理。',
+        () =>
+          editor.changeReview({
+            changes: [
+              { label: '缩放', before: 1, after: 1.5 },
+              { label: '旋转', before: '0°', after: '45°' },
+            ],
+            onApply: (items) => ui.toast('已应用 ' + items.length + ' 项'),
+          }),
+      ],
+      [
+        'dockLayout',
+        '停靠布局',
+        '拖动页签跨栏停靠，或用箭头移至另一栏。getLayout 和 setLayout 用于保存与还原。',
+        () =>
+          editor.dockLayout({
+            panes: [
+              { id: 'tree', label: '节点', content: ui.text({ text: 'World' }) },
+              { id: 'files', label: '文件', content: ui.text({ text: 'res://' }) },
+              { id: 'info', label: '属性', side: 1, content: ui.toggle({ label: '可见', value: true }) },
+            ],
+            value: 53,
+          }),
+      ],
+      [
+        'clipList',
+        '动画片段',
+        '与动画编辑器共用片段选择控件。',
+        () =>
+          editor.clipList({
+            value: 'idle',
+            items: [
+              { id: 'idle', label: '待机', icon: 'play', duration: 3 },
+              { id: 'run', label: '奔跑', icon: 'layers', duration: 1.6, color: '#82dfcd' },
+            ],
           }),
       ],
     ],

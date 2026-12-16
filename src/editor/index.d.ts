@@ -1,4 +1,13 @@
 import type {
+  Child,
+  PathOptions,
+  ArrayOptions,
+  ColorOptions,
+  enumInput,
+  dictInput,
+  structInput,
+  KeyPath,
+  ListItem,
   TreeItem,
   TreeOptions,
   TreeElement,
@@ -28,21 +37,49 @@ export interface Gradient {
   stops: Array<{ pos: number; color: string }>
 }
 export type Curve = [number, number, number, number]
-export function gradientInput(options?: Continuous<Gradient> & { max?: number }): HTMLDivElement
+export function gradientInput(
+  options?: Continuous<Gradient> & { max?: number; alpha?: boolean },
+): HTMLDivElement & ValueControl<Gradient>
 export function curveInput(
-  options?: Continuous<Curve> & { presets?: Record<string, Curve> },
-): HTMLDivElement
+  options?: Continuous<Curve> & {
+    xMin?: number
+    xMax?: number
+    yMin?: number
+    yMax?: number
+    presets?: Record<string, Curve>
+  },
+): HTMLDivElement & ValueControl<Curve>
 export function anchorPicker(
   options?: Base & { value?: number; onChange?: (index: number, point: [number, number]) => void },
-): HTMLDivElement
-export type PropertyValue = number | string | boolean | number[]
+): HTMLDivElement & ValueControl<number>
+export type PropertyValue =
+  number | string | boolean | PropertyValue[] | { [name: string]: PropertyValue } | Gradient
 export type Values = Record<string, PropertyValue>
-export type PropertySpec = { label: string } & (
+export type PropertySpec = {
+  label: string
+  defaultValue?: PropertyValue
+  validate?: (v: PropertyValue, targets: Values[]) => string | void
+  path?: KeyPath
+} & (
+  | ({ kind: 'flags' } & Parameters<typeof enumInput>[0])
+  | ({ kind: 'resource' } & Parameters<typeof resourceField>[0])
+  | ({ kind: 'path' } & PathOptions)
+  | ({ kind: 'filePath' } & NonNullable<Parameters<typeof filePathInput>[0]>)
+  | ({ kind: 'array' } & ArrayOptions<PropertyValue>)
+  | ({ kind: 'struct' } & Parameters<typeof structInput<Values>>[0])
+  | ({ kind: 'dict' } & NonNullable<Parameters<typeof dictInput<PropertyValue>>[0]>)
+  | ({ kind: 'code' } & NonNullable<Parameters<typeof codeInput>[0]>)
+  | ({ kind: 'curve' } & NonNullable<Parameters<typeof curveInput>[0]>)
+  | ({ kind: 'gradient' } & NonNullable<Parameters<typeof gradientInput>[0]>)
+  | ({ kind: 'anchor' } & NonNullable<Parameters<typeof anchorPicker>[0]>)
   | ({ kind: 'number' } & NumericOptions)
   | ({ kind: 'slider' } & SliderOptions)
   | ({ kind: 'vector' } & VectorOptions)
   | ({ kind: 'toggle' } & Field<boolean>)
-  | ({ kind: 'text' | 'color'; placeholder?: string } & Field<string>)
+  | ({ kind: 'text'; placeholder?: string } & Field<string>)
+  | ({ kind: 'color'; valueKind?: 'hex' } & ColorOptions<string>)
+  | ({ kind: 'color'; valueKind: 'argb' } & ColorOptions<number>)
+  | ({ kind: 'color'; valueKind: 'vector'; valueScale?: 1 | 255 } & ColorOptions<number[]>)
   | ({ kind: 'select'; options: Array<string | { value: string; label: string }> } & Field<
       string,
       HTMLSelectElement
@@ -55,20 +92,41 @@ export type PropertySpec = { label: string } & (
 )
 export function propertyField(options: PropertySpec): HTMLElement & Writable<PropertyValue>
 export interface InspectorOptions {
+  defaults?: Values
+  targets?: Values[]
+  onError?: (key: string, message: string) => void
+  onMutation?: (e: {
+    key: string
+    path: KeyPath
+    value: PropertyValue
+    targets: Values[]
+    previous: Values[]
+  }) => void
   groups: Array<{ label: string; open?: boolean; fields: Array<PropertySpec & { key: string }> }>
   value?: Values
   onChange?: (key: string, value: PropertyValue, current: Values) => void
   onCommit?: (key: string, value: PropertyValue, current: Values) => void
 }
-export function inspector(
-  options: InspectorOptions,
-): HTMLDivElement & Writable<Values> & { setFilter(query: string): void }
+export const inspector: typeof propertyForm
 export function consolePanel(options?: {
   label?: string
   limit?: number
   levels?: string[]
+  host?: HTMLElement
+  output?: HTMLElement
+  filters?: HTMLButtonElement[]
+  merge?: HTMLButtonElement
+  search?: HTMLInputElement
+  clearButton?: HTMLButtonElement
+  renderRow?: (entry: { level: string; message: string; count: number; time: string }) => HTMLElement
+  empty?: (hasMessages: boolean) => HTMLElement
+  onRender?: (last: Element | null) => void
   clearLabel?: string
-}): HTMLDivElement & { log(message: string, level?: string): void; clear(): void }
+}): HTMLDivElement & {
+  log(message: string, level?: string): void
+  clear(): void
+  setFilter(text: string): void
+}
 export function timeline(options: {
   label?: string
   duration: number
@@ -90,3 +148,156 @@ export function stateGraph(options: {
   onChange?: (id: string) => void
   onMove?: (id: string, point: Point) => void
 }): HTMLDivElement & ValueControl<string>
+
+export function propertyForm(options: InspectorOptions): HTMLDivElement &
+  Writable<Partial<Values>> & {
+    destroy(): void
+    setTargets(next: Values[]): void
+    getTargets(): Values[]
+    setFilter(query: string): void
+  }
+export interface Resource extends ListItem {
+  folder?: boolean
+  path?: string
+  size?: number
+  thumbnail?: string
+}
+export interface BrowserOptions<T extends Resource> extends Base {
+  draggable?: boolean
+  entries: T[]
+  selected?: string[]
+  multi?: boolean
+  toolbar?: boolean
+  empty?: string
+  sort?: 'source' | 'size' | 'name'
+  view?: 'grid' | 'list'
+  renderPreview?: (item: T) => Node
+  onChange?: (id: string, item: T, ids: string[]) => void
+  onOpen?: (item: T) => void
+  onDrop?: (data: DataTransfer, item?: T) => void
+  onView?: (mode: 'list' | 'grid') => void
+}
+export function collectionBrowser<T extends Resource>(
+  opt: BrowserOptions<T>,
+): HTMLDivElement & {
+  getSelection(): string[]
+  setSelection(ids: string[]): void
+  setEntries(items: T[]): void
+  getVisible(): T[]
+  setFilter(query: string): void
+}
+export const fileBrowser: typeof collectionBrowser
+export function resourceImagePreview(item: Resource): HTMLImageElement | SVGSVGElement
+export function resourceField<T extends Resource>(
+  opt: Base & {
+    items: T[]
+    value?: string
+    accept?: (item: T) => boolean
+    renderPreview?: (item: T) => Node
+    onChange?: (id: string) => void
+    onCommit?: (id: string) => void
+  },
+): HTMLButtonElement & ValueControl<string | undefined>
+export interface PreviewLease {
+  node: Node
+  dispose?(): void
+}
+export function filePathInput(
+  opt?: PathOptions & {
+    preview?: (path: string) => Node | PreviewLease
+    actions?: { label: string; icon?: string; run: (path: string) => void }[]
+  },
+): HTMLDivElement & ValueControl<string> & { destroy(): void }
+export function codeInput(
+  opt?: Base & {
+    value?: string
+    rows?: number
+    readOnly?: boolean
+    onChange?: (v: string) => void
+    onCommit?: (v: string) => void
+  },
+): HTMLDivElement & ValueControl<string>
+export type GridColumn<T> = {
+  [K in keyof T]: {
+    label: string
+    key: K
+    readOnly?: boolean
+    width?: number
+    parse?: (text: string) => T[K] | undefined
+  }
+}[keyof T]
+export interface GridEdit<T> {
+  row: number
+  key: keyof T
+  previous: T[keyof T]
+  value: T[keyof T]
+}
+export function dataGrid<T extends object>(opt: {
+  label?: string
+  rows: T[]
+  columns: GridColumn<T>[]
+  onSelectionChange?: (row: number, col: number, range: [number, number, number, number]) => void
+  height?: number
+  readOnly?: boolean
+  onChange?: (next: T[], edits: GridEdit<T>[]) => void
+  onCommit?: (next: T[], edits: GridEdit<T>[]) => void
+}): HTMLDivElement & {
+  setRows(rows: T[]): void
+  getRows(): T[]
+  select(row: number, col: number, extend?: boolean): void
+  destroy(): void
+}
+export interface DockState {
+  groups: [string[], string[]]
+  active: (string | undefined)[]
+  ratio: number
+}
+export function dockLayout(opt: {
+  panes: { id: string; label: string; side?: 0 | 1; content: Child }[]
+  vertical?: boolean
+  value?: number
+  onChange?: (value: DockState) => void
+}): HTMLDivElement & {
+  move(id: string, side: 0 | 1): void
+  getLayout(): DockState
+  setLayout(layout: DockState): void
+}
+export function changeReview<T extends { label: string; before: unknown; after: unknown }>(opt: {
+  changes: T[]
+  onApply?: (changes: T[]) => void
+}): HTMLDivElement
+export function keyframe(opt: {
+  label: string
+  time?: number
+  level?: number
+  selected?: boolean
+  index?: number
+}): HTMLButtonElement & { setPosition(time: number, level?: number): void }
+export function transitionLink(opt?: { arrow?: boolean; interactive?: boolean }): SVGGElement & {
+  setEndpoints(
+    x: number,
+    y: number,
+    endX: number,
+    endY: number,
+    opt?: { bend?: number; offset?: number; vertical?: boolean; dashed?: boolean },
+  ): void
+}
+export function stateNode(opt: {
+  label: string
+  content?: Child[]
+  x?: number
+  y?: number | string
+  selected?: boolean
+}): HTMLButtonElement
+export interface ClipItem<T> {
+  id: T
+  label: string
+  duration: number
+  icon?: string
+  color?: string
+}
+export function clipList<T = string>(opt: {
+  items: ClipItem<T>[]
+  value?: T
+  onChange?: (id: T) => void
+}): HTMLDivElement & Writable<T> & { setItems(items: ClipItem<T>[]): void }

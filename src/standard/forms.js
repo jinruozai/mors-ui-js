@@ -1,0 +1,340 @@
+import { element, size, layout, icon } from '../core.js'
+import { input, button, toggle, numberInput } from './controls.js'
+
+export function enumInput({ options, value = 0, onChange, disabled, label }) {
+  const buttons = options.map((item) =>
+    button({
+      size: 'compact',
+      tone: 'quiet',
+      label: item.label,
+      disabled: disabled || item.disabled,
+      onClick() {
+        setValue(value ^ item.value)
+        onChange?.(value)
+      },
+    }),
+  )
+  function setValue(v) {
+    value = v
+    buttons.forEach((b, i) =>
+      b.setAttribute('aria-pressed', (v & options[i].value) === options[i].value),
+    )
+  }
+  setValue(value)
+  return Object.assign(layout('segment', buttons, { label, wrap: true }), {
+    setValue,
+    getValue: () => value,
+  })
+}
+export function fileInput(opt = {}) {
+  const el = size(element('label', 'morsFiles'), opt),
+    picker = element('input'),
+    out = element('span')
+  picker.type = 'file'
+  picker.accept = opt.accept || ''
+  picker.multiple = !!opt.multiple
+  picker.disabled = !!opt.disabled
+  picker.setAttribute('aria-label', opt.label || '选择文件')
+  el.append(icon('folder'), out, picker)
+  let selected = []
+  function setValue(files) {
+    selected = Array.from(files).slice(0, opt.multiple ? undefined : 1)
+    out.textContent = selected.map((f) => f.name).join(' · ') || opt.prompt || '选择或拖入文件'
+    picker.value = ''
+  }
+  function choose(files) {
+    if (opt.disabled) return
+    const accept = picker.accept
+      .toLowerCase()
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean)
+    const valid = Array.from(files).filter(
+      (f) =>
+        !accept.length ||
+        accept.some((rule) =>
+          rule.startsWith('.')
+            ? f.name.toLowerCase().endsWith(rule)
+            : rule.endsWith('/*')
+              ? f.type.startsWith(rule.slice(0, -1))
+              : rule === f.type,
+        ),
+    )
+    if (!valid.length) {
+      opt.onReject?.(Array.from(files))
+      return
+    }
+    setValue(valid)
+    opt.onChange?.(selected.slice())
+  }
+  picker.onchange = () => choose(picker.files)
+  el.ondragover = (e) => {
+    e.preventDefault()
+    el.classList.add('over')
+  }
+  el.ondragleave = () => el.classList.remove('over')
+  el.ondrop = (e) => {
+    e.preventDefault()
+    el.classList.remove('over')
+    choose(e.dataTransfer.files)
+  }
+  setValue(opt.value || [])
+  return Object.assign(el, { getValue: () => selected.slice(), setValue })
+}
+export function pathInput(opt = {}) {
+  const field = input({ ...opt, type: 'text', size: opt.size || 'compact', label: opt.label || '路径' })
+  const setValue = (v) => {
+    field.value = v ?? ''
+  }
+  function apply(v) {
+    if (typeof v !== 'string' || opt.disabled) return
+    setValue(v)
+    opt.onChange?.(v, field)
+    opt.onCommit?.(v, field)
+  }
+  const browse = button({
+    label: '浏览',
+    icon: 'folder',
+    iconOnly: true,
+    size: 'compact',
+    tone: 'quiet',
+    disabled: opt.disabled || !opt.onBrowse,
+    async onClick() {
+      apply(await opt.onBrowse(field.value, opt.mode || 'file'))
+    },
+  })
+  field.onchange = () => opt.onCommit?.(field.value, field)
+  const el = layout('morsPath', [field, browse], { gap: 4 })
+  el.ondragover = (e) => e.preventDefault()
+  el.ondrop = (e) => {
+    e.preventDefault()
+    apply(
+      opt.readDrop
+        ? opt.readDrop(e.dataTransfer)
+        : e.dataTransfer.getData('text/plain') || e.dataTransfer.files[0]?.name,
+    )
+  }
+  return Object.assign(el, { setValue, getValue: () => field.value })
+}
+
+// render receives a write callback. Nested editors report paths relative to their parent.
+function fieldFor(value, write, label, render) {
+  if (render) return render(value, write)
+  const opt = { value, label, size: 'compact', onChange: (v) => write(v) }
+  if (typeof value === 'boolean') return toggle(opt)
+  if (typeof value === 'number') return numberInput(opt)
+  if (Array.isArray(value)) return arrayInput({ ...opt, onChange: write })
+  if (value && typeof value === 'object') return structInput({ ...opt, onChange: write })
+  return input({ ...opt, value: value ?? '' })
+}
+export function arrayEditor(opt = {}) {
+  const el = element('div', 'morsCollection')
+  const body = element('div', 'morsEntries')
+  const add = button({
+    size: 'compact',
+    tone: 'quiet',
+    label: opt.addLabel || '添加',
+    icon: 'add',
+    onClick: () => insert(opt.createItem?.() ?? ''),
+  })
+  let values = []
+  function notify(path) {
+    opt.onChange?.(values.slice(), path)
+  }
+  const keyOf = opt.itemKey
+  const indexOfKey = (key) => (keyOf ? values.findIndex((v) => Object.is(keyOf(v), key)) : -1)
+  function updateOrder() {
+    const entries = body.children
+    for (let i = 0; i < entries.length; i++) {
+      const item = entries[i]
+      item.dataset.index = i
+      item.children[1].disabled = opt.disabled || i === 0
+      item.children[2].disabled = opt.disabled || i === entries.length - 1
+      if (!opt.renderItem) {
+        const label = (opt.label || '元素') + ' ' + (i + 1)
+        const control = item.firstElementChild
+        if (control.matches('input')) control.setAttribute('aria-label', label)
+        else control.querySelector(':scope > input')?.setAttribute('aria-label', label)
+      }
+    }
+    add.disabled = opt.disabled || values.length >= (opt.max ?? Infinity)
+  }
+  function insert(v) {
+    if (opt.disabled || values.length >= (opt.max ?? Infinity)) return
+    if (keyOf && indexOfKey(keyOf(v)) >= 0) throw new TypeError('Duplicate array item key')
+    const item = entry(v, values.length)
+    values.push(v)
+    body.append(item)
+    updateOrder()
+    notify([values.length - 1])
+  }
+  function remove(i) {
+    if (opt.disabled || !Number.isInteger(i) || i < 0 || i >= values.length) return
+    const item = body.children[i]
+    values.splice(i, 1)
+    item.remove()
+    item.firstElementChild.destroy?.()
+    updateOrder()
+    notify([i])
+  }
+  function move(i, to) {
+    if (
+      opt.disabled ||
+      !Number.isInteger(i) ||
+      !Number.isInteger(to) ||
+      to < 0 ||
+      to >= values.length ||
+      i < 0 ||
+      i >= values.length ||
+      i === to
+    )
+      return
+    values.splice(to, 0, values.splice(i, 1)[0])
+    const target = body.children[to]
+    if (i < to) target.after(body.children[i])
+    else target.before(body.children[i])
+    updateOrder()
+    notify([to])
+  }
+  function entry(v, i) {
+    const item = element('div', 'morsEntry')
+    const index = () => +item.dataset.index
+    const write = (next, sub = []) => {
+      if (opt.disabled || item.parentNode !== body) return
+      const k = index()
+      if (keyOf && !Object.is(keyOf(next), keyOf(values[k])) && indexOfKey(keyOf(next)) >= 0)
+        throw new TypeError('Duplicate array item key')
+      values[k] = next
+      notify([k, ...(Array.isArray(sub) ? sub : [])])
+    }
+    const control =
+      opt.renderItem?.(v, write, i) ?? fieldFor(v, write, (opt.label || '元素') + ' ' + (i + 1))
+    item.append(control)
+    for (const [glyph, title, action] of [
+      ['up', '上移', () => move(index(), index() - 1)],
+      ['down', '下移', () => move(index(), index() + 1)],
+      ['remove', '删除', () => remove(index())],
+    ])
+      item.append(
+        button({
+          size: 'compact',
+          tone: 'quiet',
+          icon: glyph,
+          iconOnly: true,
+          label: title,
+          disabled: opt.disabled,
+          onClick: action,
+        }),
+      )
+    return item
+  }
+  function destroy() {
+    for (const item of body.children) item.firstElementChild.destroy?.()
+  }
+  function setValue(v) {
+    const next = (v ?? []).slice()
+    if (keyOf && new Set(next.map(keyOf)).size !== next.length)
+      throw new TypeError('Duplicate array item key')
+    const nodes = next.map(entry)
+    destroy()
+    values = next
+    body.replaceChildren(...nodes)
+    updateOrder()
+  }
+  el.append(body, add)
+  el.inert = !!opt.disabled
+  setValue(opt.value ?? opt.items ?? [])
+  return Object.assign(el, {
+    getValue: () => values.slice(),
+    setValue,
+    insert,
+    remove,
+    move,
+    removeByKey: (key) => remove(indexOfKey(key)),
+    moveByKey: (key, to) => move(indexOfKey(key), to),
+    destroy,
+  })
+}
+export function arrayInput(opt = {}) {
+  return arrayEditor(opt)
+}
+export function dictInput(opt = {}) {
+  const entries = arrayEditor({
+    ...opt,
+    value: [],
+    createItem() {
+      let key = 'key',
+        i = 0
+      const used = new Set(entries.getValue().map((pair) => pair[0]))
+      while (used.has(key)) key = 'key' + ++i
+      return [key, opt.createValue?.() ?? '']
+    },
+    renderItem([key, value], write) {
+      const name = input({ value: key, size: 'compact', label: '键名' })
+      name.onchange = () => {
+        const next = name.value.trim()
+        if (!next || entries.getValue().some(([k]) => k === next && k !== key)) {
+          name.value = key
+          return
+        }
+        key = next
+        write([key, value])
+      }
+      const field = fieldFor(
+        value,
+        (v, path = []) => {
+          value = v
+          write([key, v], path)
+        },
+        key,
+        opt.renderValue,
+      )
+      return layout('morsPair', [name, field], { gap: 4 })
+    },
+    onChange(rows, [i, ...path]) {
+      opt.onChange?.(Object.fromEntries(rows), rows[i] ? [rows[i][0], ...path] : [])
+    },
+  })
+  const el = element('div', 'morsCollection')
+  el.append(entries)
+  function setValue(v) {
+    entries.setValue(Object.entries(v ?? {}))
+  }
+  setValue(opt.value ?? {})
+  return Object.assign(el, {
+    setValue,
+    getValue: () => Object.fromEntries(entries.getValue()),
+    destroy: entries.destroy,
+  })
+}
+export function structInput({ value = {}, fields, onChange, disabled } = {}) {
+  const el = element('div', 'morsStruct')
+  el.inert = !!disabled
+  let current
+  function destroy() {
+    for (const row of el.children) row.lastElementChild?.destroy?.()
+  }
+  function setValue(next) {
+    destroy()
+    current = { ...next }
+    const specs = fields ?? Object.keys(current).map((key) => ({ key }))
+    el.replaceChildren(
+      ...specs.map(({ key, label = key, render }) => {
+        const title = element('span')
+        title.textContent = label
+        const control = fieldFor(
+          current[key],
+          (v, path = []) => {
+            current = { ...current, [key]: v }
+            onChange?.({ ...current }, [key, ...(Array.isArray(path) ? path : [])])
+          },
+          label,
+          render,
+        )
+        return layout('morsStructRow', [title, control])
+      }),
+    )
+  }
+  setValue(value)
+  return Object.assign(el, { setValue, getValue: () => ({ ...current }), destroy })
+}

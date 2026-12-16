@@ -23,7 +23,15 @@ export interface Field<T, C = HTMLInputElement> extends Base {
   onChange?: (value: T, control: C) => void
   onCommit?: (value: T, control: C) => void
 }
+export interface ButtonState {
+  label: string
+  icon?: string
+  title?: string
+}
 export interface ButtonOptions extends Base {
+  content?: Child
+  on?: ButtonState
+  off?: ButtonState
   tone?: 'primary' | 'secondary' | 'quiet' | 'danger'
   icon?: string
   iconOnly?: boolean
@@ -32,6 +40,9 @@ export interface ButtonOptions extends Base {
   onClick?: (event: MouseEvent) => void
   onChange?: (pressed: boolean, control: HTMLButtonElement) => void
 }
+export function button(
+  options: ButtonOptions & { on: ButtonState; off: ButtonState },
+): HTMLButtonElement & Writable<boolean>
 export function button(options?: ButtonOptions): HTMLButtonElement
 export function icon(name: string): SVGSVGElement
 export function bindToggle<E extends HTMLElement>(
@@ -39,6 +50,8 @@ export function bindToggle<E extends HTMLElement>(
   onChange?: (pressed: boolean, control: E) => void,
 ): E
 export interface NumericOptions extends Field<number> {
+  radix?: 'dec' | 'hex' | 'bin'
+  percent?: boolean
   min?: number
   max?: number
   step?: number
@@ -57,19 +70,19 @@ export function input(
   options?: Field<string> & {
     type?: string
     placeholder?: string
-    min?: number
-    max?: number
+    min?: number | string
+    max?: number | string
     step?: number
   },
 ): HTMLInputElement
 export function textarea(
   options?: Field<string, HTMLTextAreaElement> & { rows?: number; placeholder?: string },
 ): HTMLTextAreaElement
-export function numberInput(options?: NumericOptions): HTMLSpanElement & Writable<number>
+export function numberInput(options?: NumericOptions): HTMLSpanElement & ValueControl<number>
 export function bindNumber(
   field: HTMLInputElement,
   options?: NumericOptions & { host?: HTMLElement },
-): HTMLElement & Writable<number>
+): HTMLElement & ValueControl<number>
 export function toggle(options?: Field<boolean>): HTMLLabelElement & Writable<boolean>
 export function check(options?: Field<boolean> & { radio?: boolean; name?: string }): HTMLLabelElement
 export type Choice<T> = string | { label: string; value: T; disabled?: boolean; icon?: string }
@@ -82,8 +95,13 @@ export function radioGroup<T = string>(
 ): HTMLDivElement
 export function segment<T = string>(options: Choices<T, HTMLButtonElement>): HTMLDivElement
 export function combobox<T = string>(
-  options: Choices<T, HTMLInputElement> & { placeholder?: string; empty?: string },
-): HTMLDivElement & { destroy(): void }
+  options: Choices<T, HTMLInputElement> & { placeholder?: string; empty?: string; freeText?: false },
+): HTMLDivElement &
+  ValueControl<T | undefined> & { destroy(): void; setOptions(options: Choice<T>[]): void }
+export function combobox(
+  options: Choices<string, HTMLInputElement> & { placeholder?: string; empty?: string; freeText: true },
+): HTMLDivElement &
+  ValueControl<string | undefined> & { destroy(): void; setOptions(options: Choice<string>[]): void }
 export function tagInput(
   options?: Base & {
     value?: string[]
@@ -100,6 +118,9 @@ export interface SliderOptions extends NumericOptions {
 }
 export function slider(options?: SliderOptions): HTMLDivElement & Writable<number>
 export interface VectorOptions extends Base {
+  layout?: 'row' | 'column'
+  onComponentChange?: (index: number, value: number) => void
+  onComponentEdit?: (index: number, event: Edit<number>) => void
   value?: number[]
   labels?: string[]
   linked?: boolean
@@ -122,8 +143,23 @@ export interface Continuous<T> extends Base {
 export function rangeSlider(
   options?: Continuous<[number, number]> & { min?: number; max?: number; step?: number; unit?: string },
 ): HTMLDivElement
-export function colorInput(options?: Field<string>): HTMLLabelElement & Writable<string>
-export function progress(options?: Base & { value?: number }): HTMLDivElement
+export type ColorOptions<T> = Field<T> & {
+  alpha?: boolean
+  favorites?: string[]
+  onFavoritesChange?: (colors: string[]) => void
+}
+export function colorInput(
+  options?: ColorOptions<string> & { valueKind?: 'hex' },
+): HTMLDivElement & ValueControl<string>
+export function colorInput(
+  options: ColorOptions<number> & { valueKind: 'argb' },
+): HTMLDivElement & ValueControl<number>
+export function colorInput(
+  options: ColorOptions<number[]> & { valueKind: 'vector'; valueScale?: 1 | 255 },
+): HTMLDivElement & ValueControl<number[]>
+export function progress(
+  options?: Base & { value?: number; shape?: 'circle' | 'linear'; indeterminate?: boolean },
+): HTMLDivElement
 export function paintProgress(el: HTMLElement, value: number): void
 export function paintRange(
   el: HTMLInputElement,
@@ -158,13 +194,32 @@ export function split(
   second: HTMLElement,
   options?: Continuous<number> & { min?: number; max?: number; vertical?: boolean },
 ): HTMLDivElement & ValueControl<number>
+export interface TabItem<T = string> {
+  label: string
+  icon?: string
+  value: T
+  content: Child | (() => Child)
+  closable?: boolean
+  disabled?: boolean
+}
+export interface TabOptions<T> extends Base {
+  items: TabItem<T>[]
+  value?: T
+  closable?: boolean
+  onChange?: (value: T | undefined) => void
+  onClose?: (id: T) => boolean | void
+  onReorder?: (ids: T[]) => void
+  onContextMenu?: (item: TabItem<T>, event: MouseEvent) => void
+  onAdd?: () => TabItem<T> | undefined
+}
 export function tabs<T = string>(
-  options: Base & {
-    items: Array<{ label: string; value: T; icon?: string; content: Child | (() => Child) }>
-    value?: T
-    onChange?: (value: T) => void
-  },
-): HTMLDivElement & ValueControl<T>
+  options: TabOptions<T>,
+): HTMLDivElement &
+  ValueControl<T | undefined> & {
+    add(item: TabItem<T>): void
+    close(id: T): void
+    move(from: number, to: number): void
+  }
 
 export interface TreeItem {
   /** Unique across this tree, including collapsed branches. */
@@ -173,9 +228,21 @@ export interface TreeItem {
   title?: string
   icon?: string
   selectable?: boolean
+  hasChildren?: boolean
   children?: TreeItem[]
 }
 export interface TreeOptions<T extends TreeItem = TreeItem> {
+  virtual?: boolean
+  height?: number
+  rowHeight?: number
+  multi?: boolean
+  selected?: string[]
+  relationshipLines?: 'all' | 'selected' | 'none'
+  onSelectionChange?: (ids: string[]) => void
+  loadChildren?: (item: T, signal: AbortSignal) => T[] | Promise<T[]>
+  onLoadError?: (error: unknown, item: T) => void
+  onDrop?: (target: T, position: 'inside' | 'before' | 'after', source: T) => void
+  canDrop?: (target: T, position: 'inside' | 'before' | 'after', source: T) => boolean
   items: T[]
   label?: string
   size?: Size
@@ -194,9 +261,240 @@ export interface TreeElement<T extends TreeItem = TreeItem> extends HTMLDivEleme
   getValue(): string | null | undefined
   setItems(items: T[]): void
   setFilter(query: string): void
+  setSelection(ids: string[]): boolean
+  getSelection(): string[]
+  destroy(): void
   getExpanded(): string[]
   setExpanded(ids: string[]): void
   reveal(id: string, options?: { focus?: boolean }): boolean
   refresh(id: string): void
 }
 export function tree<T extends TreeItem = TreeItem>(options: TreeOptions<T>): TreeElement<T>
+
+export function bindToolbar<T extends HTMLElement>(node: T, label?: string): T
+export interface TextOptions extends Base {
+  text: Child
+  tone?: string
+  weight?: string | number
+  align?: string
+}
+export function text(options: TextOptions): HTMLSpanElement
+export function badge(options: TextOptions): HTMLSpanElement
+export function tag(
+  options: TextOptions & { color?: string; onRemove?: (el: HTMLSpanElement) => void },
+): HTMLSpanElement
+export function kbd(key: string): HTMLElement
+export function spinner(options?: Base): HTMLSpanElement
+export function divider(options?: { label?: string; vertical?: boolean }): HTMLDivElement
+export function image(options: {
+  src: string
+  alt?: string
+  fit?: string
+  width?: number
+  height?: number
+}): HTMLImageElement
+export interface Notice {
+  label?: string
+  content?: Child
+  tone?: 'success' | 'info' | 'warning' | 'error'
+  onClose?: () => void
+}
+export function banner(options: Notice): HTMLDivElement
+export function toast(
+  message: Child,
+  options?: { tone?: Notice['tone']; duration?: number; parent?: HTMLElement },
+): HTMLDivElement & { close(): void }
+export interface ScrollOptions {
+  label?: string
+  maxHeight?: number | string
+  axis?: 'x' | 'y' | 'both'
+  padded?: boolean
+}
+export function scrollArea(children: Child[], options?: ScrollOptions): HTMLDivElement
+export const view: typeof scrollArea
+export type Layer = { content: Child } & Partial<
+  Record<'left' | 'right' | 'top' | 'bottom' | 'width' | 'height', number | string>
+>
+export function absolute(
+  children: Layer[],
+  options?: { label?: string; height?: number | string },
+): HTMLDivElement
+export interface Crumb {
+  label: string
+  icon?: string
+}
+export function breadcrumbs<T extends Crumb>(options: {
+  items: T[]
+  label?: string
+  onChange?: (item: T, i: number) => void
+}): HTMLDivElement
+export interface Series {
+  label: string
+  values: number[]
+  color?: string
+}
+export function seriesChart(options: {
+  series: Series[]
+  label?: string
+  min?: number
+  max?: number
+  limit?: number
+}): SVGSVGElement & Writable<Series[]>
+export interface SurfaceOptions {
+  anchor: HTMLElement
+  label?: string
+  align?: 'start' | 'center' | 'end'
+  side?: 'top' | 'bottom'
+  point?: { x: number; y: number }
+  matchWidth?: boolean
+  onClose?: () => void
+}
+export type Surface = HTMLDivElement & { close(restore?: boolean): void; reposition(): void }
+export function popover(
+  options: SurfaceOptions & { content: Child; role?: string; escape?: boolean },
+): Surface
+export function tooltip(
+  anchor: HTMLElement,
+  options: { text: string; delay?: number; side?: 'top' | 'bottom' },
+): () => void
+export function drawer(
+  options: Parameters<typeof dialog>[0] & { side?: 'left' | 'right' },
+): HTMLDialogElement
+export interface MenuItem extends Crumb {
+  disabled?: boolean
+  checked?: boolean
+  keywords?: string
+  shortcut?: string
+  onClick?: (item: MenuItem) => void
+}
+export interface MenuOptions<T extends MenuItem> extends SurfaceOptions {
+  items: T[]
+  search?: boolean
+  placeholder?: string
+  empty?: string
+  onSelect?: (item: T) => void
+}
+export function menu<T extends MenuItem>(options: MenuOptions<T>): Surface
+export const quickPick: typeof menu
+export function contextMenu<T extends MenuItem>(
+  anchor: HTMLElement,
+  options: Omit<MenuOptions<T>, 'anchor'> | ((e: MouseEvent) => Omit<MenuOptions<T>, 'anchor'> | void),
+): () => void
+export function menuButton<T extends MenuItem>(
+  options: ButtonOptions & {
+    items: T[] | (() => T[])
+    search?: boolean
+    align?: SurfaceOptions['align']
+    onSelect?: (item: T) => void
+  },
+): HTMLButtonElement
+export type MenuOption<T> = MenuItem & { value: T }
+export function choiceMenu<T>(
+  options: Field<T, HTMLButtonElement> & {
+    options: MenuOption<T>[]
+    placeholder?: string
+    search?: boolean
+    align?: SurfaceOptions['align']
+  },
+): HTMLButtonElement & ValueControl<T> & { setOptions(items: MenuOption<T>[]): void }
+export interface ListItem {
+  id: string
+  label: string
+  icon?: string
+  disabled?: boolean
+}
+export interface ListOptions<T extends ListItem> extends Base {
+  draggable?: boolean
+  items: T[]
+  value?: string
+  selected?: string[]
+  multi?: boolean
+  virtual?: boolean
+  rowHeight?: number
+  height?: number
+  render?: (item: T, index: number) => Child
+  onChange?: (id: string, item: T, ids: string[]) => void
+}
+export function list<T extends ListItem>(
+  options: ListOptions<T>,
+): HTMLDivElement & {
+  setItems(items: T[]): void
+  setSelection(ids: string[]): void
+  getSelection(): string[]
+  destroy(): void
+}
+export interface TableColumn<T> {
+  key: keyof T
+  label: string
+  render?: (row: T) => Child
+  sortable?: boolean
+}
+export function table<T>(options: {
+  rows: T[]
+  columns: TableColumn<T>[]
+  label?: string
+  onSort?: (key: keyof T, dir: number) => void
+}): HTMLDivElement & { setRows(rows: T[]): void }
+export function enumInput(
+  options: Base & {
+    value?: number
+    options: { label: string; value: number; disabled?: boolean }[]
+    onChange?: (value: number) => void
+  },
+): HTMLDivElement & ValueControl<number>
+export function fileInput(
+  options?: Base & {
+    accept?: string
+    multiple?: boolean
+    prompt?: string
+    value?: File[]
+    onChange?: (files: File[]) => void
+    onReject?: (files: File[]) => void
+  },
+): HTMLLabelElement & ValueControl<File[]>
+export interface PathOptions extends Field<string> {
+  mode?: 'file' | 'folder'
+  placeholder?: string
+  readDrop?: (data: DataTransfer) => string | undefined
+  onBrowse?: (path: string, mode: 'file' | 'folder') => string | undefined | Promise<string | undefined>
+}
+export function pathInput(options?: PathOptions): HTMLDivElement & ValueControl<string>
+export type KeyPath = (string | number)[]
+export interface CollectionField<T> extends Base {
+  value?: T
+  onChange?: (value: T, path: KeyPath) => void
+}
+export type Write<T> = (value: T, path?: KeyPath) => void
+export interface ArrayOptions<T> extends CollectionField<T[]> {
+  itemKey?: (item: T) => string | number
+  items?: T[]
+  max?: number
+  addLabel?: string
+  createItem?: () => T
+  renderItem?: (value: T, write: Write<T>, index: number) => HTMLElement
+}
+export function arrayEditor<T = string>(
+  options?: ArrayOptions<T>,
+): HTMLDivElement &
+  ValueControl<T[]> & {
+    insert(v: T): void
+    remove(i: number): void
+    move(i: number, to: number): void
+    moveByKey(key: string | number, to: number): void
+    removeByKey(key: string | number): void
+    destroy(): void
+  }
+export const arrayInput: typeof arrayEditor
+export function dictInput<T = string>(
+  options?: CollectionField<Record<string, T>> & {
+    createValue?: () => T
+    renderValue?: (value: T, write: Write<T>) => HTMLElement
+  },
+): HTMLDivElement & ValueControl<Record<string, T>> & { destroy(): void }
+export function structInput<T extends object>(
+  options: CollectionField<T> & {
+    fields?: {
+      [K in keyof T]: { key: K; label?: string; render?: (v: T[K], write: Write<T[K]>) => HTMLElement }
+    }[keyof T][]
+  },
+): HTMLDivElement & ValueControl<T> & { destroy(): void }

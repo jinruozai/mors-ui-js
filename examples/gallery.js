@@ -60,7 +60,27 @@ function makeCards() {
     card.dataset.component = item.id
     card.innerHTML =
       '<div class="caption"><span></span><h2></h2><small></small></div><div class="stage"></div>'
-    card.querySelector('.stage').append(item.build ? item.build() : hierarchy(item.id === 'fileTree'))
+    const mount = () => {
+      card.querySelector('.stage').append(item.build ? item.build() : hierarchy(item.id === 'fileTree'))
+    }
+    if (
+      [
+        'dataGrid',
+        'list',
+        'fileBrowser',
+        'collectionBrowser',
+        'codeInput',
+        'propertyForm',
+        'dockLayout',
+        'clipList',
+        'dictInput',
+        'arrayInput',
+        'arrayEditor',
+        'structInput',
+      ].includes(item.id)
+    ) {
+      card.mount = mount
+    } else mount()
     grid.insertBefore(card, $('#extras'))
   }
   // Put the two tree adapters next to the inspector, as in the editor.
@@ -75,6 +95,7 @@ function makeCards() {
     'gradientInput',
     'curveInput',
     'propertyField',
+    ...catalog.filter((c) => c.group === '资源与数据').map((c) => c.id),
   ]
   $('#extras').before(...editorOrder.map((id) => $('[data-component="' + id + '"]')))
   const samples = Array.from(grid.querySelectorAll('[data-variant]'))
@@ -143,13 +164,29 @@ function embeddedPreview() {
 
 export function initGallery({ observe, showAnimation, refreshKey }) {
   const cards = makeCards()
-  cards.forEach(({ card }) => observe(card))
+  const lazy = new IntersectionObserver(
+    (entries) => {
+      for (const { target, isIntersecting } of entries)
+        if (isIntersecting) {
+          lazy.unobserve(target)
+          target.mount()
+          delete target.mount
+        }
+    },
+    { rootMargin: '420px 0px' },
+  )
+  cards.forEach(({ card }) => {
+    observe(card)
+    if (card.mount) lazy.observe(card)
+  })
   const search = $('#findKit')
   const areas = links('.areas'),
     scenes = links('.scenes'),
     views = links('.views')
   const display = embeddedPreview()
   const adventure = $('#adventure')
+  const sheet = $('#sheet')
+  let loadingSheet
   let currentArea = areas[0],
     currentScene = scenes[0],
     combined = false
@@ -181,12 +218,6 @@ export function initGallery({ observe, showAnimation, refreshKey }) {
       ? 'PREVIEW / ' + String(scenes.indexOf(currentScene) + 1).padStart(2, '0')
       : totals[category] + ' COMPONENTS'
     if (!$('#keyPreview').closest('.cell').hidden) refreshKey()
-    for (const trigger of document.querySelectorAll(
-      '.cell[hidden] .drop [aria-expanded=true][aria-controls]',
-    )) {
-      trigger.setAttribute('aria-expanded', 'false')
-      document.getElementById(trigger.getAttribute('aria-controls')).hidden = true
-    }
   }
   function route() {
     const scene = scenes.find((link) => link.hash === location.hash)
@@ -209,6 +240,8 @@ export function initGallery({ observe, showAnimation, refreshKey }) {
     $('#editor').hidden = id !== 'editor'
     $('#motion').hidden = !animation
     if (animation) showAnimation(id === 'states')
+    sheet.hidden = id !== 'sheet'
+    if (!sheet.hidden) loadingSheet ??= import('./sheet.js').then(({ mountSheet }) => mountSheet(sheet))
     adventure.hidden = id !== 'expedition'
     if (!adventure.hidden && !adventure.childElementCount) mountAdventure(adventure)
     display(id, scene?.textContent)

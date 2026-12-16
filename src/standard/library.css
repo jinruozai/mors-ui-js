@@ -1,0 +1,552 @@
+/* New controls inherit the same surface, typography and motion tokens. */
+:is(
+  .morsText,
+  .morsBadge,
+  .morsTag,
+  .morsKbd,
+  .morsDivider,
+  .morsBanner,
+  .morsCrumbs,
+  .morsFloat,
+  .morsList,
+  .morsTable,
+  .morsFiles,
+  .morsScroll,
+  .morsCollection,
+  .morsStruct,
+  .morsAbsolute
+) {
+  box-sizing: border-box;
+  font: 14px/1.45 var(--mors-font);
+  color: var(--mors-ink);
+  min-width: 0;
+  max-width: 100%;
+}
+.morsText {
+  display: inline-block;
+  overflow-wrap: anywhere;
+}
+.morsText.compact {
+  font-size: 12px;
+  color: var(--mors-dim);
+}
+.morsText.large {
+  font-size: 18px;
+}
+.morsBadge,
+.morsTag,
+.morsKbd {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 23px;
+  padding: 1px 8px;
+  border-radius: 7px;
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--tag-color, var(--tone, var(--mors-accent)));
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 17%, transparent);
+}
+.morsBadge {
+  font-weight: 600;
+  min-width: 22px;
+  justify-content: center;
+  border-radius: 16px;
+  font-variant-numeric: tabular-nums;
+}
+:is(.morsBadge, .morsBanner)[data-tone='success'] {
+  --tone: #83dacc;
+}
+:is(.morsBadge, .morsBanner)[data-tone='warning'] {
+  --tone: #f1c580;
+}
+:is(.morsBadge, .morsBanner)[data-tone='error'] {
+  --tone: #ff9aaf;
+}
+.morsTag .morsButton.iconOnly {
+  width: 18px;
+  min-height: 18px;
+  height: 18px;
+  padding: 0;
+  color: inherit;
+  margin-right: -4px;
+}
+.morsTag .morsIcon {
+  width: 12px;
+}
+.morsKbd {
+  color: var(--mors-dim);
+  background: #161723;
+  box-shadow:
+    inset 0 0 0 1px var(--mors-line),
+    inset 0 -3px #bbbbff0e;
+  font:
+    12px ui-monospace,
+    monospace;
+}
+.morsSpinner,
+.morsPending.morsCircleProgress .morsMeter {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: conic-gradient(transparent 5%, var(--mors-accent), #bcecff);
+  mask: radial-gradient(closest-side, transparent 71%, black 80%);
+  animation: morsRotate 0.87s linear infinite;
+}
+@keyframes morsRotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.morsSpinner.compact {
+  width: 16px;
+  height: 16px;
+}
+.morsSpinner.large {
+  width: 32px;
+  height: 32px;
+}
+.morsDivider {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  font-size: 12px;
+  color: var(--mors-dim);
+}
+.morsDivider:before,
+.morsDivider:not(:empty):after {
+  content: '';
+  height: 1px;
+  flex: 1;
+  background: var(--mors-line);
+}
+.morsDivider[aria-orientation='vertical'] {
+  width: 1px;
+  align-self: stretch;
+  background: var(--mors-line);
+  min-height: 14px;
+}
+.morsImage {
+  max-width: 100%;
+  display: block;
+  border-radius: 10px;
+}
+.morsBanner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--tone, var(--mors-accent)) 8%, var(--mors-pane));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone, var(--mors-accent)) 24%, transparent);
+  font-size: 13px;
+}
+.morsBanner > div {
+  flex: 1;
+  overflow-wrap: anywhere;
+  color: var(--mors-dim);
+}
+.morsBanner strong {
+  display: block;
+  color: var(--mors-ink);
+  font-weight: 550;
+}
+.morsBanner > .morsIcon {
+  color: var(--tone, var(--mors-accent));
+}
+.morsCrumbs {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  overflow: auto;
+}
+.morsCrumbs > .morsIcon {
+  width: 12px;
+  height: 12px;
+  color: var(--mors-dim);
+}
+.morsCrumbs .morsButton {
+  padding-inline: 6px;
+}
+.morsCrumbs [aria-current] {
+  color: var(--mors-accent);
+}
+.morsAbsolute {
+  position: relative;
+  width: 100%;
+}
+.morsAbsolute > div {
+  position: absolute;
+}
+.morsView {
+  border: 1px solid var(--mors-line);
+  border-radius: 12px;
+  background: var(--mors-pane);
+}
+.morsChart {
+  width: 100%;
+  max-height: 148px;
+  background: repeating-linear-gradient(0deg, #c6caff14 0 1px, transparent 1px 25%);
+  border-radius: 8px;
+}
+.morsChart polyline {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  stroke-width: 2;
+}
+.morsFloat,
+.morsToasts,
+.morsDrawer {
+  color-scheme: dark;
+}
+.morsFloat {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 6px;
+  max-width: calc(100vw - 16px);
+  max-height: min(390px, 100dvh - 16px);
+  overflow: auto;
+  z-index: 10020;
+  border: 1px solid #d3ccff29;
+  border-radius: 13px;
+  background: radial-gradient(ellipse 85% 60% at 10% 0, #bfb0ff0e, transparent), #191a26;
+  outline: none;
+  box-shadow:
+    inset 0 1px #ffffff09,
+    0 12px 36px #04051480,
+    0 0 16px #a081ff0c;
+  animation: morsSurfaceIn 0.16s var(--mors-ease);
+}
+.morsFloat[role='dialog'] {
+  padding: 12px;
+}
+.morsFloat[role='tooltip'] {
+  pointer-events: none;
+  font-size: 12px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  max-width: min(260px, 90vw);
+}
+.morsToasts {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10100;
+  pointer-events: none;
+  display: grid;
+  gap: 7px;
+  width: max-content;
+  max-width: 90vw;
+}
+.morsToasts .morsBanner {
+  pointer-events: auto;
+  box-shadow:
+    0 6px 30px #02030e77,
+    inset 0 1px #ffffff14;
+  animation: morsSurfaceIn 0.2s var(--mors-ease);
+}
+@keyframes morsSurfaceIn {
+  from {
+    opacity: 0;
+  }
+}
+.morsMenu {
+  min-width: 146px;
+  color: var(--mors-dim);
+  font-size: 13px;
+}
+.morsMenu > input {
+  width: 100%;
+  margin-bottom: 6px;
+}
+.morsMenu .morsButton {
+  width: 100%;
+  display: flex;
+  justify-content: flex-start;
+  margin: 1px 0;
+  min-height: 32px;
+}
+.morsMenu .morsButton.current {
+  background: #bdb4ff1a;
+  color: #f6f3ff;
+}
+.morsMenu .morsKbd,
+.morsMenu .morsIcon:last-child,
+.morsChoiceMenu > .morsIcon:last-child {
+  margin-left: auto;
+}
+.morsChoiceMenu {
+  min-width: 122px;
+  gap: 14px;
+}
+.morsChoiceMenu > .morsIcon:last-child {
+  width: 16px;
+  color: #c0bce0;
+}
+dialog.morsDrawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  box-sizing: border-box;
+  height: 100dvh;
+  max-height: none;
+  width: min(380px, 96vw);
+  border-radius: 18px 0 0 18px;
+}
+dialog.morsDrawer[data-side='left'] {
+  inset: 0 auto 0 0;
+  border-radius: 0 18px 18px 0;
+}
+.morsTabClose.morsButton.iconOnly.compact {
+  width: 20px;
+  min-width: 20px;
+  padding: 0;
+}
+.morsTabClose .morsIcon {
+  width: 13px;
+}
+.morsTabs {
+  max-width: 100%;
+  min-width: 0;
+}
+.morsTabs > .segment > * {
+  flex: none;
+}
+.morsScroll,
+.morsList,
+.morsTable,
+.morsFloat,
+.morsTabs > .segment {
+  scrollbar-width: thin;
+  scrollbar-color: #b5aaff42 transparent;
+}
+.morsList,
+.morsTable {
+  overflow: auto;
+  width: 100%;
+  max-height: 280px;
+}
+.morsList {
+  outline: none;
+}
+.morsListRow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  box-sizing: border-box;
+  min-height: 28px;
+  padding: 6px 10px;
+  cursor: pointer;
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--mors-dim);
+  transition: var(--mors-feedback);
+}
+.morsListRow[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: default;
+}
+.morsWindow .morsListRow {
+  min-height: 0;
+}
+.morsListRow:not([aria-disabled='true']):hover {
+  background: #bfbaff10;
+  color: var(--mors-ink);
+}
+.morsListRow[aria-selected='true'] {
+  background: color-mix(in srgb, var(--mors-accent) 16%, transparent);
+  color: var(--mors-ink);
+}
+.morsList:focus-visible .cursor,
+.morsScroll:focus-visible,
+.morsFiles:focus-within {
+  outline: 1px solid var(--mors-accent);
+  outline-offset: -1px;
+}
+.morsTable table {
+  width: 100%;
+  font-size: 13px;
+  border-spacing: 0;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+.morsTable :is(td, th) {
+  padding: 6px 10px;
+  white-space: nowrap;
+  border-bottom: 1px solid #d4d6ff13;
+}
+.morsTable th {
+  position: sticky;
+  top: 0;
+  background: #1a1b26;
+  font-weight: 500;
+  color: var(--mors-dim);
+}
+.morsTable th button {
+  background: none;
+  padding: 0;
+  color: inherit;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+}
+.morsTable [aria-sort='ascending']:after {
+  content: ' ↑';
+}
+.morsTable [aria-sort='descending']:after {
+  content: ' ↓';
+}
+.morsTable tr:hover td {
+  background: #bbbaff0a;
+}
+.morsFiles {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  border: 1px dashed #c1c1f34a;
+  border-radius: 12px;
+  color: var(--mors-dim);
+  cursor: pointer;
+  transition: var(--mors-feedback);
+}
+.morsFiles input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: inherit;
+}
+.morsFiles span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.morsFiles.over,
+.morsFiles:hover {
+  background: #b8afff0d;
+  border-color: var(--mors-accent);
+}
+.morsPath,
+.morsPath input,
+.morsCollection,
+.morsStruct,
+.morsStructRow,
+.morsEntry,
+.morsPair,
+.morsPair > * {
+  min-width: 0;
+}
+.morsPath input,
+.morsEntry > :first-child,
+.morsPair > *,
+.morsStructRow > :last-child {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+}
+.morsEntry {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-bottom: 5px;
+}
+.morsEntry > .morsButton.iconOnly {
+  width: 24px;
+  padding: 0;
+  height: 26px;
+  min-height: 26px;
+}
+.morsEntry > .morsButton .morsIcon {
+  width: 14px;
+}
+.morsStructRow {
+  margin-block: 4px;
+}
+.morsStructRow > span:first-child {
+  font-size: 13px;
+  color: var(--mors-dim);
+  min-width: 25%;
+}
+.morsStructRow > .morsStruct,
+.morsEntry > .morsStruct,
+.morsEntry > .morsCollection {
+  border-left: 1px solid var(--mors-line);
+  padding-left: 8px;
+}
+.morsVector.morsColumn {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+.morsColor {
+  flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
+}
+.morsColor > .morsSlider {
+  flex: 1 0 100%;
+  width: 100%;
+}
+.morsSwatches .morsButton.iconOnly {
+  width: 22px;
+  height: 22px;
+  min-height: 22px;
+  padding: 0;
+  border-radius: 50%;
+}
+.morsCircleProgress.morsProgress {
+  width: 82px;
+  height: 82px;
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.morsCircleProgress.morsProgress > span:first-child {
+  display: grid;
+  gap: 0;
+  justify-items: center;
+  font-size: 12px;
+}
+.morsCircleProgress.morsProgress .morsMeter {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: conic-gradient(var(--mors-accent), var(--mors-blue) var(--progress, 40%), #ffffff0e 0);
+  mask: radial-gradient(closest-side, transparent 84%, black 87%);
+}
+.morsCircleProgress .morsMeter i {
+  display: none;
+}
+.morsPending:not(.morsCircleProgress) .morsMeter i {
+  width: 40%;
+  animation: morsBusy 1.2s ease-in-out infinite alternate;
+}
+@keyframes morsBusy {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(150%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .morsSpinner,
+  .morsPending .morsMeter,
+  .morsPending .morsMeter i,
+  .morsToasts .morsBanner,
+  .morsFloat {
+    animation: none !important;
+  }
+}

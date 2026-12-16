@@ -97,7 +97,7 @@
     13px ui-monospace,
     monospace;
 }
-.morsColor input {
+.morsColor > input[type='color'] {
   width: 36px;
   height: 32px;
   padding: 1px;
@@ -106,10 +106,10 @@
   background: var(--mors-pane);
   cursor: pointer;
 }
-.morsColor input::-webkit-color-swatch {
+.morsColor > input[type='color']::-webkit-color-swatch {
   border: 0;
   border-radius: 4px;
 }
-.morsColor:hover input {
+.morsColor:hover > input[type='color'] {
   border-color: var(--mors-accent);
 }

@@ -1,5 +1,68 @@
+import { button } from '../standard/controls.js'
 import { element, dragSession, bounded, svgNS } from '../core.js'
 
+// The detailed studio and compact editors share the same addressable controls.
+export function keyframe({ label, time = 0, level = 0.5, selected, index }) {
+  const key = element('button', 'morsKeyframe')
+  key.type = 'button'
+  key.setAttribute('aria-label', label)
+  key.title = label
+  if (index != null) key.dataset.key = index
+  if (selected != null) key.setAttribute('aria-pressed', String(selected))
+  function setPosition(t, y = level) {
+    level = y
+    key.style.left = t * 100 + '%'
+    key.style.top = y * 100 + '%'
+  }
+  setPosition(time)
+  return Object.assign(key, { setPosition })
+}
+export function stateNode({ label, content, x = 0, y = 0, selected = false }) {
+  const el = element('button', 'morsStateNode')
+  el.type = 'button'
+  el.setAttribute('aria-label', label)
+  el.setAttribute('aria-pressed', String(selected))
+  el.style.left = x * 100 + '%'
+  el.style.top = typeof y === 'number' ? y * 100 + '%' : y
+  el.append(...(content || [label]))
+  return el
+}
+export function clipList({ items, value, onChange }) {
+  const el = element('div', 'morsClipList')
+  function setValue(v) {
+    value = v
+    items.forEach((clip, i) => el.children[i]?.setAttribute('aria-pressed', clip.id === v))
+  }
+  function setItems(next) {
+    items = next
+    el.replaceChildren(
+      ...items.map((clip) => {
+        const name = element('span'),
+          time = element('small')
+        name.textContent = clip.label
+        const item = button({
+          content: name,
+          label: clip.label,
+          icon: clip.icon,
+          size: 'compact',
+          tone: 'quiet',
+          onClick: () => {
+            setValue(clip.id)
+            onChange?.(clip.id)
+          },
+        })
+        item.classList.add('clipItem')
+        time.textContent = clip.duration.toFixed(2) + 's'
+        item.style.setProperty('--tone', clip.color || 'var(--mors-accent)')
+        item.append(time)
+        return item
+      }),
+    )
+    setValue(value)
+  }
+  setItems(items)
+  return Object.assign(el, { setValue, setItems })
+}
 // All times are in seconds. Caller owns the clip and play clock.
 export function timeline({
   duration,
@@ -53,8 +116,7 @@ export function timeline({
       })
     })
     times.forEach((t, j) => {
-      const key = element('button')
-      key.type = 'button'
+      const key = keyframe({ label: track.label, time: t / duration, index: j })
       function update(next) {
         times[j] = bounded(
           snap(next),
@@ -62,7 +124,7 @@ export function timeline({
           j + 1 < times.length ? times[j + 1] - step : duration,
         )
         times[j] = +times[j].toFixed(8)
-        key.style.left = (100 * times[j]) / duration + '%'
+        key.setPosition(times[j] / duration)
         key.setAttribute('aria-label', track.label + ' · ' + times[j] + ' s')
       }
       function commit() {
@@ -105,6 +167,48 @@ export function timeline({
   return Object.assign(el, { setValue, getValue: () => value })
 }
 
+// A persistent SVG group. Coordinates are in the parent SVG's user units.
+export function transitionLink({ arrow = false, interactive = false } = {}) {
+  const group = document.createElementNS(svgNS, 'g')
+  function path(attrs) {
+    const node = document.createElementNS(svgNS, 'path')
+    for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value)
+    group.append(node)
+    return node
+  }
+  const line = path({ class: 'wire', fill: 'none', 'vector-effect': 'non-scaling-stroke' })
+  const tip = arrow && path({ d: 'M-5 -5 5 0 -5 5Z', fill: 'currentColor', stroke: 'currentColor' })
+  const hit = interactive && path({ stroke: 'transparent', 'stroke-width': 19, fill: 'none' })
+  if (interactive) {
+    group.setAttribute('role', 'button')
+    group.setAttribute('tabindex', '0')
+  }
+  function setEndpoints(
+    x,
+    y,
+    endX,
+    endY,
+    { bend = (endX - x) / 2, offset = 0, vertical = false, dashed = false } = {},
+  ) {
+    const dx = vertical ? offset : bend,
+      dy = vertical ? bend : offset
+    const cx = endX - (vertical ? -dx : dx),
+      cy = endY - (vertical ? dy : -dy)
+    const d = `M${x} ${y} C${x + dx} ${y + dy} ${cx} ${cy} ${endX} ${endY}`
+    line.setAttribute('d', d)
+    if (dashed) line.setAttribute('stroke-dasharray', '4 5')
+    else line.removeAttribute('stroke-dasharray')
+    if (hit) hit.setAttribute('d', d)
+    if (tip) {
+      const angle = (Math.atan2(endY + cy - y - (y + dy), endX + cx - x - (x + dx)) * 180) / Math.PI
+      const tx = (x + endX + 3 * (x + dx + cx)) / 8,
+        ty = (y + endY + 3 * (y + dy + cy)) / 8
+      tip.setAttribute('transform', `translate(${tx} ${ty}) rotate(${angle})`)
+    }
+  }
+  return Object.assign(group, { setEndpoints })
+}
+
 // Node centres use normalized coordinates. Keep links in the same coordinate space.
 export function stateGraph({
   nodes,
@@ -127,8 +231,7 @@ export function stateGraph({
     const a = data.get(from),
       b = data.get(to)
     if (!a || !b) throw new RangeError('Unknown edge endpoint')
-    const path = document.createElementNS(svgNS, 'path')
-    path.setAttribute('vector-effect', 'non-scaling-stroke')
+    const path = transitionLink()
     svg.append(path)
     return { a, b, path }
   })
@@ -139,26 +242,7 @@ export function stateGraph({
       n.button.setAttribute('aria-pressed', n.id === value)
     }
     for (const { a, b, path } of wires) {
-      const mid = (a.x + b.x) * 50
-      path.setAttribute(
-        'd',
-        'M' +
-          a.x * 100 +
-          ' ' +
-          a.y * 100 +
-          ' C' +
-          mid +
-          ' ' +
-          a.y * 100 +
-          ' ' +
-          mid +
-          ' ' +
-          b.y * 100 +
-          ' ' +
-          b.x * 100 +
-          ' ' +
-          b.y * 100,
-      )
+      path.setEndpoints(a.x * 100, a.y * 100, b.x * 100, b.y * 100)
     }
   }
   function setValue(id) {
@@ -168,9 +252,7 @@ export function stateGraph({
     }
   }
   for (const n of data.values()) {
-    const btn = (n.button = element('button'))
-    btn.type = 'button'
-    btn.textContent = n.label
+    const btn = (n.button = stateNode(n))
     el.append(btn)
     const select = () => {
       setValue(n.id)

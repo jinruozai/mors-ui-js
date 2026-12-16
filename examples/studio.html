@@ -274,6 +274,11 @@
             ><svg class="sym" aria-hidden="true" viewBox="0 0 24 24"><use href="#layers" /></svg
             >资源工作台</a
           >
+          <a href="#sheet"
+            ><svg class="sym" aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M3 4h18v16H3ZM3 9h18M3 14h18M10 9v11" /></svg
+            >数据编辑器</a
+          >
           <a href="#settings"
             ><svg class="sym" aria-hidden="true" viewBox="0 0 24 24"><use href="#adjust" /></svg
             >声音设置</a
@@ -1665,6 +1670,7 @@ func _process(dt):
             清空搜索
           </button>
         </div>
+        <section id="sheet" aria-label="数据编辑器" hidden></section>
         <section id="adventure" aria-label="游戏界面" hidden></section>
         <div id="embedded" hidden></div>
         <section hidden id="editor" class="editor" aria-label="Mors 示例项目">
@@ -1741,7 +1747,7 @@ func _process(dt):
               <svg class="sym"><use href="#view" /></svg>
               <h2>2D 预览</h2>
               <small>示例项目</small>
-              <button class="morsButton compact secondary" id="openMotion" title="在动画编辑器中打开">
+              <button data-tone="secondary" data-compact id="openMotion" title="在动画编辑器中打开">
                 <svg class="sym"><use href="#mFilm" /></svg>动画
               </button>
               <span data-control="grid"></span>
@@ -1861,7 +1867,9 @@ func _process(dt):
               <span data-control="search" data-id="logQuery" data-label="筛选消息"></span>
               <button
                 id="merge"
-                class="morsButton compact quiet iconOnly"
+                data-tone="quiet"
+                data-compact
+                data-icon-only
                 title="合并相邻重复消息"
                 aria-label="合并相邻重复消息"
                 aria-pressed="false"
@@ -1870,7 +1878,10 @@ func _process(dt):
               </button>
               <button
                 id="clearLog"
-                class="destructive morsButton compact quiet iconOnly"
+                data-tone="quiet"
+                data-compact
+                data-icon-only
+                class="destructive"
                 title="清空输出"
                 aria-label="清空输出"
               >
@@ -1921,16 +1932,18 @@ func _process(dt):
           </svg>
           <div class="motionBar">
             <div class="modePick" role="group" aria-label="编辑模式">
-              <button class="morsButton compact quiet" id="toTime" aria-pressed="true">
+              <button data-tone="quiet" data-compact id="toTime" aria-pressed="true">
                 <svg class="sym"><use href="#mFilm" /></svg>动画编辑器
               </button>
-              <button class="morsButton compact quiet" id="toTree" aria-pressed="false">
+              <button data-tone="quiet" data-compact id="toTree" aria-pressed="false">
                 <svg class="sym"><use href="#mNodes" /></svg>AnimationTree
               </button>
             </div>
             <div class="transport">
               <button
-                class="morsButton compact quiet iconOnly"
+                data-tone="quiet"
+                data-compact
+                data-icon-only
                 id="mPrev"
                 title="上一关键帧"
                 aria-label="上一关键帧"
@@ -1938,7 +1951,9 @@ func _process(dt):
                 <svg class="sym back"><use href="#mNext" /></svg>
               </button>
               <button
-                class="morsButton compact primary iconOnly"
+                data-tone="primary"
+                data-compact
+                data-icon-only
                 id="mPlay"
                 title="播放或暂停 · 空格"
                 aria-label="暂停"
@@ -1946,7 +1961,9 @@ func _process(dt):
                 <svg class="sym"><use href="#pause" /></svg>
               </button>
               <button
-                class="morsButton compact quiet iconOnly"
+                data-tone="quiet"
+                data-compact
+                data-icon-only
                 id="mNextKey"
                 title="下一关键帧"
                 aria-label="下一关键帧"
@@ -1954,7 +1971,9 @@ func _process(dt):
                 <svg class="sym"><use href="#mNext" /></svg>
               </button>
               <button
-                class="morsButton compact quiet iconOnly"
+                data-tone="quiet"
+                data-compact
+                data-icon-only
                 id="mRepeat"
                 title="循环播放"
                 aria-label="循环播放"
@@ -1962,7 +1981,7 @@ func _process(dt):
               >
                 <svg class="sym"><use href="#mLoop" /></svg>
               </button>
-              <select class="morsField compact" id="mSpeed" aria-label="播放速度">
+              <select data-field data-compact id="mSpeed" aria-label="播放速度">
                 <option value=".25">0.25×</option>
                 <option value=".5">0.5×</option>
                 <option value="1" selected>1×</option>
@@ -1992,7 +2011,9 @@ func _process(dt):
             </div>
             <div class="historyTools">
               <button
-                class="morsButton compact quiet iconOnly"
+                data-tone="quiet"
+                data-compact
+                data-icon-only
                 id="mUndo"
                 title="撤销"
                 aria-label="撤销动画编辑"
@@ -2001,7 +2022,9 @@ func _process(dt):
                 <svg class="sym"><use href="#undoGlyph" /></svg>
               </button>
               <button
-                class="morsButton compact quiet iconOnly"
+                data-tone="quiet"
+                data-compact
+                data-icon-only
                 id="mRedo"
                 title="重做"
                 aria-label="重做动画编辑"
@@ -2010,7 +2033,8 @@ func _process(dt):
                 <svg class="sym back"><use href="#undoGlyph" /></svg>
               </button>
               <button
-                class="morsButton compact secondary"
+                data-tone="secondary"
+                data-compact
                 id="mExport"
                 title="导出动画项目 JSON"
                 aria-label="导出动画项目"
@@ -2026,7 +2050,9 @@ func _process(dt):
                 <h2>动画片段</h2>
                 <small id="clipCount">04</small
                 ><button
-                  class="morsButton compact quiet iconOnly"
+                  data-tone="quiet"
+                  data-compact
+                  data-icon-only
                   id="mCreate"
                   title="新建片段"
                   aria-label="新建片段"
@@ -2038,7 +2064,8 @@ func _process(dt):
               <div class="mMeta">
                 <label for="mLength">时长 · 秒</label
                 ><input
-                  class="morsField compact"
+                  data-field
+                  data-compact
                   id="mLength"
                   type="number"
                   step=".1"
@@ -2138,9 +2165,11 @@ func _process(dt):
                   <svg viewBox="0 0 64 64"><use href="#gem" /></svg>
                 </div>
                 <div class="screenTop">
-                  <select class="morsField compact" id="mTarget" aria-label="预览资源"></select
+                  <select data-field data-compact id="mTarget" aria-label="预览资源"></select
                   ><button
-                    class="morsButton compact quiet iconOnly"
+                    data-tone="quiet"
+                    data-compact
+                    data-icon-only
                     id="mGrid"
                     title="预览网格"
                     aria-pressed="false"
@@ -2180,22 +2209,26 @@ func _process(dt):
               <svg class="sym"><use href="#mFilm" /></svg>
               <h2>时间轴</h2>
               <small>30 FPS</small>
-              <button class="morsButton compact quiet" id="mSnap" aria-pressed="true" title="对齐到整帧">
+              <button data-tone="quiet" data-compact id="mSnap" aria-pressed="true" title="对齐到整帧">
                 吸附
               </button>
               <button
-                class="morsButton compact quiet"
+                data-tone="quiet"
+                data-compact
                 id="mCurves"
                 aria-pressed="true"
                 title="显示轨道曲线"
               >
                 <svg class="sym"><use href="#mCurve" /></svg>曲线
               </button>
-              <button class="morsButton compact quiet" id="mAddKey" title="当前位置插入关键帧">
+              <button data-tone="quiet" data-compact id="mAddKey" title="当前位置插入关键帧">
                 <svg class="sym"><use href="#mKey" /></svg>插帧
               </button>
               <button
-                class="morsButton compact quiet iconOnly destructive"
+                data-tone="quiet"
+                data-compact
+                data-icon-only
+                class="destructive"
                 id="mRemoveKey"
                 title="删除关键帧"
                 aria-label="删除关键帧"
@@ -2221,14 +2254,15 @@ func _process(dt):
               <svg class="sym"><use href="#mNodes" /></svg>
               <h2>状态机</h2>
               <small>StateMachine</small>
-              <button class="morsButton compact quiet" id="autoState" aria-pressed="true">
-                自动切换
-              </button>
-              <button class="morsButton compact quiet" id="wireMode" aria-pressed="false">
+              <button data-tone="quiet" data-compact id="autoState" aria-pressed="true">自动切换</button>
+              <button data-tone="quiet" data-compact id="wireMode" aria-pressed="false">
                 <svg class="sym"><use href="#mLink" /></svg>连线
               </button>
               <button
-                class="morsButton compact quiet iconOnly destructive"
+                data-tone="quiet"
+                data-compact
+                data-icon-only
+                class="destructive"
                 id="dropWire"
                 title="移除选中连线"
                 aria-label="移除选中连线"
@@ -2252,21 +2286,21 @@ func _process(dt):
               <h2>新建动画片段</h2>
               <label
                 >名称<input
-                  class="morsField"
+                  data-field
                   id="clipName"
                   required
                   maxlength="16"
                   placeholder="输入片段名"
                   autocomplete="off" /></label
               ><label
-                >初始内容<select class="morsField compact" id="clipSource">
+                >初始内容<select data-field data-compact id="clipSource">
                   <option value="copy">复制当前片段</option>
                   <option value="blank">空白片段</option>
                 </select></label
               >
               <div class="inline">
-                <button class="morsButton quiet" type="button" id="cancelClip">取消</button
-                ><button class="morsButton primary" type="submit">创建</button>
+                <button data-tone="quiet" type="button" id="cancelClip">取消</button
+                ><button data-tone="primary" type="submit">创建</button>
               </div>
             </form>
           </dialog>
@@ -2275,7 +2309,7 @@ func _process(dt):
       <dialog id="configLab" aria-labelledby="configTitle">
         <div class="labHead">
           <h2 id="configTitle">组件参数</h2>
-          <button class="morsButton quiet compact iconOnly" aria-label="关闭" id="exitLab">
+          <button data-tone="quiet" data-compact data-icon-only aria-label="关闭" id="exitLab">
             <svg class="sym" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6" /></svg>
           </button>
         </div>
@@ -2284,7 +2318,7 @@ func _process(dt):
         <div id="labOptions"></div>
         <div class="labCode">
           <code id="labCode"></code
-          ><button class="morsButton compact secondary" id="copyLab">复制代码</button>
+          ><button data-tone="secondary" data-compact id="copyLab">复制代码</button>
         </div>
       </dialog>
 
@@ -2295,7 +2329,9 @@ func _process(dt):
       ></template>
       <template data-control-template="history"
         ><button
-          class="morsButton compact quiet iconOnly"
+          data-tone="quiet"
+          data-compact
+          data-icon-only
           id="undo"
           data-action="undo"
           aria-label="撤销"
@@ -2305,7 +2341,9 @@ func _process(dt):
           <svg class="sym"><use href="#undoGlyph" /></svg>
         </button>
         <button
-          class="morsButton compact quiet iconOnly"
+          data-tone="quiet"
+          data-compact
+          data-icon-only
           id="redo"
           data-action="redo"
           aria-label="重做"
@@ -2316,7 +2354,9 @@ func _process(dt):
       ></template>
       <template data-control-template="grid"
         ><button
-          class="morsButton compact quiet iconOnly"
+          data-tone="quiet"
+          data-compact
+          data-icon-only
           title="显示网格"
           aria-label="显示网格"
           id="showGrid"
@@ -2327,11 +2367,11 @@ func _process(dt):
       ></template>
       <template data-control-template="levels"
         ><div class="levels">
-          <button class="morsButton compact quiet" data-level="info" aria-pressed="true">
+          <button data-tone="quiet" data-compact data-level="info" aria-pressed="true">
             消息 <b></b></button
-          ><button class="morsButton compact quiet" data-level="warning" aria-pressed="true">
+          ><button data-tone="quiet" data-compact data-level="warning" aria-pressed="true">
             警告 <b></b></button
-          ><button class="morsButton compact quiet" data-level="error" aria-pressed="true">
+          ><button data-tone="quiet" data-compact data-level="error" aria-pressed="true">
             错误 <b></b>
           </button></div
       ></template>

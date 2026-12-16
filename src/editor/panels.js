@@ -1,3 +1,6 @@
+import { resourceField, filePathInput, codeInput } from './workspace.js'
+import { curveInput, gradientInput, anchorPicker } from './fields.js'
+import { arrayInput, dictInput, structInput, enumInput, pathInput } from '../standard/forms.js'
 import { element, icon } from '../core.js'
 import {
   tree,
@@ -74,6 +77,17 @@ export function sceneTree(opt) {
 
 const factories = {
   toggle,
+  array: arrayInput,
+  dict: dictInput,
+  struct: structInput,
+  flags: enumInput,
+  path: pathInput,
+  resource: resourceField,
+  filePath: filePathInput,
+  code: codeInput,
+  curve: curveInput,
+  gradient: gradientInput,
+  anchor: anchorPicker,
   slider,
   number: numberInput,
   vector: vectorInput,
@@ -84,7 +98,13 @@ const factories = {
 export function propertyField({ kind, label, render, ...opt }) {
   const factory = render ?? factories[kind]
   if (!factory) throw new TypeError('Unknown property kind: ' + kind)
-  const control = factory({ size: 'compact', boxed: true, ...opt, label })
+  const settings = { size: 'compact', boxed: true, ...opt, label }
+  if (['array', 'dict', 'struct', 'flags', 'anchor'].includes(kind))
+    settings.onChange = (value, path) => {
+      opt.onChange?.(value, path)
+      opt.onCommit?.(value, path)
+    }
+  const control = factory(settings)
   let row = control
   if (!control.classList.contains('morsChoice')) {
     row = element('div')
@@ -93,65 +113,162 @@ export function propertyField({ kind, label, render, ...opt }) {
     row.append(title, control)
   }
   row.classList.add('morsProperty')
+  if (['array', 'dict', 'struct', 'code', 'curve', 'gradient'].includes(kind))
+    row.classList.add('wideProperty')
   if (!control.setValue)
     control.setValue = (value) => {
       control.value = value
     }
   if (kind === 'text' || kind === 'select')
     control.addEventListener('change', () => opt.onCommit?.(control.value, control))
+  if (row !== control && control.destroy) row.destroy = () => control.destroy()
   if (row !== control) row.setValue = (value) => control.setValue(value)
   return row
 }
 
-export function inspector({ groups, value = {}, onChange, onCommit }) {
-  const el = element('div', 'morsInspector')
-  let current = { ...value }
-  const fields = new Map()
+export function inspector(options) {
+  return propertyForm(options)
+}
+
+// Keep caller-owned data immutable. Only copy the changed path for each selected object.
+function readPath(object, path) {
+  return path.reduce((item, k) => item?.[k], object)
+}
+function patch(object, [key, ...rest], value) {
+  if (key === undefined) return value
+  const next = Array.isArray(object) ? object.slice() : { ...object }
+  Object.defineProperty(next, key, {
+    value: patch(object?.[key], rest, value),
+    writable: true,
+    configurable: true,
+    enumerable: true,
+  })
+  return next
+}
+export function propertyForm({
+  groups,
+  value = {},
+  targets = [value],
+  defaults = {},
+  onChange,
+  onCommit,
+  onMutation,
+  onError,
+}) {
+  const el = element('div', 'morsInspector'),
+    fields = new Map()
+  let current = targets.slice(),
+    committed = current
+  function setTargets(next) {
+    current = next.slice()
+    committed = current
+    for (const f of fields.values()) f.refresh()
+  }
   for (const group of groups) {
-    const children = group.fields.map(({ key, ...spec }) => {
+    const children = group.fields.map(({ key, path = key.split('.'), validate, ...spec }) => {
       if (fields.has(key)) throw new TypeError('Duplicate property key: ' + key)
+      const wrap = element('div', 'morsPropertyWrap'),
+        error = element('small'),
+        hint = element('span')
+      hint.textContent = '多值'
+      hint.className = 'morsMixed'
+      error.setAttribute('role', 'alert')
+      const read = (target) => readPath(target, path) ?? spec.value
+      function feedback(next) {
+        const message = validate?.(next, current) || ''
+        error.textContent = message
+        error.hidden = !message
+        wrap.classList.toggle('invalid', !!message)
+        return !message
+      }
+      function change(next, control) {
+        if (!feedback(next)) return
+        current = current.map((target) => patch(target, path, next))
+        hint.hidden = true
+        spec.onChange?.(next, control)
+        onChange?.(key, next, current[0])
+      }
+      function commit(next, control) {
+        if (!feedback(next)) {
+          current = committed
+          onError?.(key, error.textContent)
+          return
+        }
+        const previous = committed
+        committed = current = current.map((target) => patch(target, path, next))
+        hint.hidden = true
+        onMutation?.({ key, path, value: next, targets: current.slice(), previous: previous.slice() })
+        spec.onCommit?.(next, control)
+        onCommit?.(key, next, current[0])
+      }
       const row = propertyField({
         ...spec,
-        value: current[key] ?? spec.value,
-        onChange(next) {
-          current[key] = next
-          onChange?.(key, next, { ...current })
-        },
-        onCommit(next) {
-          current[key] = next
-          onCommit?.(key, next, { ...current })
+        value: read(current[0]),
+        onChange: change,
+        onCommit: commit,
+        onCancel: () => {
+          current = committed
+          refresh()
+          spec.onCancel?.()
         },
       })
-      fields.set(key, row)
-      row.dataset.key = key
-      return row
-    })
-    el.append(disclosure({ label: group.label, open: group.open, children }))
-  }
-  function setValue(patch) {
-    for (const [key, value] of Object.entries(patch)) {
-      fields.get(key)?.setValue(value)
-      current[key] = value
-    }
-  }
-  function setFilter(text) {
-    const query = text.trim().toLocaleLowerCase()
-    for (const group of el.children) {
-      const [summary, ...rows] = group.children
-      for (const row of rows)
-        row.hidden = !(
-          summary.textContent +
-          ' ' +
-          row.firstElementChild.textContent +
-          ' ' +
-          row.dataset.key
+      function refresh(initializing = false) {
+        const first = read(current[0])
+        if (first !== undefined && !initializing) row.setValue(first)
+        hint.hidden =
+          current.length < 2 ||
+          !current.some((target) => {
+            const value = read(target)
+            return !Object.is(value, first) && JSON.stringify(value) !== JSON.stringify(first)
+          })
+        feedback(first)
+      }
+      const initial = readPath(defaults, path) ?? spec.defaultValue
+      row.append(hint)
+      if (initial !== undefined)
+        row.append(
+          button({
+            label: '重置 ' + spec.label,
+            disabled: spec.disabled,
+            icon: 'reload',
+            iconOnly: true,
+            size: 'compact',
+            tone: 'quiet',
+            onClick: () => {
+              row.setValue(initial)
+              change(initial)
+              commit(initial)
+            },
+          }),
         )
-          .toLocaleLowerCase()
-          .includes(query)
-      group.hidden = rows.every((r) => r.hidden)
-    }
+      row.dataset.key = key
+      wrap.append(row, error)
+      fields.set(key, {
+        wrap,
+        row,
+        refresh,
+        search: (group.label + ' ' + key + ' ' + spec.label).toLowerCase(),
+      })
+      refresh(true)
+      return wrap
+    })
+    el.append(disclosure({ ...group, children }))
   }
-  return Object.assign(el, { setValue, setFilter })
+  return Object.assign(el, {
+    setTargets,
+    destroy() {
+      for (const f of fields.values()) f.row.destroy?.()
+    },
+    getTargets: () => current.slice(),
+    setValue(v) {
+      setTargets(current.map((t) => ({ ...t, ...v })))
+    },
+    setFilter(query) {
+      for (const f of fields.values()) f.wrap.hidden = !f.search.includes(query.trim().toLowerCase())
+      for (const group of el.children)
+        group.hidden = !group.querySelector('.morsPropertyWrap:not([hidden])')
+    },
+  })
 }
 
 export function consolePanel({
@@ -159,53 +276,140 @@ export function consolePanel({
   levels = ['info', 'warn', 'error'],
   clearLabel = 'Clear',
   label = 'Output',
+  host,
+  output,
+  filters,
+  merge,
+  search,
+  clearButton,
+  renderRow,
+  onRender,
+  empty,
 } = {}) {
-  const el = element('div', 'morsConsole'),
-    list = element('div', 'morsLog')
+  const el = host || element('div', 'morsConsole'),
+    list = output || element('div', 'morsLog')
   list.setAttribute('role', 'log')
   list.setAttribute('aria-label', label)
   const enabled = new Set(levels),
-    lines = []
-  const controls = levels.map((level) =>
-    button({
-      label: level,
-      tone: 'quiet',
-      size: 'compact',
-      pressed: true,
-      onChange: (active) => {
-        if (active) enabled.add(level)
-        else enabled.delete(level)
-        for (const line of lines) line.hidden = !enabled.has(line.dataset.level)
-      },
-    }),
-  )
-  function clear() {
-    lines.length = 0
+    messages = [],
+    counts = new Map()
+  let query = '',
+    merged = merge?.getAttribute('aria-pressed') === 'true',
+    placeholder
+  const controls =
+    filters ||
+    levels.map((level) => {
+      const b = button({ label: level, tone: 'quiet', size: 'compact' })
+      b.dataset.level = level
+      return b
+    })
+  function append(record) {
+    let line = renderRow?.(record)
+    if (!line) {
+      line = element('div')
+      const tag = element('span')
+      tag.textContent = record.level
+      line.append(tag, record.message + (record.count > 1 ? ' × ' + record.count : ''))
+    }
+    line.dataset.level = record.level
+    list.append(line)
+  }
+  function sync() {
+    for (const b of controls) {
+      b.setAttribute('aria-pressed', enabled.has(b.dataset.level))
+      const count = b.querySelector('b')
+      if (count) count.textContent = counts.get(b.dataset.level) || 0
+    }
+    if (!list.childElementCount && empty) {
+      placeholder = empty(!!messages.length)
+      list.append(placeholder)
+    }
+    onRender?.(list.lastElementChild)
+    if (list.isConnected && list.clientHeight) list.scrollTop = list.scrollHeight
+  }
+  function paint() {
     list.replaceChildren()
+    let last
+    for (const record of messages) {
+      if (merged && last && last.message === record.message && last.level === record.level) {
+        last.count++
+        continue
+      }
+      if (last) append(last)
+      last =
+        enabled.has(record.level) && record.message.toLowerCase().includes(query) ? { ...record } : null
+    }
+    if (last) append(last)
+    sync()
   }
   function log(message, level = levels[0]) {
     if (!levels.includes(level)) throw new Error('Unknown log level: ' + level)
-    const line = element('div'),
-      badge = element('span')
-    line.dataset.level = level
-    badge.textContent = level
-    line.hidden = !enabled.has(level)
-    line.append(badge, String(message))
-    lines.push(line)
-    list.append(line)
-    if (lines.length > limit) lines.shift().remove()
-    list.scrollTop = list.scrollHeight
+    const entry = {
+      message: String(message),
+      level,
+      count: 1,
+      time: new Date().toTimeString().slice(0, 8),
+    }
+    messages.push(entry)
+    counts.set(level, (counts.get(level) || 0) + 1)
+    const over = messages.length > limit
+    if (over) {
+      const old = messages.shift()
+      counts.set(old.level, counts.get(old.level) - 1)
+    }
+    if (merged || query || enabled.size !== levels.length) {
+      paint()
+      return
+    }
+    if (placeholder) {
+      placeholder.remove()
+      placeholder = null
+    }
+    if (over) list.firstChild?.remove()
+    append(entry)
+    sync()
   }
-  controls.push(
-    button({
-      label: clearLabel,
-      icon: 'remove',
-      iconOnly: true,
-      tone: 'quiet',
-      size: 'compact',
-      onClick: clear,
-    }),
-  )
-  el.append(toolbar(controls, { label }), list)
-  return Object.assign(el, { log, clear })
+  function clear() {
+    messages.length = 0
+    counts.clear()
+    paint()
+  }
+  function setFilter(next) {
+    query = next.toLowerCase().trim()
+    paint()
+  }
+  for (const b of controls)
+    b.addEventListener('click', () => {
+      const key = b.dataset.level
+      if (enabled.has(key)) enabled.delete(key)
+      else enabled.add(key)
+      paint()
+    })
+  search?.addEventListener('input', () => setFilter(search.value))
+  merge?.addEventListener('click', () => {
+    merged = !merged
+    merge.setAttribute('aria-pressed', merged)
+    paint()
+  })
+  if (clearButton) clearButton.addEventListener('click', clear)
+  if (!host)
+    el.append(
+      toolbar(
+        [
+          ...controls,
+          button({
+            label: clearLabel,
+            icon: 'remove',
+            iconOnly: true,
+            tone: 'quiet',
+            size: 'compact',
+            onClick: clear,
+          }),
+        ],
+        { label },
+      ),
+      list,
+    )
+  paint()
+  return Object.assign(el, { log, clear, setFilter })
 }

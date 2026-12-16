@@ -1,5 +1,12 @@
 const svgNS = 'http://www.w3.org/2000/svg'
 const paths = {
+  info: 'M12 21a9 9 0 1 0 0-18 9 9 0 1 0 0 18ZM12 11v5m0-9v.3',
+  up: 'M5 15l7-7 7 7',
+  down: 'M5 9l7 7 7-7',
+  more: 'M5 12h.4M12 12h.4M19 12h.4',
+  grid: 'M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3ZM14 14h7v7h-7Z',
+  list: 'M8 5h13M8 12h13M8 19h13M3 5h.2M3 12h.2M3 19h.2',
+  copy: 'M9 9h12v12H9ZM15 6V3H3v12h3',
   folder: 'M3 5h7l2 2h9v12H3Z',
   file: 'M6 3h8l4 4v14H6ZM14 3v5h4',
   cube: 'M12 2 3 7v10l9 5 9-5V7ZM3 7l9 5 9-5M12 12v10',

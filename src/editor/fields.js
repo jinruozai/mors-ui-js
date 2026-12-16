@@ -1,5 +1,5 @@
 import { element, size, layout, dragSession, svgNS, bounded, scaleFor } from '../core.js'
-import { button, numberInput, input } from '../standard/controls.js'
+import { button, numberInput, input, slider } from '../standard/controls.js'
 function anchorPicker(opt = {}) {
   const labels = ['左上', '顶部居中', '右上', '左侧居中', '中心', '右侧居中', '左下', '底部居中', '右下']
   let selected = opt.value ?? 4
@@ -23,9 +23,22 @@ function anchorPicker(opt = {}) {
     })
     return b
   })
-  return layout('morsAnchors', buttons, { label: opt.label || '锚点' })
+  const el = layout('morsAnchors', buttons, { label: opt.label || '锚点' })
+  return Object.assign(el, {
+    getValue: () => selected,
+    setValue(index) {
+      if (!buttons[index]) return
+      buttons[selected].setAttribute('aria-pressed', 'false')
+      selected = index
+      buttons[selected].setAttribute('aria-pressed', 'true')
+    },
+  })
 }
 function curveInput(opt = {}) {
+  const { xMin = 0, xMax = 1, yMin = 0, yMax = 1 } = opt
+  const dx = xMax - xMin,
+    dy = yMax - yMin
+  if (!(dx > 0 && dy > 0)) throw new RangeError('Invalid curve range')
   const presets = opt.presets || {
     线性: [0, 0, 1, 1],
     缓入: [0.42, 0, 1, 1],
@@ -61,8 +74,8 @@ function curveInput(opt = {}) {
         threshold: 1,
         move(event) {
           move(
-            start[j] + (event.clientX - e.clientX) / rect.width,
-            start[j + 1] - (event.clientY - e.clientY) / rect.height,
+            start[j] + (dx * (event.clientX - e.clientX)) / rect.width,
+            start[j + 1] - (dy * (event.clientY - e.clientY)) / rect.height,
           )
         },
         end: commit,
@@ -73,8 +86,8 @@ function curveInput(opt = {}) {
       })
     })
     function move(x, y) {
-      c[j] = bounded(+x.toFixed(2), 0, 1)
-      c[j + 1] = bounded(+y.toFixed(2), 0, 1)
+      c[j] = bounded(+x.toFixed(2), xMin, xMax)
+      c[j + 1] = bounded(+y.toFixed(2), yMin, yMax)
       change()
     }
     node.addEventListener('keydown', (e) => {
@@ -103,16 +116,18 @@ function curveInput(opt = {}) {
   )
   function paint() {
     const points = handles.map((handle, i) => {
-      const x = c[i * 2] * 100,
-        y = 100 - c[i * 2 + 1] * 100
+      const x = ((c[i * 2] - xMin) * 100) / dx,
+        y = 100 - ((c[i * 2 + 1] - yMin) * 100) / dy
       handle.style.left = x + '%'
       handle.style.top = y + '%'
       handle.title = c.slice(i * 2, i * 2 + 2).join(', ')
       handle.setAttribute('aria-label', '控制点 ' + (i + 1) + ' · ' + handle.title)
       return x + ',' + y
     })
-    paths[0].setAttribute('d', 'M0 100L' + points[0] + 'M100 0L' + points[1])
-    paths[1].setAttribute('d', 'M0 100C' + points.join(' ') + ' 100,0')
+    const start = [(-100 * xMin) / dx, (100 * yMax) / dy].join(','),
+      end = [(100 * (1 - xMin)) / dx, (100 * (yMax - 1)) / dy].join(',')
+    paths[0].setAttribute('d', 'M' + start + 'L' + points[0] + 'M' + end + 'L' + points[1])
+    paths[1].setAttribute('d', 'M' + start + 'C' + points.join(' ') + ' ' + end)
     Object.values(presets).forEach((v, i) =>
       choices[i].setAttribute(
         'aria-pressed',
@@ -129,13 +144,25 @@ function curveInput(opt = {}) {
   }
   graph.append(svg, ...handles)
   paint()
-  return layout('morsCurve', [graph, layout('stack', choices, { gap: 1 })], {
+  const control = layout('morsCurve', [graph, layout('stack', choices, { gap: 1 })], {
     label: opt.label || '缓动曲线',
     gap: 18,
+  })
+  return Object.assign(control, {
+    setValue(v) {
+      c = [...v]
+      paint()
+    },
+    getValue: () => c.slice(),
   })
 }
 function gradientInput(opt = {}) {
   const initial = opt.value?.stops
+  const alpha = opt.alpha ?? initial?.some((s) => s.color.length === 9)
+  const normalize = (s) => ({
+    pos: bounded(s.pos, 0, 1),
+    color: alpha ? s.color.slice(0, 9).padEnd(9, 'f') : s.color.slice(0, 7),
+  })
   let stops = (
     initial?.length >= 2
       ? initial
@@ -145,7 +172,7 @@ function gradientInput(opt = {}) {
           { pos: 1, color: '#ffbad6' },
         ]
   )
-    .map((s) => ({ pos: bounded(s.pos, 0, 1), color: s.color }))
+    .map(normalize)
     .sort((a, b) => a.pos - b.pos)
   let active = stops[Math.floor(stops.length / 2)]
   const track = element('div', 'morsGradient'),
@@ -179,7 +206,22 @@ function gradientInput(opt = {}) {
   })
   const field = position.querySelector('input')
   const row = layout('morsColorTools', [picker, hex, position, plus, del], { gap: 4 })
-  const snapshot = () => ({ stops: stops.map((s) => ({ ...s })) })
+  const fade =
+    alpha &&
+    slider({
+      size: 'compact',
+      label: '色标透明度',
+      disabled: opt.disabled,
+      min: 0,
+      max: 255,
+      unit: '',
+      onChange(n) {
+        active.color = active.color.slice(0, 7) + n.toString(16).padStart(2, '0')
+        change()
+      },
+      onCommit: commit,
+    })
+  const snapshot = () => ({ stops: stops.map(({ pos, color }) => ({ pos, color })) })
   function paint(sync = true) {
     stops.sort((a, b) => a.pos - b.pos)
     track.style.backgroundImage =
@@ -191,7 +233,8 @@ function gradientInput(opt = {}) {
       s.node.setAttribute('aria-label', s.color + ' · ' + Math.round(s.pos * 100) + '%')
     })
     if (sync) field.value = Math.round(active.pos * 100)
-    if (picker.value !== active.color) picker.value = active.color
+    if (picker.value !== active.color.slice(0, 7)) picker.value = active.color.slice(0, 7)
+    if (fade) fade.setValue(parseInt(active.color.slice(7), 16))
     hex.textContent = active.color.toUpperCase()
     del.disabled = !!opt.disabled || stops.length <= 2
     plus.disabled = !!opt.disabled || stops.length >= (opt.max ?? 12)
@@ -220,7 +263,7 @@ function gradientInput(opt = {}) {
     const channel = (s, i) => parseInt(s.color.slice(i, i + 2), 16)
     const color =
       '#' +
-      [1, 3, 5]
+      (alpha ? [1, 3, 5, 7] : [1, 3, 5])
         .map((i) =>
           Math.round(channel(a, i) * (1 - f) + channel(b, i) * f)
             .toString(16)
@@ -287,13 +330,28 @@ function gradientInput(opt = {}) {
     add(bounded((e.clientX - rect.left) / rect.width, 0, 1))
   })
   picker.addEventListener('input', () => {
-    active.color = picker.value
+    active.color = picker.value + active.color.slice(7)
     change()
   })
   picker.addEventListener('change', commit)
   stops.forEach(mount)
   paint()
-  return layout('stack morsGradientInput', [track, row], { label: opt.label || '渐变', gap: 26 })
+  const el = layout(
+    'stack morsGradientInput',
+    [track, fade ? layout('stack', [row, fade], { gap: 4 }) : row],
+    { label: opt.label || '渐变', gap: 26 },
+  )
+  return Object.assign(el, {
+    getValue: snapshot,
+    setValue(next) {
+      if (next.stops.length < 2) return
+      track.replaceChildren()
+      stops = next.stops.map(normalize)
+      active = stops[0]
+      stops.forEach(mount)
+      paint()
+    },
+  })
 }
 
 export { anchorPicker, curveInput, gradientInput }

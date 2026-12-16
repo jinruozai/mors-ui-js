@@ -705,7 +705,7 @@ textarea.morsField {
   cursor: ew-resize !important;
   user-select: none !important;
 }
-.morsNumber input[type='number'] {
+.morsNumber input:is([type='number'], [type='text']) {
   width: 0;
   text-align: center;
   cursor: ew-resize;
@@ -716,7 +716,7 @@ textarea.morsField {
   border-radius: 0;
   box-shadow: none;
 }
-.morsNumber input[type='number']:focus {
+.morsNumber input:is([type='number'], [type='text']):focus {
   cursor: text;
   user-select: text;
   outline: none;
@@ -859,21 +859,11 @@ textarea.morsField {
 .morsCombo .sym {
   color: var(--mors-dim);
 }
-.morsSuggestions {
-  position: fixed;
-  z-index: 2000;
-  overflow: auto;
+.morsFloat.morsComboSurface {
+  max-height: min(200px, 100dvh - 16px);
   overscroll-behavior: contain;
-  box-sizing: border-box;
-  background: #1b1c29;
-  color: var(--mors-dim);
-  box-shadow:
-    0 9px 28px #03040c88,
-    inset 0 1px 1px #fff1;
-  border: 1px solid var(--mors-line);
-  border-radius: 12px;
   padding: 5px;
-  font: 14px/1.4 var(--mors-font);
+  color: var(--mors-dim);
   color-scheme: dark;
 }
 .morsSuggestions [role='option'] {
@@ -937,7 +927,7 @@ textarea.morsField {
   gap: 1px;
   color: var(--mors-dim);
 }
-.morsNumber.morsInline input[type='number'] {
+.morsNumber.morsInline input:is([type='number'], [type='text']) {
   color: inherit;
 }
 .morsNumber.morsInline:hover {
