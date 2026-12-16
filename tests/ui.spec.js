@@ -178,3 +178,78 @@ test('studio snippets resolve to the documented package entry', async ({ page })
     await expect(page.locator('#labCode')).toContainText('mors-ui-js/' + entry)
   }
 })
+
+test('studio separates documented components, variants and full examples', async ({ page }) => {
+  await open(page, '/examples/studio.html')
+  const cards = page.locator('[data-component]:visible')
+  for (const [area, count] of [
+    ['all', 41],
+    ['standard', 26],
+    ['game', 5],
+    ['editor', 10],
+  ]) {
+    await page.locator('.areas [data-area=' + area + ']').click()
+    await expect(cards).toHaveCount(count)
+    if (area !== 'all')
+      await expect(page.locator('.cell:visible:not([data-area=' + area + '])')).toHaveCount(0)
+    await expect(page.locator('#editor')).toBeHidden()
+    await expect(page.locator('#motion')).toBeHidden()
+  }
+  await page.locator('#findKit').fill('树')
+  await expect(cards.locator('h2')).toHaveText(['场景树', '文件树', '状态图'])
+  await expect(cards.first().locator('.caption a')).toHaveAttribute('href', '../#sceneTree')
+  await page.locator('#findKit').fill('log')
+  await expect(page.locator('.cell:visible h2')).toHaveText(['输出台'])
+  await page.locator('#findKit').fill('unlisted')
+  await expect(page.locator('#noKit')).toBeVisible()
+  await page.locator('#clearSearch').click()
+  await expect(cards).toHaveCount(10)
+  await page.locator('.views a').last().click()
+  await expect(page.locator('#editor')).toBeVisible()
+  await expect(page.locator('.cell:visible')).toHaveCount(0)
+  await page.locator('.scenes a[href="#states"]').click()
+  await expect(page.locator('#treePane')).toBeVisible()
+  await page.locator('#toTime').click()
+  await expect(page).toHaveURL(/#animation$/)
+  await expect(page.locator('#timePane')).toBeVisible()
+  await page.goBack()
+  await expect(page.locator('#treePane')).toBeVisible()
+  await page.locator('.views a').first().click()
+  await expect(page).toHaveURL(/#editor-components$/)
+  await expect(cards).toHaveCount(10)
+})
+
+test('game HUD and embedded examples fit narrow screens and preserve state', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await open(page, '/examples/studio.html#expedition')
+  const game = page.locator('#adventure')
+  await game.getByRole('button', { name: '月牙' }).click()
+  await expect(game.locator('.avatar')).toHaveAttribute('href', '#moon')
+  await game.locator('.morsAbility').click()
+  await expect(game.getByRole('meter')).toHaveAttribute('aria-valuenow', '1')
+  await game.locator('.morsStick').focus()
+  await page.keyboard.down('ArrowRight')
+  await expect
+    .poll(() =>
+      game
+        .locator('.pilot')
+        .evaluate(
+          (node) =>
+            node.getBoundingClientRect().left -
+            node.parentElement.getBoundingClientRect().left -
+            node.offsetWidth / 2,
+        ),
+    )
+    .toBeGreaterThan(3)
+  await page.keyboard.up('ArrowRight')
+  for (const [key, title] of [
+    ['workspace', '资源工作台'],
+    ['settings', '声音设置'],
+  ]) {
+    await page.locator('.scenes a[href="#' + key + '"]').click()
+    await expect(page.frameLocator('iframe[title="' + title + '"]').locator('main')).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
+  }
+  await page.locator('.scenes a[href="#expedition"]').click()
+  await expect(game.getByRole('meter')).toHaveAttribute('aria-valuenow', '1')
+})

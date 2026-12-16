@@ -137,3 +137,13 @@ h2 {
     max-height: 160px;
   }
 }
+
+body.embedded {
+  padding: 0;
+}
+body.embedded header {
+  display: none;
+}
+body.embedded main {
+  padding: 0;
+}

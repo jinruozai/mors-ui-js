@@ -8,6 +8,7 @@
     <link rel="icon" href="../docs/mark.svg" />
     <link rel="stylesheet" href="./studio.css" />
     <link rel="stylesheet" href="../src/style.css" />
+    <link rel="stylesheet" href="./gallery.css" />
   </head>
   <body>
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
@@ -186,17 +187,21 @@
           <svg aria-hidden="true" class="sym" viewBox="0 0 24 24"><use href="#mors" /></svg>Mors
           <small>UI JS</small>
         </div>
-        <label class="kitFind searchBox morsField compact"
-          ><svg aria-hidden="true" class="sym" viewBox="0 0 24 24"><use href="#search" /></svg
-          ><input
-            id="findKit"
-            type="search"
-            placeholder="搜索组件"
-            aria-label="搜索全部组件"
-            autocomplete="off"
-            maxlength="48"
-          /><kbd>/</kbd></label
-        ><button class="morsButton quiet compact" id="openLab" title="组件参数" aria-label="组件参数">
+        <nav class="views" aria-label="预览模式">
+          <a href="#all" aria-current="page"
+            ><svg class="sym" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="2" />
+              <rect x="14" y="3" width="7" height="7" rx="2" />
+              <rect x="3" y="14" width="7" height="7" rx="2" />
+              <rect x="14" y="14" width="7" height="7" rx="2" /></svg
+            >基础 UI 组件</a
+          >
+          <a href="#editor"
+            ><svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><use href="#layers" /></svg
+            >组合预览</a
+          >
+        </nav>
+        <button class="morsButton quiet compact" id="openLab" title="组件参数" aria-label="组件参数">
           <svg aria-hidden="true" class="sym" viewBox="0 0 24 24"><use href="#adjust" /></svg
           ><span>组件参数</span>
         </button>
@@ -223,60 +228,61 @@
             <svg aria-hidden="true" class="sym" viewBox="0 0 24 24"><use href="#reload" /></svg>
           </button>
         </div>
+        <a class="docsLink" href="../" aria-label="使用文档"
+          ><svg class="sym" aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14" /></svg
+          ><span>文档</span></a
+        >
       </header>
+      <h1 class="visuallyHidden">Mors UI JS 组件预览</h1>
       <div class="heading">
-        <h1>组件库 <small id="total" aria-live="polite">64</small></h1>
-        <nav aria-label="组件分类">
-          <button type="button" data-react class="surface filter" aria-label="全部" aria-pressed="true">
-            全部</button
-          ><button
-            type="button"
-            data-react
-            class="surface filter"
-            aria-label="基础"
-            aria-pressed="false"
+        <nav class="areas" aria-label="组件分类">
+          <a href="#all" data-area="all">全部<small></small></a>
+          <a href="#standard" data-area="standard">标准<small></small></a>
+          <a href="#game" data-area="game">游戏<small></small></a>
+          <a href="#editor-components" data-area="editor">编辑器<small></small></a>
+        </nav>
+        <label class="kitFind searchBox morsField compact"
+          ><svg aria-hidden="true" class="sym" viewBox="0 0 24 24"><use href="#search" /></svg
+          ><input
+            id="findKit"
+            type="search"
+            placeholder="搜索组件"
+            aria-label="搜索当前分类"
+            autocomplete="off"
+            maxlength="48"
+          /><kbd>/</kbd></label
+        >
+        <nav class="scenes" aria-label="组合界面" hidden>
+          <a href="#editor"
+            ><svg class="sym" aria-hidden="true" viewBox="0 0 24 24"><use href="#hierarchy" /></svg
+            >场景编辑器</a
           >
-            基础</button
-          ><button
-            type="button"
-            data-react
-            class="surface filter"
-            aria-label="输入"
-            aria-pressed="false"
+          <a href="#animation"
+            ><svg class="sym" aria-hidden="true" viewBox="0 0 24 24"><use href="#mFilm" /></svg
+            >动画编辑器</a
           >
-            输入</button
-          ><button
-            type="button"
-            data-react
-            class="surface filter"
-            aria-label="数值"
-            aria-pressed="false"
+          <a href="#states"
+            ><svg class="sym" aria-hidden="true" viewBox="0 0 24 24"><use href="#mNodes" /></svg
+            >动画状态机</a
           >
-            数值</button
-          ><button
-            type="button"
-            data-react
-            class="surface filter"
-            aria-label="容器"
-            aria-pressed="false"
+          <a href="#expedition"
+            ><svg class="sym" aria-hidden="true" viewBox="0 0 24 24"><use href="#planet" /></svg
+            >游戏界面</a
           >
-            容器</button
-          ><button
-            type="button"
-            data-react
-            class="surface filter"
-            aria-label="弹窗"
-            aria-pressed="false"
+          <a href="#workspace"
+            ><svg class="sym" aria-hidden="true" viewBox="0 0 24 24"><use href="#layers" /></svg
+            >资源工作台</a
           >
-            弹窗</button
-          ><button type="button" data-react class="surface filter" aria-pressed="false">
-            编辑器基础</button
-          ><button type="button" data-react class="surface filter" aria-pressed="false">编辑器</button
-          ><button type="button" data-react class="surface filter" aria-pressed="false">动画</button>
+          <a href="#settings"
+            ><svg class="sym" aria-hidden="true" viewBox="0 0 24 24"><use href="#adjust" /></svg
+            >声音设置</a
+          >
         </nav>
       </div>
       <main class="grid">
-        <section class="cell pink" data-set="基础">
+        <div class="visuallyHidden" role="status" id="total"></div>
+        <section class="cell pink" data-component="button" data-set="基础">
           <div class="caption">
             <span>01</span>
             <h2>操作按钮</h2>
@@ -306,7 +312,12 @@
             </div>
           </div>
         </section>
-        <section class="cell" data-set="基础" data-search="紧凑开关 Toggle Compact">
+        <section
+          class="cell"
+          data-component="toggle"
+          data-set="基础"
+          data-search="紧凑开关 Toggle Compact"
+        >
           <div class="caption">
             <span>02</span>
             <h2>开关</h2>
@@ -324,7 +335,7 @@
             </div>
           </div>
         </section>
-        <section class="cell blue" data-set="容器">
+        <section class="cell blue" data-component="lensTabs" data-set="容器">
           <div class="caption">
             <span>03</span>
             <h2>透镜标签</h2>
@@ -364,7 +375,7 @@
             <div class="val" id="tbv">背包</div>
           </div>
         </section>
-        <section class="cell blue" data-set="基础">
+        <section class="cell blue" data-variant="standard" data-set="基础">
           <div class="caption">
             <span>04</span>
             <h2>按钮层级</h2>
@@ -387,7 +398,12 @@
             </div>
           </div>
         </section>
-        <section class="cell blue" data-set="数值" data-search="紧凑滑杆 Slider Compact">
+        <section
+          class="cell blue"
+          data-component="slider"
+          data-set="数值"
+          data-search="紧凑滑杆 Slider Compact"
+        >
           <div class="caption">
             <span>05</span>
             <h2>水平滑杆</h2>
@@ -395,7 +411,7 @@
           </div>
           <div class="stage"><div id="volumeSlot"></div></div>
         </section>
-        <section class="cell" data-set="基础">
+        <section class="cell" data-component="slide" data-set="基础">
           <div class="caption">
             <span>06</span>
             <h2>滑动确认</h2>
@@ -403,7 +419,7 @@
           </div>
           <div class="stage"><div id="slideExample"></div></div>
         </section>
-        <section class="cell" data-set="基础">
+        <section class="cell" data-variant="standard" data-set="基础">
           <div class="caption">
             <span>07</span>
             <h2>按钮尺寸</h2>
@@ -420,7 +436,7 @@
             </div>
           </div>
         </section>
-        <section class="cell blue" data-set="基础">
+        <section class="cell blue" data-variant="standard" data-set="基础">
           <div class="caption">
             <span>08</span>
             <h2>按钮状态</h2>
@@ -441,7 +457,7 @@
             </div>
           </div>
         </section>
-        <section class="cell" data-set="数值">
+        <section class="cell" data-component="ability" data-set="数值">
           <div class="caption">
             <span>09</span>
             <h2>纹理进度</h2>
@@ -456,7 +472,7 @@
             </button>
           </div>
         </section>
-        <section class="cell blue" data-set="数值">
+        <section class="cell blue" data-component="progress" data-set="数值">
           <div class="caption">
             <span>10</span>
             <h2>进度条</h2>
@@ -476,7 +492,7 @@
             </button>
           </div>
         </section>
-        <section class="cell" data-set="基础">
+        <section class="cell" data-component="check" data-set="基础">
           <div class="caption">
             <span>11</span>
             <h2>复选框</h2>
@@ -503,7 +519,7 @@
             </div>
           </div>
         </section>
-        <section class="cell blue" data-set="基础">
+        <section class="cell blue" data-component="radioGroup" data-set="基础">
           <div class="caption">
             <span>12</span>
             <h2>单选组</h2>
@@ -530,7 +546,7 @@
             </div>
           </div>
         </section>
-        <section class="cell" data-set="数值">
+        <section class="cell" data-variant="standard" data-set="数值">
           <div class="caption">
             <span>13</span>
             <h2>数值微调</h2>
@@ -551,7 +567,12 @@
             </div>
           </div>
         </section>
-        <section class="cell blue" data-set="数值" data-search="拖动 数值编辑 scrub">
+        <section
+          class="cell blue"
+          data-component="numberInput"
+          data-set="数值"
+          data-search="拖动 数值编辑 scrub"
+        >
           <div class="caption">
             <span>14</span>
             <h2>浮点数</h2>
@@ -563,7 +584,7 @@
             </div>
           </div>
         </section>
-        <section class="cell pink" data-set="数值" data-search="比例 缩放">
+        <section class="cell pink" data-component="vectorInput" data-set="数值" data-search="比例 缩放">
           <div class="caption">
             <span>15</span>
             <h2>联动向量</h2>
@@ -573,7 +594,7 @@
             <div class="morsSample" id="vectorDemo"><small>拖动轴名或数字 · 锁定比例联动</small></div>
           </div>
         </section>
-        <section class="cell" data-set="数值" data-search="区间 范围">
+        <section class="cell" data-component="rangeSlider" data-set="数值" data-search="区间 范围">
           <div class="caption">
             <span>16</span>
             <h2>双端滑杆</h2>
@@ -581,7 +602,7 @@
           </div>
           <div class="stage"><div class="morsSample" id="rangeDemo"></div></div>
         </section>
-        <section class="cell blue" data-set="输入">
+        <section class="cell blue" data-component="input" data-set="输入">
           <div class="caption">
             <span>17</span>
             <h2>文本输入</h2>
@@ -597,7 +618,7 @@
             >
           </div>
         </section>
-        <section class="cell" data-set="输入">
+        <section class="cell" data-variant="standard" data-set="输入">
           <div class="caption">
             <span>18</span>
             <h2>下拉选择</h2>
@@ -672,7 +693,7 @@
             </div>
           </div>
         </section>
-        <section class="cell blue" data-set="输入" data-search="下拉 搜索">
+        <section class="cell blue" data-component="combobox" data-set="输入" data-search="下拉 搜索">
           <div class="caption">
             <span>19</span>
             <h2>搜索选择</h2>
@@ -680,7 +701,7 @@
           </div>
           <div class="stage"><div class="morsSample" id="comboDemo"></div></div>
         </section>
-        <section class="cell pink" data-set="输入" data-search="标记">
+        <section class="cell pink" data-component="tagInput" data-set="输入" data-search="标记">
           <div class="caption">
             <span>20</span>
             <h2>标签输入</h2>
@@ -690,7 +711,7 @@
             <div class="morsSample" id="tagDemo"><small>回车添加 · 退格移除</small></div>
           </div>
         </section>
-        <section class="cell" data-set="输入" data-search="颜色 色标">
+        <section class="cell" data-component="gradientInput" data-set="输入" data-search="颜色 色标">
           <div class="caption">
             <span>21</span>
             <h2>渐变编辑</h2>
@@ -702,7 +723,7 @@
             </div>
           </div>
         </section>
-        <section class="cell pink" data-set="输入">
+        <section class="cell pink" data-component="colorInput" data-set="输入">
           <div class="caption">
             <span>22</span>
             <h2>拾色按钮</h2>
@@ -747,7 +768,7 @@
             </div>
           </div>
         </section>
-        <section class="cell" data-set="输入">
+        <section class="cell" data-component="textarea" data-set="输入">
           <div class="caption">
             <span>23</span>
             <h2>多行文本</h2>
@@ -761,7 +782,7 @@
             </label>
           </div>
         </section>
-        <section class="cell blue" data-set="基础">
+        <section class="cell blue" data-variant="standard" data-set="基础">
           <div class="caption">
             <span>24</span>
             <h2>富文本</h2>
@@ -777,7 +798,7 @@
             </div>
           </div>
         </section>
-        <section class="cell pink" data-set="基础">
+        <section class="cell pink" data-variant="game" data-set="基础">
           <div class="caption">
             <span>25</span>
             <h2>纹理按钮</h2>
@@ -800,7 +821,7 @@
             </div>
           </div>
         </section>
-        <section class="cell" data-set="弹窗">
+        <section class="cell" data-variant="standard" data-set="弹窗">
           <div class="caption">
             <span>26</span>
             <h2>菜单按钮</h2>
@@ -834,7 +855,7 @@
             </div>
           </div>
         </section>
-        <section class="cell" data-set="容器">
+        <section class="cell" data-component="disclosure" data-set="容器">
           <div class="caption">
             <span>27</span>
             <h2>折叠面板</h2>
@@ -862,7 +883,7 @@
             </div>
           </div>
         </section>
-        <section class="cell blue" data-set="容器">
+        <section class="cell blue" data-variant="standard" data-set="容器">
           <div class="caption">
             <span>28</span>
             <h2>项目列表</h2>
@@ -940,7 +961,7 @@
             </div>
           </div>
         </section>
-        <section class="cell" data-set="容器">
+        <section class="cell" data-component="tree" data-set="容器">
           <div class="caption">
             <span>29</span>
             <h2>树形列表</h2>
@@ -948,7 +969,7 @@
           </div>
           <div class="stage"><div class="tree panel" id="mapTree"></div></div>
         </section>
-        <section class="cell blue" data-set="容器">
+        <section class="cell blue" data-component="tabs" data-set="容器">
           <div class="caption">
             <span>30</span>
             <h2>标签容器</h2>
@@ -1001,7 +1022,7 @@
             </div>
           </div>
         </section>
-        <section class="cell pink" data-set="容器">
+        <section class="cell pink" data-component="split" data-set="容器">
           <div class="caption">
             <span>31</span>
             <h2>水平分栏</h2>
@@ -1028,7 +1049,7 @@
             </div>
           </div>
         </section>
-        <section class="cell" data-set="弹窗">
+        <section class="cell" data-component="dialog" data-set="弹窗">
           <div class="caption">
             <span>32</span>
             <h2>确认对话框</h2>
@@ -1047,7 +1068,7 @@
             </button>
           </div>
         </section>
-        <section class="cell" data-set="弹窗">
+        <section class="cell" data-variant="standard" data-set="弹窗">
           <div class="caption">
             <span>33</span>
             <h2>提示对话框</h2>
@@ -1065,7 +1086,7 @@
             </button>
           </div>
         </section>
-        <section class="cell blue" data-set="弹窗">
+        <section class="cell blue" data-variant="standard" data-set="弹窗">
           <div class="caption">
             <span>34</span>
             <h2>弹出面板</h2>
@@ -1092,7 +1113,7 @@
             </div>
           </div>
         </section>
-        <section class="cell blue" data-set="基础">
+        <section class="cell blue" data-variant="standard" data-set="基础">
           <div class="caption">
             <span>35</span>
             <h2>文本标签</h2>
@@ -1107,7 +1128,7 @@
             </div>
           </div>
         </section>
-        <section class="cell" data-set="基础">
+        <section class="cell" data-variant="standard" data-set="基础">
           <div class="caption">
             <span>36</span>
             <h2>链接按钮</h2>
@@ -1129,7 +1150,7 @@
             </div>
           </div>
         </section>
-        <section class="cell pink" data-set="基础">
+        <section class="cell pink" data-variant="game" data-set="基础">
           <div class="caption">
             <span>37</span>
             <h2>纹理显示</h2>
@@ -1151,7 +1172,7 @@
             </div>
           </div>
         </section>
-        <section class="cell blue" data-set="输入">
+        <section class="cell blue" data-variant="editor" data-set="输入">
           <div class="caption">
             <span>38</span>
             <h2>代码编辑</h2>
@@ -1177,7 +1198,7 @@ func _process(dt):
             </div>
           </div>
         </section>
-        <section class="cell pink" data-set="输入">
+        <section class="cell pink" data-variant="standard" data-set="输入">
           <div class="caption">
             <span>39</span>
             <h2>拾色器</h2>
@@ -1203,7 +1224,7 @@ func _process(dt):
             </div>
           </div>
         </section>
-        <section class="cell blue" data-set="数值">
+        <section class="cell blue" data-variant="standard" data-set="数值">
           <div class="caption">
             <span>40</span>
             <h2>垂直滑杆</h2>
@@ -1211,7 +1232,7 @@ func _process(dt):
           </div>
           <div class="stage"><div class="faders"></div></div>
         </section>
-        <section class="cell" data-set="数值">
+        <section class="cell" data-component="joystick" data-set="数值">
           <div class="caption">
             <span>41</span>
             <h2>虚拟摇杆</h2>
@@ -1227,7 +1248,7 @@ func _process(dt):
             </div>
           </div>
         </section>
-        <section class="cell blue" data-set="容器">
+        <section class="cell blue" data-variant="standard" data-set="容器">
           <div class="caption">
             <span>42</span>
             <h2>网格容器</h2>
@@ -1259,7 +1280,7 @@ func _process(dt):
             </div>
           </div>
         </section>
-        <section class="cell pink" data-set="容器">
+        <section class="cell pink" data-variant="standard" data-set="容器">
           <div class="caption">
             <span>43</span>
             <h2>流式布局</h2>
@@ -1288,7 +1309,7 @@ func _process(dt):
             </div>
           </div>
         </section>
-        <section class="cell blue" data-set="容器">
+        <section class="cell blue" data-variant="standard" data-set="容器">
           <div class="caption">
             <span>44</span>
             <h2>滚动容器</h2>
@@ -1335,7 +1356,7 @@ func _process(dt):
             </div>
           </div>
         </section>
-        <section class="cell" data-set="容器">
+        <section class="cell" data-variant="standard" data-set="容器">
           <div class="caption">
             <span>45</span>
             <h2>垂直分栏</h2>
@@ -1364,7 +1385,7 @@ func _process(dt):
             </div>
           </div>
         </section>
-        <section class="cell pink" data-set="容器">
+        <section class="cell pink" data-component="panel" data-set="容器">
           <div class="caption">
             <span>46</span>
             <h2>面板容器</h2>
@@ -1378,7 +1399,7 @@ func _process(dt):
             </div>
           </div>
         </section>
-        <section class="cell blue" data-set="容器">
+        <section class="cell blue" data-variant="standard" data-set="容器">
           <div class="caption">
             <span>47</span>
             <h2>分隔线</h2>
@@ -1396,7 +1417,7 @@ func _process(dt):
             </div>
           </div>
         </section>
-        <section class="cell" data-set="弹窗">
+        <section class="cell" data-variant="standard" data-set="弹窗">
           <div class="caption">
             <span>48</span>
             <h2>菜单栏</h2>
@@ -1428,7 +1449,7 @@ func _process(dt):
             </div>
           </div>
         </section>
-        <section class="cell blue" data-set="弹窗">
+        <section class="cell blue" data-variant="editor" data-set="弹窗">
           <div class="caption">
             <span>49</span>
             <h2>文件对话框</h2>
@@ -1441,7 +1462,7 @@ func _process(dt):
             </button>
           </div>
         </section>
-        <section class="cell blue" data-set="基础">
+        <section class="cell blue" data-variant="editor" data-set="基础">
           <div class="caption">
             <span>50</span>
             <h2>工具按钮组</h2>
@@ -1469,7 +1490,7 @@ func _process(dt):
             </div>
           </div>
         </section>
-        <section class="cell" data-set="输入">
+        <section class="cell" data-variant="editor" data-set="输入">
           <div class="caption">
             <span>51</span>
             <h2>筛选输入</h2>
@@ -1482,7 +1503,7 @@ func _process(dt):
             </div>
           </div>
         </section>
-        <section class="cell" data-set="基础">
+        <section class="cell" data-variant="editor" data-set="基础">
           <div class="caption">
             <span>52</span>
             <h2>多选筛选</h2>
@@ -1495,7 +1516,12 @@ func _process(dt):
             </div>
           </div>
         </section>
-        <section class="cell" data-set="数值" data-search="位置 Position XY 拖动 向量">
+        <section
+          class="cell"
+          data-variant="standard"
+          data-set="数值"
+          data-search="位置 Position XY 拖动 向量"
+        >
           <div class="caption">
             <span>53</span>
             <h2>二维坐标</h2>
@@ -1553,7 +1579,7 @@ func _process(dt):
             打开编辑器<svg class="sym" aria-hidden="true" viewBox="0 0 24 24"><use href="#arrow" /></svg>
           </button>
         </aside>
-        <section class="cell" data-set="编辑器基础">
+        <section class="cell" data-variant="editor" data-set="编辑器基础">
           <div class="caption">
             <span>54</span>
             <h2>属性分组</h2>
@@ -1568,7 +1594,7 @@ func _process(dt):
             </div>
           </div>
         </section>
-        <section class="cell" data-set="编辑器基础">
+        <section class="cell" data-variant="editor" data-set="编辑器基础">
           <div class="caption">
             <span>55</span>
             <h2>资源引用</h2>
@@ -1584,7 +1610,7 @@ func _process(dt):
             </div>
           </div>
         </section>
-        <section class="cell" data-set="编辑器基础">
+        <section class="cell" data-variant="editor" data-set="编辑器基础">
           <div class="caption">
             <span>56</span>
             <h2>关键帧编辑</h2>
@@ -1604,7 +1630,12 @@ func _process(dt):
           </div>
         </section>
 
-        <section class="cell blue" data-set="编辑器基础" data-search="动画 贝塞尔 Bezier">
+        <section
+          class="cell blue"
+          data-component="curveInput"
+          data-set="编辑器基础"
+          data-search="动画 贝塞尔 Bezier"
+        >
           <div class="caption">
             <span>57</span>
             <h2>缓动曲线</h2>
@@ -1612,7 +1643,12 @@ func _process(dt):
           </div>
           <div class="stage"><div class="morsSample" id="curveDemo"></div></div>
         </section>
-        <section class="cell pink" data-set="编辑器基础" data-search="位置 对齐">
+        <section
+          class="cell pink"
+          data-component="anchorPicker"
+          data-set="编辑器基础"
+          data-search="位置 对齐"
+        >
           <div class="caption">
             <span>58</span>
             <h2>布局锚点</h2>
@@ -1620,8 +1656,18 @@ func _process(dt):
           </div>
           <div class="stage"><div class="morsSample" id="anchorDemo"></div></div>
         </section>
-        <div id="noKit" hidden>没有匹配的组件</div>
-        <section id="editor" class="editor" aria-label="Mors 示例项目">
+        <div id="extras" hidden>
+          <h2>样式与扩展示例</h2>
+          <small></small>
+        </div>
+        <div id="noKit" hidden>
+          当前分类没有匹配的组件<button id="clearSearch" type="button" class="morsButton compact">
+            清空搜索
+          </button>
+        </div>
+        <section id="adventure" aria-label="游戏界面" hidden></section>
+        <div id="embedded" hidden></div>
+        <section hidden id="editor" class="editor" aria-label="Mors 示例项目">
           <svg width="0" height="0" style="position: absolute" aria-hidden="true">
             <defs>
               <symbol id="hierarchy" viewBox="0 0 24 24">
@@ -1834,7 +1880,7 @@ func _process(dt):
             <div id="logs" role="log" aria-label="示例项目输出" tabindex="0"></div>
           </section>
         </section>
-        <section id="motion" aria-label="动画工作区">
+        <section hidden id="motion" aria-label="动画工作区">
           <svg width="0" height="0" style="position: absolute" aria-hidden="true">
             <defs>
               <symbol id="mFilm" viewBox="0 0 24 24">
@@ -2352,7 +2398,7 @@ func _process(dt):
       </div>
       <footer>
         <span>MORS / TOON GLASS</span><span class="hud"><i id="hd"></i><b id="hud">IDLE · 0 RAF</b></span
-        ><span>64 COMPONENTS</span>
+        ><span id="pageInfo"></span>
       </footer>
     </div>
     <div id="grain"></div>

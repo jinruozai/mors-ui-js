@@ -63,6 +63,6 @@ The root exports the standard controls plus `standard`, `game` and `editor` name
 
 See [the composition example](./examples/composition.js) for a shared selection model. Drag a number or axis horizontally, hold Shift for coarse adjustment, Ctrl or Command for precision, or press Escape to cancel. Programmatic `setValue` updates are silent. Trees support single selection, search and keyboard navigation. Rows are created on first expansion. Long expanded lists are not virtualized.
 
-This is a modern browser library. The host supplies file access, persistence and the playback clock. The [full studio demo](./examples/studio.html) includes project-specific behaviors beyond the package exports.
+This is a modern browser library. The host supplies file access, persistence and the playback clock. The [component gallery](http://127.0.0.1:4173/examples/studio.html) shows 41 components grouped by Standard, Game and Editor, followed by styling and extension examples. [Compositions](http://127.0.0.1:4173/examples/studio.html#editor) includes six interactive interfaces, including a [playable game UI](http://127.0.0.1:4173/examples/studio.html#expedition).
 
 Run `npm ci`, `npx playwright install chromium` and `npm test` for type checking and browser tests.

@@ -1,3 +1,4 @@
+import { initGallery } from './gallery.js'
 import * as standard from '../src/standard/index.js'
 import * as game from '../src/game/index.js'
 import * as editorComponents from '../src/editor/index.js'
@@ -506,7 +507,7 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
     toastTimer = setTimeout(() => notice.classList.remove('shown'), 2200)
   }
   let studioPreview = () => {}
-  const categories = all('.filter')
+  let navigate, showAnimation
   {
     const ui = MorsUI
     const attach = (id, node) => $('#' + id).prepend(node)
@@ -562,89 +563,8 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
     attach('curveDemo', ui.curveInput({ value: [0.34, 0.06, 0.58, 0.92] }))
     attach('anchorDemo', ui.anchorPicker())
   }
-  const gallery = all('.cell')
-  const findKit = $('#findKit'),
-    editor = $('#editor'),
-    motion = $('#motion')
-  const labelsForSearch = gallery.map((cell) =>
-    (
-      cell.dataset.set +
-      (cell.dataset.search || '') +
-      cell.querySelector('.caption').textContent
-    ).toLowerCase(),
-  )
-  const editorNames = [
-    '场景树 SceneTree',
-    '文件管理器 文件系统 FileSystem',
-    '检查器 Inspector',
-    '日志 输出台 Log Output',
-  ]
-  const motionNames = ['动画编辑器 AnimationPlayer 时间轴', '动画树 AnimationTree 状态机']
-  function showKit(index) {
-    choose(categories, index)
-    const term = findKit.value.trim().toLowerCase()
-    const current = categories[index].textContent
-    let count = 0
-    gallery.forEach((cell, i) => {
-      cell.hidden = (!!index && cell.dataset.set !== current) || !labelsForSearch[i].includes(term)
-      if (!cell.hidden) count++
-    })
-    const match = (name, entries) =>
-      index && current !== name
-        ? 0
-        : entries.filter((label) => (name + label).toLowerCase().includes(term)).length
-    const editorCount = match('编辑器', editorNames),
-      motionCount = match('动画', motionNames)
-    editor.hidden = !editorCount
-    motion.hidden = !motionCount
-    const dedicated = current === '动画' || (!!term && motionCount && !count && !editorCount)
-    document.body.classList.toggle('inMotion', !!dedicated)
-    const total = count + editorCount + motionCount
-    $('#partContext').hidden = current !== '编辑器基础'
-    if (!$('#keyPreview').closest('.cell').hidden) studioPreview()
-    $('#total').textContent = total
-    $('#noKit').hidden = total !== 0
-    for (const trigger of all('.stage [aria-expanded=true][aria-controls]')) {
-      if (trigger.closest('.drop') && trigger.closest('.cell').hidden) {
-        trigger.setAttribute('aria-expanded', 'false')
-        document.getElementById(trigger.getAttribute('aria-controls')).hidden = true
-      }
-    }
-  }
-  categories.forEach((button, index) =>
-    button.addEventListener('click', () => {
-      findKit.value = ''
-      showKit(index)
-    }),
-  )
-  findKit.addEventListener('input', () => {
-    showKit(0)
-    if (!motion.hidden && findKit.value.trim()) {
-      const term = findKit.value.toLowerCase().trim()
-      const [timeline, tree] = motionNames.map((label) => label.toLowerCase().includes(term))
-      if (timeline !== tree) $(tree ? '#toTree' : '#toTime').click()
-    }
-  })
-  document.addEventListener('keydown', (event) => {
-    if (
-      event.key === '/' &&
-      !event.metaKey &&
-      !event.ctrlKey &&
-      !event.altKey &&
-      !event.target.closest('input,textarea,select,[contenteditable]') &&
-      !document.querySelector('dialog[open]')
-    ) {
-      event.preventDefault()
-      findKit.focus()
-      findKit.select()
-    }
-  })
-  function goKit(name) {
-    categories.find((button) => button.textContent === name).click()
-    window.scrollTo(0, 0)
-  }
-  listen('#toScene', () => goKit('编辑器'))
-  listen('#toAnimation', () => goKit('动画'))
+  listen('#toScene', () => navigate('editor'))
+  listen('#toAnimation', () => navigate('animation'))
   listen('#reset', () => location.reload())
   {
     const notes = $('.multiline textarea'),
@@ -673,7 +593,8 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
     listen('#previewNote', () => showNote(false))
     listen('#removeNote', () => showNote(true))
     listen('#editNote', () => {
-      goKit('输入')
+      $('#findKit').value = ''
+      navigate('standard')
       notes.focus({ preventScroll: true })
       notes.scrollIntoView({ block: 'center', behavior: reduce ? 'instant' : 'smooth' })
     })
@@ -1680,7 +1601,7 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
     const menus = all('.kitMenus .drop>button')
     setupPopup('#bar0', (index) => (index ? exportNote() : $('#pickFile').click()))
     setupPopup('#bar1', (index) => $('#actions').querySelectorAll('button')[index ? 0 : 1].click())
-    setupPopup('#bar2', (index) => goKit(index ? '动画' : '编辑器'))
+    setupPopup('#bar2', (index) => navigate(index ? 'animation' : 'editor'))
     $('.kitMenus').addEventListener('keydown', (event) => {
       if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return
       event.preventDefault()
@@ -2087,7 +2008,7 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
     }
     bindSearch($('#partQuery'), listResources)
     listResources('')
-    listen('#viewParts', () => goKit('编辑器'))
+    listen('#viewParts', () => navigate('editor'))
     listen('#assetSlot', () => $('#pickFile').click())
     listen('#resetSprite', () => {
       const before = snapshot()
@@ -2192,7 +2113,7 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
         event.preventDefault()
         if (!choice) return
         dialog.close()
-        goKit('编辑器')
+        navigate('editor')
         if ($('#fileQuery').value) {
           $('#fileQuery').value = ''
           drawFiles()
@@ -2817,14 +2738,12 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
         '</div>'
     }
     listen('#openLane', () => {
-      goKit('动画')
-      mode(false)
+      navigate('animation')
     })
     keyPreview.addEventListener('click', (event) => {
       const key = event.target.closest('[data-key]')
       if (!key) return
-      goKit('动画')
-      mode(false)
+      navigate('animation')
       selectedKey = Number(key.dataset.key)
       jump(activeLane().keys[selectedKey][0])
       renderTimeline()
@@ -3288,8 +3207,9 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
     listen('#dropWire', removeWire)
     listen('#mUndo', () => restore(past, future))
     listen('#mRedo', () => restore(future, past))
-    listen('#toTree', () => mode(true))
-    listen('#toTime', () => mode(false))
+    showAnimation = mode
+    listen('#toTree', () => navigate('states'))
+    listen('#toTime', () => navigate('animation'))
     listen('#mPrev', () => seekKey(-1))
     listen('#mNextKey', () => seekKey(1))
     function playPause() {
@@ -3352,11 +3272,11 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
     listen('#openMotion', () => {
       target.value = $('#sprite use').getAttribute('href').slice(1)
       target.onchange()
-      goKit('动画')
+      navigate('animation')
     })
     actor.addEventListener('pointerdown', (event) => {
       if (event.button) return
-      if (tree) mode(false)
+      if (tree) navigate('animation')
       jump(position)
       objectDrag = {
         pointer: event.pointerId,
@@ -3484,7 +3404,6 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
       if (p.vis && manual && p === skill.closest('.cell')._p) wake(cooldown)
     }
   })
-  gallery.forEach((cell) => io.observe(cell))
 
   /* autoplay toggle */
   const btn = $('#auto')
@@ -3499,12 +3418,9 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
   }
   btn.addEventListener('click', () => setAuto(!AP.on))
   setAuto(AP.on)
-})()
-
-if (['editor', 'animation', 'states'].includes(location.hash.slice(1))) {
-  const name = location.hash === '#editor' ? '编辑器' : '动画'
-  document.querySelectorAll('.filter').forEach((item) => {
-    if (item.textContent === name) item.click()
+  navigate = initGallery({
+    observe: (card) => io.observe(card),
+    showAnimation,
+    refreshKey: () => studioPreview(),
   })
-  if (location.hash === '#states') document.getElementById('toTree').click()
-}
+})()

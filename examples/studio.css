@@ -758,8 +758,7 @@ nav {
 .tools {
   gap: 12px;
 }
-.tools button,
-.filter {
+.tools button {
   height: 38px;
   font-size: 13px;
   border-radius: 22px;
@@ -789,11 +788,6 @@ nav {
 .reset .sym {
   transition: transform 0.48s var(--spring);
 }
-.filter {
-  padding: 0 20px;
-  color: #a0a1b4;
-  font-size: 14px;
-}
 .option,
 .progress,
 .fold .wide {
@@ -807,11 +801,6 @@ nav {
 .fold .wide:before,
 .fold .wide:after {
   display: none;
-}
-.filter[aria-pressed='true'],
-.filter.hot {
-  color: #fff;
-  background-color: #282440;
 }
 .grid {
   display: grid;
@@ -1284,9 +1273,6 @@ dialog p {
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .filter {
-    padding: 0 14px;
-  }
 }
 @media (max-width: 688px) {
   .page {
@@ -1327,10 +1313,6 @@ dialog p {
     justify-content: space-between;
     gap: 0;
   }
-  .filter {
-    padding: 0 10px;
-    font-size: 13px;
-  }
   .grid {
     grid-template-columns: 1fr;
   }
@@ -1345,9 +1327,6 @@ dialog p {
 @media (max-width: 370px) {
   .logo small {
     display: none;
-  }
-  .filter {
-    padding: 0 7px;
   }
   .stage {
     font-size: 15px;
@@ -1840,7 +1819,6 @@ dialog p {
   --hover-edge: #c4beff7d;
   --hover-glow: 0 0 15px #a797ff21;
 }
-.filter,
 .choices label,
 .tree summary,
 .stage .option,
@@ -1867,20 +1845,6 @@ dialog p {
     background-color 0.25s,
     box-shadow 0.3s,
     border-color 0.26s;
-}
-.filter:not([aria-pressed='true']):not(.hot) {
-  background-color: transparent;
-}
-.filter:not([aria-pressed='true']):before,
-.filter:not([aria-pressed='true']):after {
-  opacity: 0;
-}
-.filter.hot:not([aria-pressed='true']) {
-  background-color: #222333;
-  box-shadow: inset 0 0 0 1px #bbbaff52;
-}
-.filter.hot[aria-pressed='true'] {
-  background-color: #393452;
 }
 .choices label {
   color: #cdcddb;
@@ -2054,10 +2018,6 @@ dialog p {
   }
 }
 
-.filter:not([aria-pressed='true']):not(.hot) {
-  background: none;
-  box-shadow: none;
-}
 .editor {
   grid-column: 1/-1;
   display: grid;
@@ -2400,9 +2360,6 @@ dialog p {
     flex-wrap: wrap;
     gap: 16px;
   }
-  .filter {
-    padding: 0 12px;
-  }
   .console .searchBox {
     order: 3;
     margin: 0;
@@ -2416,9 +2373,6 @@ dialog p {
   .viewport {
     grid-row: auto;
     min-height: 305px;
-  }
-  .filter {
-    padding: 0 7px;
   }
   .levels {
     order: 2;
@@ -2439,10 +2393,6 @@ dialog p {
   }
 }
 @media (max-width: 390px) {
-  .filter {
-    padding: 0 5px;
-    font-size: 12px;
-  }
   .console .dockTitle {
     gap: 4px;
   }
@@ -3374,9 +3324,6 @@ body.inMotion #motion {
   .motionBar {
     justify-content: space-between;
   }
-  .filter {
-    padding-inline: 9px;
-  }
 }
 @media (max-width: 690px) {
   .heading {
@@ -3389,11 +3336,6 @@ body.inMotion #motion {
     overflow: auto;
     scrollbar-width: none;
     justify-content: space-between;
-  }
-  nav .filter {
-    flex: none;
-    padding-inline: 6px;
-    font-size: 12px;
   }
   #motion {
     gap: 9px;
@@ -4840,28 +4782,12 @@ body.inMotion #motion {
 #motion .morsButton.compact {
   --btn-icon: 17px;
 }
-@media (max-width: 970px) {
-  nav .filter {
-    padding-inline: 9px;
-  }
-}
-@media (max-width: 790px) {
-  nav .filter {
-    padding-inline: 7px;
-  }
-}
 @media (max-width: 690px) {
   nav[aria-label] {
     display: flex;
     justify-content: flex-start;
     flex-wrap: wrap;
     gap: 2px 4px;
-  }
-  nav[aria-label] .filter {
-    font-size: 13px;
-    padding-inline: 10px;
-    min-height: 34px;
-    height: 34px;
   }
   #partContext {
     gap: 8px;
