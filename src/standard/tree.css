@@ -1,6 +1,7 @@
 .morsTree {
   --unit: 32px;
   --indent: 21px;
+  --twist-width: 20px;
   --stem: #a6a9d355;
   --joint: calc(var(--unit)/2);
   overflow: auto;
@@ -31,6 +32,8 @@
   display: flex;
   align-items: center;
   gap: 6px;
+  /* Keep selection, hover and focus inside the content column. */
+  margin-left: var(--twist-width);
   min-width: 0;
   min-height: var(--unit);
   border-radius: 7px;
@@ -40,7 +43,9 @@
   transition: var(--mors-feedback);
 }
 .morsTwist {
-  width: 20px;
+  /* Preserve the full arrow hit area in the tree gutter. */
+  margin-left: calc(-1 * var(--twist-width));
+  width: var(--twist-width);
   flex: none;
   height: var(--unit);
   display: grid;
@@ -64,7 +69,7 @@
   position: absolute;
   pointer-events: none;
   background: var(--stem);
-  left: calc(10px - var(--indent));
+  left: calc(var(--twist-width) / 2 - var(--indent));
 }
 .morsTreeChildren > .morsTreeNode:before {
   top: 0;
@@ -80,13 +85,13 @@
   width: calc(var(--indent) - 7px);
 }
 .morsTreeChildren > .morsTreeNode:not([aria-expanded]):after {
-  width: calc(var(--indent) + 9px);
+  width: calc(var(--indent) + var(--twist-width) / 2 - 4px);
 }
 .morsTreeNode[aria-expanded='true'] > .morsTreeRow > .morsTwist:after {
   position: absolute;
   top: calc(var(--joint) + 7px);
   height: calc(var(--joint) - 7px);
-  left: 10px;
+  left: calc(var(--twist-width) / 2);
   width: 1px;
   content: '';
   background: var(--stem);

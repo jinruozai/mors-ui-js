@@ -2617,9 +2617,10 @@ dialog p {
   max-width: 100%;
   border: 1px solid #ddddff1f;
   border-radius: 8px;
-  background: #0d0f1a;
+  background-color: #0d0f1a;
   color: #dcdcf3;
-  padding: 0 8px;
+  padding-block: 0;
+  padding-left: 8px;
   outline: 0;
   font: 13px var(--sans);
   transition:
@@ -2627,8 +2628,8 @@ dialog p {
     box-shadow 0.18s,
     background-color 0.18s;
 }
-#motion select {
-  cursor: pointer;
+#motion input {
+  padding-right: 8px;
 }
 #motion :is(input, select):hover {
   border-color: #b1b2f267;
@@ -2641,6 +2642,7 @@ dialog p {
     0 0 12px #957cff28;
 }
 #motion #mSpeed {
+  --arrow-gap: 4px;
   margin: 0 6px;
   width: 72px;
 }
@@ -3428,7 +3430,11 @@ body.inMotion #motion {
   #motion #mSpeed {
     margin: 0 2px;
     width: 58px;
-    padding: 0 3px;
+    font-size: 12px;
+    padding-left: 4px;
+    --arrow-inset: 4px;
+    --arrow-size: 12px;
+    --arrow-gap: 3px;
   }
   .mFoot {
     font-size: 11px;
@@ -4992,7 +4998,13 @@ body {
 #motion .morsField:focus {
   border-color: #afa7e4;
   box-shadow: var(--mors-focus);
-  background: radial-gradient(ellipse at 28% -32%, #b7b3ff15, transparent 70%), #151622;
+  background-color: #151622;
+}
+.stage .morsField:not(select):focus-within,
+.stage .morsField[aria-expanded='true'],
+.morsField.searchBox:focus-within,
+#motion .morsField:not(select):focus {
+  background-image: radial-gradient(ellipse at 28% -32%, #b7b3ff15, transparent 70%);
 }
 .stage .panel,
 .stage :is(.fold, .scroll),

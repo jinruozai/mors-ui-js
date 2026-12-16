@@ -253,3 +253,41 @@ test('game HUD and embedded examples fit narrow screens and preserve state', asy
   await page.locator('.scenes a[href="#expedition"]').click()
   await expect(game.getByRole('meter')).toHaveAttribute('aria-valuenow', '1')
 })
+
+test('tree row highlights clear the connectors and preserve the arrow hit area', async ({ page }) => {
+  await open(page, '/examples/studio.html#editor')
+  for (const name of ['sceneTree', 'fileTree']) {
+    const tree = page.locator('#' + name)
+    const selected = tree.locator('[aria-selected=true]')
+    const gap = await selected.evaluate((node) => {
+      const joint = getComputedStyle(node, '::after')
+      const end = node.getBoundingClientRect().left + parseFloat(joint.left) + parseFloat(joint.width)
+      const row = node.querySelector('.morsTreeRow')
+      return row.getBoundingClientRect().left - end
+    })
+    expect(gap).toBeGreaterThan(0)
+    const toggle = selected.locator('xpath=../..').locator(':scope > .morsTreeRow > .morsTwist')
+    await toggle.click()
+    await expect(selected).toBeHidden()
+    await toggle.click()
+    await expect(selected).toBeVisible()
+  }
+})
+test('select keeps its inset chevron on focus and uses the system indicator in forced colors', async ({
+  page,
+}) => {
+  await open(page, '/examples/studio.html#standard')
+  const field = page.locator('[data-component=select] select')
+  await field.scrollIntoViewIfNeeded()
+  const before = await field.boundingBox()
+  await field.hover()
+  await field.focus()
+  await expect(field).toHaveCSS('appearance', 'none')
+  await expect(field).toHaveCSS('background-image', /^url\(/)
+  expect(await field.boundingBox()).toEqual(before)
+  await field.selectOption({ index: 1 })
+  await expect(field).toHaveValue('扬声器')
+  await page.emulateMedia({ forcedColors: 'active' })
+  await expect(field).not.toHaveCSS('appearance', 'none')
+  await expect(field).toHaveCSS('background-image', 'none')
+})
