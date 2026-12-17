@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="./studio.css" />
     <link rel="stylesheet" href="../src/style.css" />
     <link rel="stylesheet" href="./gallery.css" />
+    <link rel="stylesheet" href="./workbench.css" />
   </head>
   <body>
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
@@ -255,29 +256,12 @@
         >
         <nav class="scenes" aria-label="组合界面" hidden>
           <a href="#editor"
-            ><svg class="sym" aria-hidden="true" viewBox="0 0 24 24"><use href="#hierarchy" /></svg
-            >场景编辑器</a
-          >
-          <a href="#animation"
-            ><svg class="sym" aria-hidden="true" viewBox="0 0 24 24"><use href="#mFilm" /></svg
-            >动画编辑器</a
-          >
-          <a href="#states"
-            ><svg class="sym" aria-hidden="true" viewBox="0 0 24 24"><use href="#mNodes" /></svg
-            >动画状态机</a
+            ><svg class="sym" aria-hidden="true" viewBox="0 0 24 24"><use href="#hierarchy" /></svg>Mors
+            编辑器</a
           >
           <a href="#expedition"
             ><svg class="sym" aria-hidden="true" viewBox="0 0 24 24"><use href="#planet" /></svg
             >游戏界面</a
-          >
-          <a href="#workspace"
-            ><svg class="sym" aria-hidden="true" viewBox="0 0 24 24"><use href="#layers" /></svg
-            >资源工作台</a
-          >
-          <a href="#sheet"
-            ><svg class="sym" aria-hidden="true" viewBox="0 0 24 24">
-              <path d="M3 4h18v16H3ZM3 9h18M3 14h18M10 9v11" /></svg
-            >数据编辑器</a
           >
           <a href="#settings"
             ><svg class="sym" aria-hidden="true" viewBox="0 0 24 24"><use href="#adjust" /></svg
@@ -1148,7 +1132,7 @@
                 </svg></button
               ><button id="toAnimation">
                 <svg aria-hidden="true" class="sym" viewBox="0 0 24 24"><use href="#mFilm" /></svg
-                >进入动画编辑器<svg aria-hidden="true" class="sym" viewBox="0 0 24 24">
+                >打开动画面板<svg aria-hidden="true" class="sym" viewBox="0 0 24 24">
                   <use href="#arrow" />
                 </svg>
               </button>
@@ -1447,7 +1431,7 @@ func _process(dt):
               <div class="drop">
                 <button id="bar2" aria-expanded="false" aria-controls="barMenu2">视图</button>
                 <div class="surface popup" id="barMenu2" hidden>
-                  <button data-react class="surface option">场景编辑器</button
+                  <button data-react class="surface option">场景主视图</button
                   ><button data-react class="surface option">动画工作区</button>
                 </div>
               </div>
@@ -1579,7 +1563,7 @@ func _process(dt):
           <span
             ><svg class="art" viewBox="0 0 64 64" aria-hidden="true"><use href="#gem" /></svg
             ><b id="partName">Crystal</b></span
-          ><span>与场景编辑器同步</span
+          ><span>与编辑器同步</span
           ><button id="viewParts" class="morsButton compact secondary">
             打开编辑器<svg class="sym" aria-hidden="true" viewBox="0 0 24 24"><use href="#arrow" /></svg>
           </button>
@@ -1670,10 +1654,10 @@ func _process(dt):
             清空搜索
           </button>
         </div>
-        <section id="sheet" aria-label="数据编辑器" hidden></section>
+
         <section id="adventure" aria-label="游戏界面" hidden></section>
         <div id="embedded" hidden></div>
-        <section hidden id="editor" class="editor" aria-label="Mors 示例项目">
+        <section id="editor" class="editor" aria-label="Mors 编辑器" hidden>
           <svg width="0" height="0" style="position: absolute" aria-hidden="true">
             <defs>
               <symbol id="hierarchy" viewBox="0 0 24 24">
@@ -1721,151 +1705,6 @@ func _process(dt):
               </symbol>
             </defs>
           </svg>
-          <div class="explorer">
-            <section class="dock scene">
-              <div class="dockTitle">
-                <svg class="sym"><use href="#hierarchy" /></svg>
-                <h2>场景树</h2>
-                <small>Scene</small>
-              </div>
-              <span data-control="search" data-id="sceneQuery" data-label="筛选节点"></span>
-              <div class="sceneTree hierarchy" id="sceneTree" aria-label="场景节点"></div>
-            </section>
-            <section class="dock files">
-              <div class="dockTitle">
-                <svg class="sym"><use href="#folder" /></svg>
-                <h2>文件系统</h2>
-                <small>FileSystem</small>
-              </div>
-              <span data-control="search" data-id="fileQuery" data-label="筛选文件"></span>
-              <div class="fileTree hierarchy" id="fileTree" aria-label="文件目录"></div>
-              <p id="filePath"></p>
-            </section>
-          </div>
-          <section class="dock viewport">
-            <div class="dockTitle">
-              <svg class="sym"><use href="#view" /></svg>
-              <h2>2D 预览</h2>
-              <small>示例项目</small>
-              <button data-tone="secondary" data-compact id="openMotion" title="在动画编辑器中打开">
-                <svg class="sym"><use href="#mFilm" /></svg>动画
-              </button>
-              <span data-control="grid"></span>
-            </div>
-            <div id="world">
-              <svg
-                class="sky"
-                viewBox="0 0 420 360"
-                preserveAspectRatio="xMidYMid slice"
-                aria-hidden="true"
-              >
-                <defs>
-                  <linearGradient id="dusk" x2="0" y2="1">
-                    <stop stop-color="#131729" />
-                    <stop offset=".58" stop-color="#343262" />
-                    <stop offset="1" stop-color="#9270ad" />
-                  </linearGradient>
-                  <radialGradient id="haze">
-                    <stop stop-color="#69e2ff" stop-opacity=".33" />
-                    <stop offset="1" stop-color="#7b8ff5" stop-opacity="0" />
-                  </radialGradient>
-                  <pattern id="stars" width="157" height="135" patternUnits="userSpaceOnUse">
-                    <path
-                      d="M18 9h.2m96 63h.3M28 74h.2M36 98h.2m37-63h.1M134 43h.1m-5 76h.2"
-                      stroke="#d4e0ff"
-                      stroke-width="1.7"
-                      stroke-linecap="round"
-                    />
-                    <use href="#star" x="38" y="45" width="7" height="7" color="#dfd5ff" />
-                  </pattern>
-                </defs>
-                <path fill="url(#dusk)" d="M0 0H420V360H0Z" />
-                <circle cx="210" cy="172" r="170" fill="url(#haze)" />
-                <path fill="url(#stars)" opacity=".83" d="M0 0H420V288H0Z" />
-                <path
-                  fill="#44396c"
-                  d="m0 190 33-24 43 64 39-27 36 33 24-15 59 26 63-65 25 12 46-64 52 63V360H0Z"
-                />
-                <path fill="#8876bd" d="m368 130-46 64 26-9 9 12 4-28 20 4ZM33 166l43 64-35-32-11 6Z" />
-                <path fill="#24244a" d="M0 154 80 257l30-11 42 35 78-18 76-36 19 11 95-69v191H0Z" />
-                <path
-                  fill="#13172c"
-                  d="M0 211 40 245 122 270 185 292 242 280 300 268 343 244 420 218V360H0Z"
-                />
-                <path fill="#191e3c" d="m118 270 92-23 92 23-19 90H143Z" />
-                <ellipse cx="210" cy="269" rx="93" ry="17" fill="#353a67" stroke="#8a82e0" />
-                <ellipse
-                  cx="210"
-                  cy="269"
-                  rx="73"
-                  ry="11"
-                  fill="#272b53"
-                  stroke="#92cefa"
-                  stroke-width="2"
-                />
-                <ellipse cx="210" cy="269" rx="47" ry="6" fill="#76b3ff" opacity=".25" />
-                <path d="m204 295 6-4 6 4-6 10ZM180 292l4 6 4-5-4-3Zm52 1 4 5 4-6-4-2Z" fill="#afc6ff" />
-              </svg>
-              <div class="graph"></div>
-              <div id="sprite" tabindex="0" role="group" aria-label="预览对象，拖动或用方向键移动">
-                <svg viewBox="0 0 64 64" aria-hidden="true"><use href="#gem" /></svg>
-              </div>
-              <div id="coords" role="group" aria-label="预览变换">
-                <span data-axis="x"></span><span data-axis="y"></span><span data-axis="scale"></span
-                ><small>对象已隐藏</small>
-              </div>
-            </div>
-          </section>
-          <section class="dock inspector">
-            <div class="dockTitle">
-              <svg class="sym"><use href="#adjust" /></svg>
-              <h2>检查器</h2>
-              <small>Inspector</small>
-              <span data-control="history"></span>
-            </div>
-            <div class="inspectName">
-              <svg class="art" viewBox="0 0 64 64"><use href="#gem" /></svg><strong></strong
-              ><small>Sprite2D</small>
-            </div>
-            <span data-control="search" data-id="propertyQuery" data-label="筛选属性"></span>
-            <div id="properties">
-              <p class="empty" id="noProperty" hidden>没有匹配的属性</p>
-            </div>
-          </section>
-          <section class="dock console">
-            <div class="dockTitle">
-              <svg class="sym"><use href="#terminal" /></svg>
-              <h2>输出台</h2>
-              <small>Output</small>
-              <span data-control="levels"></span>
-              <span data-control="search" data-id="logQuery" data-label="筛选消息"></span>
-              <button
-                id="merge"
-                data-tone="quiet"
-                data-compact
-                data-icon-only
-                title="合并相邻重复消息"
-                aria-label="合并相邻重复消息"
-                aria-pressed="false"
-              >
-                <svg class="sym"><use href="#layers" /></svg>
-              </button>
-              <button
-                id="clearLog"
-                data-tone="quiet"
-                data-compact
-                data-icon-only
-                class="destructive"
-                title="清空输出"
-                aria-label="清空输出"
-              >
-                <svg class="sym"><use href="#clear" /></svg>
-              </button>
-            </div>
-            <div id="logs" role="log" aria-label="示例项目输出" tabindex="0"></div>
-          </section>
-        </section>
-        <section hidden id="motion" aria-label="动画工作区">
           <svg width="0" height="0" style="position: absolute" aria-hidden="true">
             <defs>
               <symbol id="mFilm" viewBox="0 0 24 24">
@@ -1904,16 +1743,51 @@ func _process(dt):
               </symbol>
             </defs>
           </svg>
-          <div class="motionBar">
-            <div class="modePick" role="group" aria-label="编辑模式">
-              <button data-tone="quiet" data-compact id="toTime" aria-pressed="true">
-                <svg class="sym"><use href="#mFilm" /></svg>动画编辑器
-              </button>
-              <button data-tone="quiet" data-compact id="toTree" aria-pressed="false">
-                <svg class="sym"><use href="#mNodes" /></svg>AnimationTree
-              </button>
+
+          <div id="editorTop" class="motionPart">
+            <div class="projectGroup">
+              <svg class="sym brandMark" viewBox="0 0 24 24" aria-hidden="true">
+                <use href="#mors" />
+              </svg>
+              <strong>Mors</strong>
+              <div id="projectMenu"></div>
+              <span class="projectDivider"></span>
+              <div id="sceneHistory"><span data-control="history"></span></div>
+              <div class="historyTools motionPart">
+                <button
+                  data-tone="quiet"
+                  data-compact
+                  data-icon-only
+                  id="mUndo"
+                  title="撤销"
+                  aria-label="撤销动画编辑"
+                  disabled
+                >
+                  <svg class="sym"><use href="#undoGlyph" /></svg>
+                </button>
+                <button
+                  data-tone="quiet"
+                  data-compact
+                  data-icon-only
+                  id="mRedo"
+                  title="重做"
+                  aria-label="重做动画编辑"
+                  disabled
+                >
+                  <svg class="sym back"><use href="#undoGlyph" /></svg>
+                </button>
+                <button
+                  data-tone="secondary"
+                  data-compact
+                  id="mExport"
+                  title="导出动画项目 JSON"
+                  aria-label="导出动画项目"
+                >
+                  <svg class="sym"><use href="#mSave" /></svg>导出
+                </button>
+              </div>
             </div>
-            <div class="transport">
+            <div class="transport motionPart">
               <button
                 data-tone="quiet"
                 data-compact
@@ -1983,273 +1857,380 @@ func _process(dt):
                 s
               </div>
             </div>
-            <div class="historyTools">
-              <button
-                data-tone="quiet"
-                data-compact
-                data-icon-only
-                id="mUndo"
-                title="撤销"
-                aria-label="撤销动画编辑"
-                disabled
-              >
-                <svg class="sym"><use href="#undoGlyph" /></svg>
-              </button>
-              <button
-                data-tone="quiet"
-                data-compact
-                data-icon-only
-                id="mRedo"
-                title="重做"
-                aria-label="重做动画编辑"
-                disabled
-              >
-                <svg class="sym back"><use href="#undoGlyph" /></svg>
-              </button>
-              <button
-                data-tone="secondary"
-                data-compact
-                id="mExport"
-                title="导出动画项目 JSON"
-                aria-label="导出动画项目"
-              >
-                <svg class="sym"><use href="#mSave" /></svg>导出
-              </button>
+
+            <div class="windowGroup">
+              <div id="panelButtons"></div>
+              <span class="projectDivider"></span>
+              <div id="previewBack"></div>
             </div>
           </div>
-          <div class="motionPanes">
-            <section class="dock clipsPane">
-              <div class="dockTitle">
-                <svg class="sym"><use href="#layers" /></svg>
-                <h2>动画片段</h2>
-                <small id="clipCount">04</small
-                ><button
-                  data-tone="quiet"
-                  data-compact
-                  data-icon-only
-                  id="mCreate"
-                  title="新建片段"
-                  aria-label="新建片段"
-                >
-                  <svg class="sym"><use href="#add" /></svg>
-                </button>
-              </div>
-              <div id="clips"></div>
-              <div class="mMeta">
-                <label for="mLength">时长 · 秒</label
-                ><input
-                  data-field
-                  data-compact
-                  id="mLength"
-                  type="number"
-                  step=".1"
-                  min=".5"
-                  max="30"
-                  value="3"
-                />
-              </div>
-            </section>
-            <section class="dock screening" aria-label="动画预览">
-              <div id="motionScene">
-                <svg
-                  class="panorama"
-                  viewBox="0 0 640 320"
-                  preserveAspectRatio="xMidYMid slice"
-                  aria-hidden="true"
-                >
-                  <defs>
-                    <linearGradient id="twilight" x1="0" x2="0" y2="1">
-                      <stop stop-color="#11172f" />
-                      <stop offset=".5" stop-color="#3a3875" />
-                      <stop offset=".83" stop-color="#a86ea4" />
-                      <stop offset="1" stop-color="#d998b0" />
-                    </linearGradient>
-                    <radialGradient id="mistLight">
-                      <stop stop-color="#90ccff" stop-opacity=".44" />
-                      <stop offset="1" stop-color="#638fff" stop-opacity="0" />
-                    </radialGradient>
-                    <linearGradient id="haloLine">
-                      <stop stop-color="#c3a3ff" />
-                      <stop offset=".48" stop-color="#f1e3ff" />
-                      <stop offset="1" stop-color="#76e0ff" />
-                    </linearGradient>
-                  </defs>
-                  <path fill="url(#twilight)" d="M0 0h640v320H0z" />
-                  <ellipse fill="url(#mistLight)" cx="320" cy="159" rx="205" ry="194" />
-                  <path fill="url(#stars)" opacity=".72" d="M0 0h640v250H0z" />
-                  <g fill="none" stroke="#b6d8ff" stroke-opacity=".17">
-                    <circle cx="320" cy="153" r="106" />
-                    <circle cx="320" cy="153" r="99" stroke-dasharray="2 10" />
-                    <ellipse cx="320" cy="153" rx="211" ry="43" transform="rotate(-19 320 153)" />
-                  </g>
-                  <path
-                    fill="#575487"
-                    d="m0 144 85-55 68 86 57-28 69 76 76 9 60-53 29 8 84-92 112 91v134H0Z"
-                  />
-                  <path
-                    fill="#9f86c2"
-                    d="m85 89 68 86-43-34-9 12-15-26-46 4Zm443 6-84 92 60-35 14 15 11-36 38 8Z"
-                  />
-                  <path
-                    fill="#333660"
-                    d="M0 118 65 172 129 146 216 227 285 239 369 244 437 209 476 218 556 146 591 161 640 124V320H0Z"
-                  />
-                  <path
-                    fill="#212643"
-                    d="M0 146 88 194 120 184 181 237 265 261 374 269 487 217 517 202 558 214 640 163v157H0Z"
-                  />
-                  <path
-                    fill="#13192f"
-                    d="M0 180 84 227 128 222 210 265 328 294 490 243 542 247 640 199V320H0Z"
-                  />
-                  <path fill="#202244" d="m196 249 124-27 124 27-12 71H208z" />
-                  <ellipse cx="320" cy="250" rx="124" ry="22" fill="#3e437b" stroke="#9890e6" />
-                  <ellipse
-                    cx="320"
-                    cy="250"
-                    rx="106"
-                    ry="17"
-                    fill="#282956"
-                    stroke="url(#haloLine)"
-                    stroke-width="1.8"
-                  />
-                  <ellipse
-                    cx="320"
-                    cy="250"
-                    rx="76"
-                    ry="11"
-                    fill="#547cd4"
-                    fill-opacity=".34"
-                    stroke="#868df0"
-                  />
-                  <path
-                    fill="#b7ccff"
-                    d="m313 283 7-5 7 5-7 12ZM273 280l5-4 5 4-5 7zm84 0 5-4 5 4-5 7Z"
-                  />
-                  <g color="#b6eaff">
-                    <use href="#star" x="209" y="79" width="10" height="10" />
-                    <use href="#star" x="401" y="192" width="7" height="7" />
-                    <use href="#star" x="393" y="70" width="13" height="13" />
-                    <use href="#star" x="232" y="178" width="14" height="14" />
-                  </g>
-                </svg>
-                <div class="graph off" id="motionGrid"></div>
-                <div id="castShadow"></div>
-                <div id="mActor" tabindex="0" role="group" aria-label="动画对象，可拖动设置位置关键帧">
-                  <svg viewBox="0 0 64 64"><use href="#gem" /></svg>
-                </div>
-                <div class="screenTop">
-                  <select data-field data-compact id="mTarget" aria-label="预览资源"></select
-                  ><button
-                    data-tone="quiet"
-                    data-compact
-                    data-icon-only
-                    id="mGrid"
-                    title="预览网格"
-                    aria-pressed="false"
-                    aria-label="预览网格"
-                  >
-                    <svg class="sym"><use href="#gridIcon" /></svg>
-                  </button>
-                </div>
-                <div class="screenBottom">
-                  <span id="liveName"></span
-                  ><span id="frameCount"
+          <div id="editorBody">
+            <div class="explorer">
+              <div class="explorerTop">
+                <div id="explorerTabs"></div>
+                <section class="dock scene">
+                  <div class="dockTitle">
+                    <svg class="sym"><use href="#hierarchy" /></svg>
+                    <h2>场景树</h2>
+                    <small>Scene</small>
+                  </div>
+                  <span data-control="search" data-id="sceneQuery" data-label="筛选节点"></span>
+                  <div class="sceneTree hierarchy" id="sceneTree" aria-label="场景节点"></div>
+                </section>
+
+                <section class="dock clipsPane motionPart">
+                  <div class="dockTitle">
+                    <svg class="sym"><use href="#layers" /></svg>
+                    <h2>动画片段</h2>
+                    <small id="clipCount">04</small
+                    ><button
+                      data-tone="quiet"
+                      data-compact
+                      data-icon-only
+                      id="mCreate"
+                      title="新建片段"
+                      aria-label="新建片段"
+                    >
+                      <svg class="sym"><use href="#add" /></svg>
+                    </button>
+                  </div>
+                  <div id="clips"></div>
+                  <div class="mMeta">
+                    <label for="mLength">时长 · 秒</label
                     ><input
-                      id="frameIndex"
+                      data-field
+                      data-compact
+                      id="mLength"
                       type="number"
-                      min="0"
-                      max="90"
-                      value="0"
-                      aria-label="当前帧"
+                      step=".1"
+                      min=".5"
+                      max="30"
+                      value="3"
                     />
-                    / <span id="frameTotal"></span> F</span
-                  >
+                  </div>
+                </section>
+              </div>
+              <section class="dock files">
+                <div class="dockTitle">
+                  <svg class="sym"><use href="#folder" /></svg>
+                  <h2>文件系统</h2>
+                  <small>FileSystem</small>
+                </div>
+                <span data-control="search" data-id="fileQuery" data-label="筛选文件"></span>
+                <div class="fileTree hierarchy" id="fileTree" aria-label="文件目录"></div>
+                <p id="filePath"></p>
+              </section>
+            </div>
+            <div id="mainArea">
+              <div class="mainBar">
+                <div id="documentTabs"></div>
+                <div id="viewTools">
+                  <div id="cameraTools"></div>
+                  <span data-control="grid"></span>
+                  <div id="focusView"></div>
                 </div>
               </div>
-            </section>
-            <section class="dock animInspector">
-              <div class="dockTitle">
-                <svg class="sym"><use href="#adjust" /></svg>
-                <h2 id="mPanelName">动画属性</h2>
-                <small id="mLabel">Transform</small>
+              <section class="viewport" aria-label="场景主视图">
+                <div id="world">
+                  <div id="sceneCamera">
+                    <svg
+                      class="panorama"
+                      viewBox="0 0 640 320"
+                      preserveAspectRatio="none"
+                      aria-hidden="true"
+                    >
+                      <defs>
+                        <pattern id="stars" width="157" height="135" patternUnits="userSpaceOnUse">
+                          <path
+                            d="M18 9h.2m96 63h.3M28 74h.2M36 98h.2m37-63h.1M134 43h.1m-5 76h.2"
+                            stroke="#d4e0ff"
+                            stroke-width="1.1"
+                            stroke-linecap="round"
+                          />
+                          <use href="#star" x="38" y="45" width="5" height="5" color="#dfd5ff" />
+                        </pattern>
+                        <linearGradient id="twilight" x1="0" x2="0" y2="1">
+                          <stop stop-color="#11172f" />
+                          <stop offset=".5" stop-color="#3a3875" />
+                          <stop offset=".83" stop-color="#a86ea4" />
+                          <stop offset="1" stop-color="#d998b0" />
+                        </linearGradient>
+                        <radialGradient id="mistLight">
+                          <stop stop-color="#90ccff" stop-opacity=".44" />
+                          <stop offset="1" stop-color="#638fff" stop-opacity="0" />
+                        </radialGradient>
+                        <linearGradient id="haloLine">
+                          <stop stop-color="#c3a3ff" />
+                          <stop offset=".48" stop-color="#f1e3ff" />
+                          <stop offset="1" stop-color="#76e0ff" />
+                        </linearGradient>
+                      </defs>
+                      <path fill="url(#twilight)" d="M0 0h640v320H0z" />
+                      <ellipse fill="url(#mistLight)" cx="320" cy="159" rx="205" ry="194" />
+                      <path fill="url(#stars)" opacity=".72" d="M0 0h640v250H0z" />
+                      <g fill="none" stroke="#b6d8ff" stroke-opacity=".17">
+                        <circle cx="320" cy="153" r="106" />
+                        <circle cx="320" cy="153" r="99" stroke-dasharray="2 10" />
+                        <ellipse cx="320" cy="153" rx="211" ry="43" transform="rotate(-19 320 153)" />
+                      </g>
+                      <path
+                        fill="#575487"
+                        d="m0 144 85-55 68 86 57-28 69 76 76 9 60-53 29 8 84-92 112 91v134H0Z"
+                      />
+                      <path
+                        fill="#9f86c2"
+                        d="m85 89 68 86-43-34-9 12-15-26-46 4Zm443 6-84 92 60-35 14 15 11-36 38 8Z"
+                      />
+                      <path
+                        fill="#333660"
+                        d="M0 118 65 172 129 146 216 227 285 239 369 244 437 209 476 218 556 146 591 161 640 124V320H0Z"
+                      />
+                      <path
+                        fill="#212643"
+                        d="M0 146 88 194 120 184 181 237 265 261 374 269 487 217 517 202 558 214 640 163v157H0Z"
+                      />
+                      <path
+                        fill="#13192f"
+                        d="M0 180 84 227 128 222 210 265 328 294 490 243 542 247 640 199V320H0Z"
+                      />
+                      <path fill="#202244" d="m196 249 124-27 124 27-12 71H208z" />
+                      <ellipse cx="320" cy="250" rx="124" ry="22" fill="#3e437b" stroke="#9890e6" />
+                      <ellipse
+                        cx="320"
+                        cy="250"
+                        rx="106"
+                        ry="17"
+                        fill="#282956"
+                        stroke="url(#haloLine)"
+                        stroke-width="1.8"
+                      />
+                      <ellipse
+                        cx="320"
+                        cy="250"
+                        rx="76"
+                        ry="11"
+                        fill="#547cd4"
+                        fill-opacity=".34"
+                        stroke="#868df0"
+                      />
+                      <path
+                        fill="#b7ccff"
+                        d="m313 283 7-5 7 5-7 12ZM273 280l5-4 5 4-5 7zm84 0 5-4 5 4-5 7Z"
+                      />
+                      <g color="#b6eaff">
+                        <use href="#star" x="209" y="79" width="10" height="10" />
+                        <use href="#star" x="401" y="192" width="7" height="7" />
+                        <use href="#star" x="393" y="70" width="13" height="13" />
+                        <use href="#star" x="232" y="178" width="14" height="14" />
+                      </g>
+                    </svg>
+
+                    <div class="graph"></div>
+                    <div
+                      id="sprite"
+                      data-viewport-control
+                      tabindex="0"
+                      role="group"
+                      aria-label="预览对象，拖动或用方向键移动"
+                    >
+                      <svg viewBox="0 0 64 64" aria-hidden="true"><use href="#gem" /></svg>
+                    </div>
+
+                    <div id="motionScene" hidden>
+                      <div id="castShadow"></div>
+                      <div
+                        id="mActor"
+                        data-viewport-control
+                        tabindex="0"
+                        role="group"
+                        aria-label="动画对象，可拖动设置位置关键帧"
+                      >
+                        <svg viewBox="0 0 64 64"><use href="#gem" /></svg>
+                      </div>
+                    </div>
+                  </div>
+                  <div id="viewportAxes" aria-hidden="true"><span>X</span><span>Y</span></div>
+                  <div id="coords" data-viewport-control role="group" aria-label="预览变换">
+                    <span data-axis="x"></span><span data-axis="y"></span><span data-axis="scale"></span
+                    ><small>对象已隐藏</small>
+                  </div>
+
+                  <div id="animationHud" class="motionPart" hidden>
+                    <div class="screenTop">
+                      <select data-field data-compact id="mTarget" aria-label="预览资源"></select>
+                    </div>
+                    <div class="screenBottom">
+                      <span id="liveName"></span
+                      ><span id="frameCount"
+                        ><input
+                          id="frameIndex"
+                          type="number"
+                          min="0"
+                          max="90"
+                          value="0"
+                          aria-label="当前帧"
+                        />
+                        / <span id="frameTotal"></span> F</span
+                      >
+                    </div>
+                  </div>
+                </div>
+              </section>
+              <section id="sheet" aria-label="道具表" hidden></section>
+            </div>
+            <div id="bottomArea">
+              <div id="bottomContent">
+                <section class="dock console">
+                  <div class="dockTitle">
+                    <svg class="sym"><use href="#terminal" /></svg>
+                    <h2>输出台</h2>
+                    <small>Output</small>
+                    <span data-control="levels"></span>
+                    <span data-control="search" data-id="logQuery" data-label="筛选消息"></span>
+                    <button
+                      id="merge"
+                      data-tone="quiet"
+                      data-compact
+                      data-icon-only
+                      title="合并相邻重复消息"
+                      aria-label="合并相邻重复消息"
+                      aria-pressed="false"
+                    >
+                      <svg class="sym"><use href="#layers" /></svg>
+                    </button>
+                    <button
+                      id="clearLog"
+                      data-tone="quiet"
+                      data-compact
+                      data-icon-only
+                      class="destructive"
+                      title="清空输出"
+                      aria-label="清空输出"
+                    >
+                      <svg class="sym"><use href="#clear" /></svg>
+                    </button>
+                  </div>
+                  <div id="logs" role="log" aria-label="示例项目输出" tabindex="0"></div>
+                </section>
+
+                <section id="motion" aria-label="动画工具" hidden>
+                  <section class="dock timelinePane" id="timePane">
+                    <div class="dockTitle">
+                      <svg class="sym"><use href="#mFilm" /></svg>
+                      <h2>时间轴</h2>
+                      <small>30 FPS</small>
+                      <button
+                        data-tone="quiet"
+                        data-compact
+                        id="mSnap"
+                        aria-pressed="true"
+                        title="对齐到整帧"
+                      >
+                        吸附
+                      </button>
+                      <button
+                        data-tone="quiet"
+                        data-compact
+                        id="mCurves"
+                        aria-pressed="true"
+                        title="显示轨道曲线"
+                      >
+                        <svg class="sym"><use href="#mCurve" /></svg>曲线
+                      </button>
+                      <button data-tone="quiet" data-compact id="mAddKey" title="当前位置插入关键帧">
+                        <svg class="sym"><use href="#mKey" /></svg>插帧
+                      </button>
+                      <button
+                        data-tone="quiet"
+                        data-compact
+                        data-icon-only
+                        class="destructive"
+                        id="mRemoveKey"
+                        title="删除关键帧"
+                        aria-label="删除关键帧"
+                      >
+                        <svg class="sym"><use href="#clear" /></svg>
+                      </button>
+                    </div>
+                    <div class="timeScroll">
+                      <div id="timeline">
+                        <div id="lanes"></div>
+                        <div id="playField">
+                          <div id="needle"><i></i></div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="mFoot">
+                      <span id="timeHelp">拖动标尺预览 · 双击轨道插帧 · 拖动菱形调整时间</span
+                      ><span id="keyCount"></span>
+                    </div>
+                  </section>
+                  <section class="dock statePane" id="treePane" hidden>
+                    <div class="dockTitle">
+                      <svg class="sym"><use href="#mNodes" /></svg>
+                      <h2>状态机</h2>
+                      <small>StateMachine</small>
+                      <button data-tone="quiet" data-compact id="autoState" aria-pressed="true">
+                        自动切换
+                      </button>
+                      <button data-tone="quiet" data-compact id="wireMode" aria-pressed="false">
+                        <svg class="sym"><use href="#mLink" /></svg>连线
+                      </button>
+                      <button
+                        data-tone="quiet"
+                        data-compact
+                        data-icon-only
+                        class="destructive"
+                        id="dropWire"
+                        title="移除选中连线"
+                        aria-label="移除选中连线"
+                      >
+                        <svg class="sym"><use href="#clear" /></svg>
+                      </button>
+                    </div>
+                    <div id="board"></div>
+                    <div class="mFoot">
+                      <span id="stateHelp">点击状态播放 · 拖动调整布局 · 点击箭头编辑过渡</span
+                      ><span id="wireCount"></span>
+                    </div>
+                  </section>
+                </section>
+                <section id="performancePane" aria-label="帧性能" hidden></section>
+                <section id="historyPane" aria-label="场景编辑历史" hidden></section>
               </div>
-              <div id="mProperties"></div>
-              <div id="mGraphProps" hidden></div>
-            </section>
+              <div id="bottomBar"></div>
+            </div>
+            <div id="rightArea">
+              <div id="inspectorTabs"></div>
+              <section class="dock inspector">
+                <div class="dockTitle">
+                  <svg class="sym"><use href="#adjust" /></svg>
+                  <h2>检查器</h2>
+                  <small>Inspector</small>
+                </div>
+                <div class="inspectName">
+                  <svg class="art" viewBox="0 0 64 64"><use href="#gem" /></svg><strong></strong
+                  ><small>Sprite2D</small>
+                </div>
+                <span data-control="search" data-id="propertyQuery" data-label="筛选属性"></span>
+                <div id="properties">
+                  <p class="empty" id="noProperty" hidden>没有匹配的属性</p>
+                </div>
+              </section>
+
+              <section class="dock animInspector motionPart">
+                <div class="dockTitle">
+                  <svg class="sym"><use href="#adjust" /></svg>
+                  <h2 id="mPanelName">动画属性</h2>
+                  <small id="mLabel">Transform</small>
+                </div>
+                <div id="mProperties"></div>
+                <div id="mGraphProps" hidden></div>
+              </section>
+
+              <section id="sheetInspector" hidden></section>
+            </div>
           </div>
-          <section class="dock timelinePane" id="timePane">
-            <div class="dockTitle">
-              <svg class="sym"><use href="#mFilm" /></svg>
-              <h2>时间轴</h2>
-              <small>30 FPS</small>
-              <button data-tone="quiet" data-compact id="mSnap" aria-pressed="true" title="对齐到整帧">
-                吸附
-              </button>
-              <button
-                data-tone="quiet"
-                data-compact
-                id="mCurves"
-                aria-pressed="true"
-                title="显示轨道曲线"
-              >
-                <svg class="sym"><use href="#mCurve" /></svg>曲线
-              </button>
-              <button data-tone="quiet" data-compact id="mAddKey" title="当前位置插入关键帧">
-                <svg class="sym"><use href="#mKey" /></svg>插帧
-              </button>
-              <button
-                data-tone="quiet"
-                data-compact
-                data-icon-only
-                class="destructive"
-                id="mRemoveKey"
-                title="删除关键帧"
-                aria-label="删除关键帧"
-              >
-                <svg class="sym"><use href="#clear" /></svg>
-              </button>
-            </div>
-            <div class="timeScroll">
-              <div id="timeline">
-                <div id="lanes"></div>
-                <div id="playField">
-                  <div id="needle"><i></i></div>
-                </div>
-              </div>
-            </div>
-            <div class="mFoot">
-              <span id="timeHelp">拖动标尺预览 · 双击轨道插帧 · 拖动菱形调整时间</span
-              ><span id="keyCount"></span>
-            </div>
-          </section>
-          <section class="dock statePane" id="treePane" hidden>
-            <div class="dockTitle">
-              <svg class="sym"><use href="#mNodes" /></svg>
-              <h2>状态机</h2>
-              <small>StateMachine</small>
-              <button data-tone="quiet" data-compact id="autoState" aria-pressed="true">自动切换</button>
-              <button data-tone="quiet" data-compact id="wireMode" aria-pressed="false">
-                <svg class="sym"><use href="#mLink" /></svg>连线
-              </button>
-              <button
-                data-tone="quiet"
-                data-compact
-                data-icon-only
-                class="destructive"
-                id="dropWire"
-                title="移除选中连线"
-                aria-label="移除选中连线"
-              >
-                <svg class="sym"><use href="#clear" /></svg>
-              </button>
-            </div>
-            <div id="board"></div>
-            <div class="mFoot">
-              <span id="stateHelp">点击状态播放 · 拖动调整布局 · 点击箭头编辑过渡</span
-              ><span id="wireCount"></span>
-            </div>
-          </section>
           <dialog class="surface" id="clipDialog">
             <form id="clipForm">
               <h2>新建动画片段</h2>

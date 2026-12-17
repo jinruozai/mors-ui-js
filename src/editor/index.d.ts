@@ -309,3 +309,46 @@ export function clipList<T = string>(opt: {
   value?: T
   onChange?: (id: T) => void
 }): HTMLDivElement & Writable<T> & { setItems(items: ClipItem<T>[]): void }
+export type WorkbenchEdge = 'left' | 'right' | 'bottom'
+export interface WorkbenchLayout {
+  sizes: Record<WorkbenchEdge, number>
+  collapsed: WorkbenchEdge[]
+}
+export function workbench(options: {
+  main: HTMLElement
+  left?: HTMLElement
+  right?: HTMLElement
+  bottom?: HTMLElement
+  sizes?: Partial<WorkbenchLayout['sizes']>
+  minimum?: Partial<Record<WorkbenchEdge | 'mainWidth' | 'mainHeight', number>>
+  collapsed?: WorkbenchEdge[]
+  labels?: Partial<Record<WorkbenchEdge, string>>
+  onLayoutChange?: (layout: WorkbenchLayout) => void
+}): HTMLDivElement & {
+  measure(): void
+  getLayout(): WorkbenchLayout
+  setLayout(layout: { sizes?: Partial<WorkbenchLayout['sizes']>; collapsed?: WorkbenchEdge[] }): void
+  setCollapsed(edge: WorkbenchEdge, hidden: boolean): void
+  isCollapsed(edge: WorkbenchEdge): boolean
+  toggle(edge: WorkbenchEdge): void
+  reset(): void
+  destroy(): void
+}
+export interface Camera extends Point {
+  zoom: number
+}
+export function viewport(options: {
+  content: HTMLElement
+  host?: HTMLElement
+  label?: string
+  controls?: boolean | HTMLElement
+  minZoom?: number
+  maxZoom?: number
+  onChange?: (view: Camera) => void
+}): HTMLElement & {
+  getViewport(): Camera
+  setViewport(view: Partial<Camera>): void
+  zoomBy(factor: number, x?: number, y?: number): void
+  reset(): void
+  destroy(): void
+}

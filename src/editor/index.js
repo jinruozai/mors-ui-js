@@ -16,3 +16,5 @@ export {
 export { graphCanvas } from './graph.js'
 export { stateGraph } from './state-graph.js'
 export { blendTree, shaderGraph, behaviorTree } from './flow-graphs.js'
+export { workbench } from './workbench.js'
+export { viewport } from './viewport.js'

@@ -304,3 +304,117 @@
 .morsPathFace {
   min-width: 23px;
 }
+
+.morsWorkbench {
+  isolation: isolate;
+  position: relative;
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  grid-template-columns: var(--work-left, 0px) minmax(0, 1fr) var(--work-right, 0px);
+  grid-template-rows: minmax(0, 1fr) var(--work-bottom, 0px);
+}
+.morsWorkbench > * {
+  min-width: 0;
+  min-height: 0;
+}
+.morsWorkbenchMain {
+  grid-area: 1/2;
+  overflow: auto;
+}
+.morsWorkbenchPanel {
+  overflow: auto;
+  background: var(--mors-pane);
+}
+.morsWorkbenchPanel[data-side='left'] {
+  grid-area: 1/1/3/2;
+  margin-right: 6px;
+}
+.morsWorkbenchPanel[data-side='right'] {
+  grid-area: 1/3/3/4;
+  margin-left: 6px;
+}
+.morsWorkbenchPanel[data-side='bottom'] {
+  grid-area: 2/2;
+  margin-top: 6px;
+}
+.morsWorkbench > .morsGrip {
+  width: 6px;
+  outline: none;
+}
+.morsWorkbench > .morsGrip[data-edge='left'] {
+  grid-area: 1/1/3/2;
+  justify-self: end;
+}
+.morsWorkbench > .morsGrip[data-edge='right'] {
+  grid-area: 1/3/3/4;
+}
+.morsWorkbench > .morsGrip[data-edge='bottom'] {
+  grid-area: 2/2;
+  align-self: start;
+  width: 100%;
+  height: 6px;
+  cursor: row-resize;
+}
+.morsWorkbench > .morsGrip:after {
+  inset: 0 2px;
+  background: transparent;
+}
+.morsWorkbench > .morsGrip[data-edge='bottom']:after {
+  inset: 2px 0;
+}
+.morsWorkbench > .morsGrip:is(:hover, :focus-visible, :active):after {
+  background: var(--mors-accent);
+}
+.morsWorkbenchVeil {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: #08091480;
+}
+.morsWorkbench.compactWorkbench > .morsWorkbenchPanel:is([data-side='left'], [data-side='right']) {
+  grid-area: 1/2/3/3;
+  width: min(88%, 328px);
+  margin: 0;
+  z-index: 5;
+  box-shadow: 0 0 40px #04040c90;
+}
+.compactWorkbench > .morsWorkbenchPanel[data-side='right'] {
+  justify-self: end;
+}
+.morsWorkbench > [hidden] {
+  display: none;
+}
+.morsViewport {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #10111c;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.morsViewport.moving {
+  cursor: grabbing;
+}
+.morsViewportLayer {
+  position: absolute;
+  inset: 0;
+  transform-origin: center;
+  display: grid;
+  place-items: center;
+}
+.morsViewport > .morsViewportTools {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  background: #17182ad6;
+  border-radius: 10px;
+}
+.morsViewportTools > .morsButton:not(.iconOnly) {
+  font: 12px var(--mono, monospace);
+  width: 46px;
+  padding: 0;
+}

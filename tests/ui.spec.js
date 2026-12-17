@@ -146,7 +146,7 @@ test('all component pages mount, examples parse, and small screens fit', async (
     for (const id of await page.locator('#catalog a').evaluateAll((nodes) => nodes.map((n) => n.hash)))
       hashes.add(id)
   }
-  expect(hashes.size).toBe(92)
+  expect(hashes.size).toBe(94)
   const code = []
   await page.setViewportSize({ width: 375, height: 810 })
   for (const hash of hashes) {
@@ -189,19 +189,11 @@ test('standalone settings support draft and cancel', async ({ page }) => {
   await expect(volume).toHaveValue('58')
 })
 
-test('standalone composition synchronizes scene selection, settings, meter and reset', async ({
-  page,
-}) => {
+test('the old resource workspace opens the single Mors editor', async ({ page }) => {
   await open(page, '/examples/composition.html')
-  await page.locator('#objects [data-id=moon] .morsTreeLabel').click()
-  await expect(page.locator('#properties h2')).toHaveText('Moon')
-  await page.locator('#objects').getByText('文件树').click()
-  await expect(page.locator('#objects [data-id=moon]')).toHaveAttribute('aria-selected', 'true')
-  await page.locator('.morsAbility').click()
-  await expect(page.getByRole('meter')).toHaveAttribute('aria-valuenow', '80')
-  await expect(page.locator('[data-key=power] input[type=number]')).toHaveValue('80')
-  await page.getByText('重置属性').click()
-  await expect(page.getByRole('meter')).toHaveAttribute('aria-valuenow', '70')
+  await expect(page).toHaveURL(/studio.html#editor$/)
+  await expect(page.locator('#editor .morsWorkbench')).toBeVisible()
+  await expect(page.locator('.scenes a')).toHaveCount(3)
 })
 test('studio snippets resolve to the documented package entry', async ({ page }) => {
   await open(page, '/examples/studio.html')
@@ -220,10 +212,10 @@ test('studio separates documented components, variants and full examples', async
   await open(page, '/examples/studio.html')
   const cards = page.locator('[data-component]:visible')
   for (const [area, count] of [
-    ['all', 92],
+    ['all', 94],
     ['standard', 57],
     ['game', 5],
-    ['editor', 30],
+    ['editor', 32],
   ]) {
     await page.locator('.areas [data-area=' + area + ']').click()
     await expect(cards).toHaveCount(count)
@@ -240,20 +232,20 @@ test('studio separates documented components, variants and full examples', async
   await page.locator('#findKit').fill('unlisted')
   await expect(page.locator('#noKit')).toBeVisible()
   await page.locator('#clearSearch').click()
-  await expect(cards).toHaveCount(30)
+  await expect(cards).toHaveCount(32)
   await page.locator('.views a').last().click()
   await expect(page.locator('#editor')).toBeVisible()
   await expect(page.locator('.cell:visible')).toHaveCount(0)
-  await page.locator('.scenes a[href="#states"]').click()
+  await page.locator('#toTree').click()
   await expect(page.locator('#treePane')).toBeVisible()
   await page.locator('#toTime').click()
   await expect(page).toHaveURL(/#animation$/)
   await expect(page.locator('#timePane')).toBeVisible()
   await page.goBack()
   await expect(page.locator('#treePane')).toBeVisible()
-  await page.locator('.views a').first().click()
+  await page.locator('#previewBack button').click()
   await expect(page).toHaveURL(/#editor-components$/)
-  await expect(cards).toHaveCount(30)
+  await expect(cards).toHaveCount(32)
 })
 
 test('game HUD and embedded examples fit narrow screens and preserve state', async ({ page }) => {
@@ -279,10 +271,7 @@ test('game HUD and embedded examples fit narrow screens and preserve state', asy
     )
     .toBeGreaterThan(3)
   await page.keyboard.up('ArrowRight')
-  for (const [key, title] of [
-    ['workspace', '资源工作台'],
-    ['settings', '声音设置'],
-  ]) {
+  for (const [key, title] of [['settings', '声音设置']]) {
     await page.locator('.scenes a[href="#' + key + '"]').click()
     await expect(page.frameLocator('iframe[title="' + title + '"]').locator('main')).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)

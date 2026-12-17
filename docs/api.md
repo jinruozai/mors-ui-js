@@ -145,7 +145,36 @@ document.querySelector('#settings').append(gain)
 
 属性组可设置 `subtitle` 副标题或 `collapsible: false` 无折叠标题布局，字段的 `search` 可补充搜索别名。渐变、曲线、锚点的返回值见上方复合控件表。
 
+### 固定工作区
+
+```js
+import { workbench, viewport } from 'mors-ui-js/editor'
+import 'mors-ui-js/style.css'
+
+const content = document.createElement('div')
+content.textContent = '场景'
+const scene = viewport({ content })
+const panel = (text) => Object.assign(document.createElement('section'), { textContent: text })
+const layout = workbench({
+  main: scene,
+  left: panel('层级'),
+  right: panel('检查器'),
+  bottom: panel('输出'),
+  sizes: { left: 240, right: 300, bottom: 180 },
+  labels: { left: '层级宽度', right: '检查器宽度', bottom: '输出高度' },
+})
+layout.style.height = '75vh'
+document.body.append(layout)
+```
+
+- `main` 必填。其余三个区域可省略。父容器应有可用高度。尺寸单位为像素，`minimum` 可指定各栏最小尺寸以及 `mainWidth`、`mainHeight`。
+- 调用 `toggle('right')` 或 `setCollapsed('right', true)` 控制显示。拖动、方向键或 Shift 加方向键调整分隔条，双击恢复初始尺寸。通过 `getLayout()` 和 `setLayout(snapshot)` 存取桌面布局。窄屏时左右栏临时覆盖主视图，使用 `isCollapsed(key)` 查询实际状态。
+- `viewport` 接受 `content` 内容层和可选的 `host`。拖动平移，滚轮围绕光标缩放。为需要自己处理拖动的子节点添加 `data-viewport-control`。使用 `controls: false` 关闭工具栏，或传入容器将工具栏放到外部。
+- 视口使用 `getViewport()`、`setViewport({x,y,zoom})`、`zoomBy(factor,x,y)` 和 `reset()`。偏移和缩放锚点以视口中心为原点。卸载时分别调用 `scene.destroy()` 和 `layout.destroy()`。
+
 ## 常用扩展
+
+- `segment` 支持 `getValue()` 和静默的 `setValue(value)`，可以同步地址栏与活动面板。
 
 - `button` 的 `on`、`off` 各传一组 `{label, icon, title}`，用 `pressed` 设初值。自定义内容可传 `content`，图标按钮仍需可读的标签。
 - `numberInput({ value: 0.72, percent: true })` 显示 72%，读取、提交和编辑事件保持比率单位。整数可用 `radix: 'hex'` 或 `'bin'`。向量的 `layout: 'column'` 适合窄栏。

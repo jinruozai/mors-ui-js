@@ -2,7 +2,7 @@ import * as ui from '../src/standard/index.js'
 import { dataGrid, propertyForm, changeReview } from '../src/editor/index.js'
 
 // The host owns the example data, history and baseline. All inputs are public controls.
-export function mountSheet(root) {
+export function mountSheet(root, inspector) {
   const kinds = ['结晶', '星体', '能量']
   const names = [
     '晨曦水晶',
@@ -191,8 +191,8 @@ export function mountSheet(root) {
   )
   bar.classList.add('sheetBar')
   note.classList.add('sheetBar')
-  root.append(
-    ui.panel([bar, grid, note], { gap: 14 }),
+  root.append(ui.panel([bar, grid, note], { gap: 10 }))
+  inspector.append(
     ui.panel(
       [
         ui.row([glyph, ui.stack([title, subtitle], { gap: 4 })], { gap: 16 }),

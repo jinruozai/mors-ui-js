@@ -1,3 +1,4 @@
+import { createWorkspace } from './workbench.js'
 import { catalog, titles } from '../docs/catalog.js'
 import { sceneTree, fileTree } from '../src/editor/index.js'
 import { mountAdventure } from './adventure.js'
@@ -65,6 +66,7 @@ function makeCards() {
     }
     if (
       item.group === '节点编辑' ||
+      item.group === '工作区' ||
       item.id === 'stateGraph' ||
       [
         'dataGrid',
@@ -91,6 +93,8 @@ function makeCards() {
     'fileTree',
     'inspector',
     'consolePanel',
+    'workbench',
+    'viewport',
     'timelineTrack',
     'timeline',
     'stateGraph',
@@ -140,33 +144,7 @@ function makeCards() {
   })
 }
 
-function embeddedPreview() {
-  const container = $('#embedded')
-  const frames = new Map()
-  return function display(id, label) {
-    const file = { workspace: 'composition', settings: 'settings' }[id]
-    container.hidden = !file
-    for (const [key, frame] of frames) frame.hidden = key !== id
-    if (!file || frames.has(id)) return
-    const frame = document.createElement('iframe')
-    frame.src = './' + file + '.html'
-    frame.title = label
-    frame.className = file
-    if (id === 'workspace') {
-      frame.addEventListener('load', () => {
-        const doc = frame.contentDocument
-        doc.body.classList.add('embedded')
-        new ResizeObserver(([entry]) => {
-          if (entry.contentRect.height) frame.style.height = Math.ceil(entry.contentRect.height) + 'px'
-        }).observe(doc.body)
-      })
-    }
-    container.append(frame)
-    frames.set(id, frame)
-  }
-}
-
-export function initGallery({ observe, showAnimation, refreshKey }) {
+export function initGallery({ observe, showAnimation, refreshKey, sceneHistory, onZoom }) {
   const cards = makeCards()
   const lazy = new IntersectionObserver(
     (entries) => {
@@ -187,10 +165,10 @@ export function initGallery({ observe, showAnimation, refreshKey }) {
   const areas = links('.areas'),
     scenes = links('.scenes'),
     views = links('.views')
-  const display = embeddedPreview()
+  const editor = createWorkspace({ navigate, showAnimation, sceneHistory, onZoom })
+  const embedded = $('#embedded')
   const adventure = $('#adventure')
-  const sheet = $('#sheet')
-  let loadingSheet
+
   let currentArea = areas[0],
     currentScene = scenes[0],
     combined = false
@@ -224,12 +202,14 @@ export function initGallery({ observe, showAnimation, refreshKey }) {
     if (!$('#keyPreview').closest('.cell').hidden) refreshKey()
   }
   function route() {
-    const scene = scenes.find((link) => link.hash === location.hash)
+    const requested = location.hash.slice(1)
+    const section = editor.routes.includes(requested) ? 'editor' : requested
+    const scene = scenes.find((link) => link.hash === '#' + section)
     combined = !!scene
     if (combined) currentScene = scene
     else currentArea = areas.find((link) => link.hash === location.hash) ?? areas[0]
     const id = combined ? scene.hash.slice(1) : 'components'
-    const animation = id === 'animation' || id === 'states'
+    const editing = id === 'editor'
     views[0].setAttribute('href', currentArea.hash)
     views[1].setAttribute('href', currentScene.hash)
     for (const link of [...views, ...areas, ...scenes]) {
@@ -237,25 +217,29 @@ export function initGallery({ observe, showAnimation, refreshKey }) {
       else link.removeAttribute('aria-current')
     }
     document.title = (combined ? scene.textContent : '基础 UI 组件') + ' · Mors UI JS'
-    document.body.classList.toggle('inMotion', animation)
+    document.body.classList.toggle('editing', editing)
     for (const key of ['.areas', '.kitFind', '#auto', '#openLab', 'footer .hud'])
       $(key).hidden = combined
     $('.scenes').hidden = !combined
-    $('#editor').hidden = id !== 'editor'
-    $('#motion').hidden = !animation
-    if (animation) showAnimation(id === 'states')
-    sheet.hidden = id !== 'sheet'
-    if (!sheet.hidden) loadingSheet ??= import('./sheet.js').then(({ mountSheet }) => mountSheet(sheet))
+    $('#editor').hidden = !editing
+    editor.show(editing ? requested : null)
+    embedded.hidden = id !== 'settings'
+    if (!embedded.hidden && !embedded.childElementCount) {
+      const frame = document.createElement('iframe')
+      frame.className = 'settings'
+      frame.title = '声音设置'
+      frame.src = './settings.html'
+      embedded.append(frame)
+    }
     adventure.hidden = id !== 'expedition'
     if (!adventure.hidden && !adventure.childElementCount) mountAdventure(adventure)
-    display(id, scene?.textContent)
     filter()
   }
   function navigate(id) {
-    const insideMotion = !$('#motion').hidden && (id === 'animation' || id === 'states')
+    const insideEditor = !$('#editor').hidden && editor.routes.includes(id)
     if (location.hash !== '#' + id) history.pushState(null, '', '#' + id)
     route()
-    if (!insideMotion) window.scrollTo({ top: 0, behavior: 'instant' })
+    if (!insideEditor) window.scrollTo({ top: 0, behavior: 'instant' })
   }
   for (const link of [...areas, ...scenes, ...views]) {
     link.addEventListener('click', (e) => {

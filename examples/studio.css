@@ -2018,15 +2018,6 @@ dialog p {
   }
 }
 
-.editor {
-  grid-column: 1/-1;
-  display: grid;
-  grid-template-columns: minmax(220px, 0.83fr) minmax(270px, 1.45fr) minmax(295px, 1fr);
-  gap: 12px;
-  animation: reveal 0.3s var(--ease);
-  font-size: 14px;
-  color: #d9dbea;
-}
 .dock {
   display: flex;
   flex-direction: column;
@@ -2143,9 +2134,6 @@ dialog p {
   white-space: nowrap;
   text-overflow: ellipsis;
   overflow: hidden;
-}
-.viewport {
-  min-height: 362px;
 }
 #world {
   flex: 1;
@@ -2278,9 +2266,6 @@ dialog p {
   width: 30%;
   flex: none;
 }
-.console {
-  grid-column: 1/-1;
-}
 .console .dockTitle {
   height: auto;
   min-height: 54px;
@@ -2346,15 +2331,7 @@ dialog p {
   text-align: center;
   padding: 20px 0;
 }
-@media (max-width: 970px) {
-  .editor {
-    grid-template-columns: 1fr 1fr;
-  }
-  .viewport {
-    grid-column: 1/-1;
-    grid-row: 1;
-  }
-}
+
 @media (max-width: 804px) {
   .heading {
     flex-wrap: wrap;
@@ -2367,13 +2344,6 @@ dialog p {
   }
 }
 @media (max-width: 688px) {
-  .editor {
-    grid-template-columns: 1fr;
-  }
-  .viewport {
-    grid-row: auto;
-    min-height: 305px;
-  }
   .levels {
     order: 2;
     width: 100%;
@@ -2514,84 +2484,57 @@ dialog p {
   --mAccent: #baacff;
   animation: reveal 0.35s var(--ease);
 }
-.motionBar,
-.modePick,
 .transport,
 .historyTools,
 .screenTop,
 .screenBottom,
 .mMeta,
 .mFoot,
-.motionPanes .mRow,
+.animInspector .mRow,
 .timeLabel,
 .clipItem {
   display: flex;
   align-items: center;
 }
-.motionBar,
 .screenTop,
 .screenBottom,
 .mMeta,
 .mFoot {
   justify-content: space-between;
 }
-.motionBar {
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.modePick {
-  padding: 4px;
-  background: #131420;
-  border: 1px solid var(--hair);
-  border-radius: 14px;
-  gap: 3px;
-}
-#motion :is(.clipItem, .keyDot) {
+:is(#motion, .motionPart) :is(.clipItem, .keyDot) {
   transition:
     color 0.19s,
     box-shadow 0.23s,
     background-color 0.2s;
 }
-#motion .modePick button[id] {
-  height: 34px;
-  padding: 0 16px;
-  font-weight: 500;
-}
-#motion .modePick button[id][aria-pressed='true'] {
-  color: #fff;
-  background: linear-gradient(150deg, #393357, #292641);
-  box-shadow:
-    inset 0 0 0 1px #c9beff70,
-    inset 0 1px 3px #dbdeff2b,
-    0 0 12px #554daf20;
-}
-#motion .sym {
+:is(#motion, .motionPart) .sym {
   width: 17px;
   height: 17px;
   pointer-events: none;
 }
-#motion .back {
+:is(#motion, .motionPart) .back {
   transform: scaleX(-1);
 }
-#motion .dockTitle {
+:is(#motion, .motionPart) .dockTitle {
   height: 44px;
   gap: 8px;
   padding: 0 14px;
 }
-#motion .dockTitle h2 {
+:is(#motion, .motionPart) .dockTitle h2 {
   font-size: 14px;
 }
-#motion .transport {
+:is(#motion, .motionPart) .transport {
   gap: 4px;
 }
-#motion .transport button[id],
-#motion .historyTools button[id]:not(#mExport),
-#motion .dockTitle button:is(#mCreate, #mRemoveKey, #dropWire) {
+:is(#motion, .motionPart) .transport button[id],
+:is(#motion, .motionPart) .historyTools button[id]:not(#mExport),
+:is(#motion, .motionPart) .dockTitle button:is(#mCreate, #mRemoveKey, #dropWire) {
   padding: 0;
   width: 32px;
 }
-#motion #mPlay,
-#motion #mPlay:hover {
+:is(#motion, .motionPart) #mPlay,
+:is(#motion, .motionPart) #mPlay:hover {
   width: 37px;
   min-height: 37px;
   border-radius: 50%;
@@ -2601,16 +2544,16 @@ dialog p {
     inset 0 1px 2px #fff9,
     0 0 14px #9c85ff42;
 }
-#motion #mPlay:hover {
+:is(#motion, .motionPart) #mPlay:hover {
   box-shadow:
     inset 0 2px 4px #fff9,
     0 0 20px #a49bff88;
 }
-#motion #mPlay:active {
+:is(#motion, .motionPart) #mPlay:active {
   background: #9380e5;
 }
-#motion input,
-#motion select {
+:is(#motion, .motionPart) input,
+:is(#motion, .motionPart) select {
   height: 30px;
   min-width: 0;
   max-width: 100%;
@@ -2627,20 +2570,20 @@ dialog p {
     box-shadow 0.18s,
     background-color 0.18s;
 }
-#motion input {
+:is(#motion, .motionPart) input {
   padding-right: 8px;
 }
-#motion :is(input, select):hover {
+:is(#motion, .motionPart) :is(input, select):hover {
   border-color: #b1b2f267;
   background-color: #1c1e33;
 }
-#motion :is(input, select):focus {
+:is(#motion, .motionPart) :is(input, select):focus {
   border-color: #aaa6ee;
   box-shadow:
     inset 4px 2px 10px -6px #91beff3b,
     0 0 12px #957cff28;
 }
-#motion #mSpeed {
+:is(#motion, .motionPart) #mSpeed {
   --arrow-gap: 4px;
   margin: 0 6px;
   width: 72px;
@@ -2661,13 +2604,8 @@ dialog p {
 .historyTools {
   gap: 3px;
 }
-#motion #mExport {
+:is(#motion, .motionPart) #mExport {
   margin-left: 6px;
-}
-.motionPanes {
-  display: grid;
-  grid-template-columns: minmax(188px, 0.83fr) minmax(300px, 2.21fr) minmax(235px, 1.03fr);
-  gap: 12px;
 }
 #clips {
   padding: 7px;
@@ -2675,7 +2613,7 @@ dialog p {
   overflow: auto;
   scrollbar-width: thin;
 }
-#motion .clipItem {
+:is(#motion, .motionPart) .clipItem {
   width: 100%;
   border-radius: 10px;
   padding: 0 10px;
@@ -2701,14 +2639,14 @@ dialog p {
   margin-left: auto;
   color: var(--subtle);
 }
-#motion .clipItem[aria-pressed='true'] {
+:is(#motion, .motionPart) .clipItem[aria-pressed='true'] {
   color: #fff;
   background-color: color-mix(in srgb, var(--tone) 14%, #131421);
   box-shadow:
     inset 0 0 0 1px color-mix(in srgb, var(--tone) 48%, transparent),
     inset 0 0 18px #c7b5ff0a;
 }
-#motion .clipItem:hover {
+:is(#motion, .motionPart) .clipItem:hover {
   background-color: #c5caff12;
   color: #fff;
   box-shadow: inset 0 0 0 1px #cac3ff38;
@@ -2723,9 +2661,6 @@ dialog p {
 #mLength {
   width: 75px;
   text-align: center;
-}
-.screening {
-  min-height: 300px;
 }
 #motionScene {
   isolation: isolate;
@@ -2760,20 +2695,15 @@ dialog p {
   color: #d6d7ee;
   font-size: 11px;
 }
-#motion .screenTop > * {
+:is(#motion, .motionPart) .screenTop > * {
   pointer-events: auto;
   background-color: #101327bd;
   box-shadow: inset 0 0 0 1px #c3d2ff24;
 }
-#motion #mTarget {
+:is(#motion, .motionPart) #mTarget {
   color: #f4f1ff;
   border: 0;
   font: 12px var(--mono);
-}
-#motion #mGrid {
-  min-height: 30px;
-  padding: 0 7px;
-  color: #d1daff;
 }
 #liveName {
   display: flex;
@@ -2849,7 +2779,7 @@ dialog p {
 .mRow:hover {
   background: #aaaaff0b;
 }
-#motion .mRow .sym {
+:is(#motion, .motionPart) .mRow .sym {
   width: 15px;
   height: 15px;
 }
@@ -2857,16 +2787,16 @@ dialog p {
 .mRow > span:first-child {
   margin-right: auto;
 }
-#motion .mRow input {
+:is(#motion, .motionPart) .mRow input {
   font: 12px var(--mono);
   width: 72px;
   text-align: right;
   appearance: textfield;
 }
-#motion input::-webkit-inner-spin-button {
+:is(#motion, .motionPart) input::-webkit-inner-spin-button {
   appearance: none;
 }
-#motion .mRow .keyAdd {
+:is(#motion, .motionPart) .mRow .keyAdd {
   width: 28px;
   min-height: 28px;
   padding: 0;
@@ -2881,10 +2811,10 @@ dialog p {
   border-top: 1px solid var(--hair);
   border-radius: 0;
 }
-#motion .mRow select {
+:is(#motion, .motionPart) .mRow select {
   width: 106px;
 }
-#motion .dockTitle button[id] {
+:is(#motion, .motionPart) .dockTitle button[id] {
   min-height: 28px;
   padding: 0 8px;
   font-size: 12px;
@@ -2922,11 +2852,11 @@ dialog p {
 .timeLabel .sym {
   color: var(--tone);
 }
-#motion .timeLabel button {
+:is(#motion, .motionPart) .timeLabel button {
   padding: 0 3px;
   min-height: 25px;
 }
-#motion .timeLabel button.trackName {
+:is(#motion, .motionPart) .timeLabel button.trackName {
   white-space: nowrap;
   flex: 1;
   justify-content: start;
@@ -2993,7 +2923,7 @@ dialog p {
 .rail:hover {
   background-color: #b1aff809;
 }
-#motion .keyDot {
+:is(#motion, .motionPart) .keyDot {
   position: absolute;
   width: 18px;
   height: 18px;
@@ -3088,13 +3018,13 @@ dialog p {
 #mGraphProps .morsNumber input {
   font: 12px var(--mono);
 }
-#motion #board .morsGraphTools button {
+:is(#motion, .motionPart) #board .morsGraphTools button {
   height: 24px;
   min-height: 24px;
   width: 24px;
   padding: 0;
 }
-#motion #board .morsGraphTools .sym {
+:is(#motion, .motionPart) #board .morsGraphTools .sym {
   width: 14px;
   height: 14px;
 }
@@ -3136,29 +3066,11 @@ dialog p {
   justify-content: end;
   margin-top: 25px;
 }
-#motion #clipDialog button.primary {
+:is(#motion, .motionPart) #clipDialog button.primary {
   color: #fff;
   padding: 0 22px;
 }
-body.inMotion header {
-  height: 68px;
-}
-body.inMotion .heading {
-  margin: 16px 0;
-}
-body.inMotion #auto {
-  display: none;
-}
-body.inMotion footer {
-  padding: 16px 0;
-}
-body.inMotion #motion {
-  margin: 0;
-}
 @media (max-width: 980px) {
-  .motionPanes {
-    grid-template-columns: 1fr 235px;
-  }
   .clipsPane {
     grid-column: 1/-1;
     display: grid;
@@ -3168,11 +3080,11 @@ body.inMotion #motion {
   .clipsPane .dockTitle {
     border: 0;
   }
-  #motion .clipsPane .dockTitle {
+  :is(#motion, .motionPart) .clipsPane .dockTitle {
     padding-inline: 10px;
     gap: 6px;
   }
-  #motion .clipsPane #mLength {
+  :is(#motion, .motionPart) .clipsPane #mLength {
     width: 60px;
   }
   .mMeta {
@@ -3189,7 +3101,7 @@ body.inMotion #motion {
   .clipItem + .clipItem {
     margin: 0 0 0 2px;
   }
-  #motion .clipItem {
+  :is(#motion, .motionPart) .clipItem {
     width: auto;
     flex: none;
     height: 34px;
@@ -3201,12 +3113,6 @@ body.inMotion #motion {
     margin: 0;
     border: 0;
     padding: 4px;
-  }
-  .motionBar {
-    justify-content: center;
-  }
-  .motionPanes {
-    gap: 9px;
   }
   #timeline {
     --labels: 134px;
@@ -3224,9 +3130,6 @@ body.inMotion #motion {
     flex-basis: 100%;
     justify-content: center;
   }
-  .motionBar {
-    justify-content: space-between;
-  }
 }
 @media (max-width: 690px) {
   .heading {
@@ -3242,16 +3145,6 @@ body.inMotion #motion {
   }
   #motion {
     gap: 9px;
-  }
-  .motionPanes {
-    display: contents;
-  }
-  .motionBar {
-    gap: 8px;
-  }
-  .screening {
-    min-height: 236px;
-    order: 2;
   }
   .clipsPane {
     order: 1;
@@ -3280,23 +3173,18 @@ body.inMotion #motion {
   .statePane {
     order: 3;
   }
-  #motion .modePick button[id] {
-    font-size: 12px;
-    padding: 0 8px;
-  }
-  #motion .modePick .sym,
-  #motion .dockTitle > small,
+  :is(#motion, .motionPart) .dockTitle > small,
   .mFoot span:last-child {
     display: none;
   }
-  #motion .dockTitle {
+  :is(#motion, .motionPart) .dockTitle {
     gap: 4px;
     padding: 0 8px;
   }
-  #motion .dockTitle h2 {
+  :is(#motion, .motionPart) .dockTitle h2 {
     margin-right: auto;
   }
-  #motion .dockTitle button[id] {
+  :is(#motion, .motionPart) .dockTitle button[id] {
     padding: 0 5px;
   }
   .timeLabel {
@@ -3315,11 +3203,11 @@ body.inMotion #motion {
     padding: 0 4px;
     gap: 0;
   }
-  #motion .timeLabel button.trackName {
+  :is(#motion, .motionPart) .timeLabel button.trackName {
     gap: 5px;
     font-size: 12px;
   }
-  #motion .timeLabel .enableLane {
+  :is(#motion, .motionPart) .timeLabel .enableLane {
     width: 23px;
   }
   .timeLabel .sym {
@@ -3328,7 +3216,7 @@ body.inMotion #motion {
   .clockDisplay {
     font-size: 11px;
   }
-  #motion #mSpeed {
+  :is(#motion, .motionPart) #mSpeed {
     margin: 0 2px;
     width: 58px;
     font-size: 12px;
@@ -3343,14 +3231,14 @@ body.inMotion #motion {
   .historyTools {
     gap: 0;
   }
-  #motion #mExport {
+  :is(#motion, .motionPart) #mExport {
     margin: 0;
     padding: 0 5px;
   }
   .historyTools .sym {
     width: 14px;
   }
-  #motion .historyTools button[id]:not(#mExport) {
+  :is(#motion, .motionPart) .historyTools button[id]:not(#mExport) {
     width: 26px;
   }
   .screenBottom {
@@ -3358,20 +3246,14 @@ body.inMotion #motion {
   }
 }
 @media (max-width: 380px) {
-  #motion .modePick button[id] {
-    padding: 0 6px;
-  }
-  .modePick {
-    gap: 0;
-  }
-  #motion #mExport {
+  :is(#motion, .motionPart) #mExport {
     font-size: 0;
     gap: 0;
   }
-  #motion .transport {
+  :is(#motion, .motionPart) .transport {
     gap: 0;
   }
-  #motion .dockTitle :is(#mCurves, #mAddKey, #wireMode) .sym {
+  :is(#motion, .motionPart) .dockTitle :is(#mCurves, #mAddKey, #wireMode) .sym {
     display: none;
   }
 }
@@ -3393,105 +3275,78 @@ body.inMotion #motion {
 #mGraphProps {
   animation: reveal 0.24s var(--ease);
 }
-#motion .dockTitle h2 {
+:is(#motion, .motionPart) .dockTitle h2 {
   white-space: nowrap;
 }
-#motion .clipItem[aria-pressed='true']:hover {
+:is(#motion, .motionPart) .clipItem[aria-pressed='true']:hover {
   box-shadow:
     inset 0 0 0 1px var(--tone),
     inset 0 0 14px #b8a8ff12,
     0 0 12px #b8a8ff16;
 }
 @media (max-width: 690px) {
-  #motion .clipsPane .dockTitle {
+  :is(#motion, .motionPart) .clipsPane .dockTitle {
     padding: 0 4px;
   }
-  #motion .clipItem {
+  :is(#motion, .motionPart) .clipItem {
     max-width: 142px;
   }
-  #motion .clipsPane #mLength {
+  :is(#motion, .motionPart) .clipsPane #mLength {
     width: 43px;
   }
-  #motion .motionBar {
-    gap: 6px;
-  }
-  #motion .modePick button[id] {
-    padding-inline: 8px;
-  }
-  #motion .modePick button[id] .sym {
-    display: none;
-  }
-  #motion .historyTools #mExport {
+  :is(#motion, .motionPart) .historyTools #mExport {
     padding-inline: 6px;
   }
-  #motion .clipItem + .clipItem {
+  :is(#motion, .motionPart) .clipItem + .clipItem {
     margin-top: 0;
   }
-  #motion .mMeta {
+  :is(#motion, .motionPart) .mMeta {
     padding-right: 7px;
   }
-  #motion .screenTop select {
+  :is(#motion, .motionPart) .screenTop select {
     max-width: 120px;
   }
 }
 @media (max-width: 380px) {
-  #motion .modePick button[id] {
-    padding-inline: 6px;
-  }
-  #motion .transport button[id]:not(#mPlay) {
+  :is(#motion, .motionPart) .transport button[id]:not(#mPlay) {
     width: 27px;
   }
-  #motion .transport {
+  :is(#motion, .motionPart) .transport {
     gap: 1px;
   }
-  #motion .dockTitle button[id] {
+  :is(#motion, .motionPart) .dockTitle button[id] {
     padding-inline: 4px;
   }
 }
 @media (max-width: 350px) {
-  #motion .historyTools #mExport {
+  :is(#motion, .motionPart) .historyTools #mExport {
     padding-inline: 4px;
-  }
-  #motion .modePick button[id] {
-    padding-inline: 4px;
-  }
-  #motion .modePick {
-    padding: 2px;
   }
   .clockDisplay {
     font-size: 10px;
   }
 }
 @media (min-width: 981px) and (max-height: 820px) {
-  body.inMotion header {
-    height: 54px;
-  }
-  body.inMotion .heading {
-    margin: 9px 0;
-  }
   #motion {
     gap: 8px;
   }
-  #motion .dockTitle {
+  :is(#motion, .motionPart) .dockTitle {
     height: 38px;
   }
-  #motion .screening {
-    min-height: 255px;
-  }
-  #motion .clipItem {
+  :is(#motion, .motionPart) .clipItem {
     height: 40px;
   }
-  #motion .mRow {
+  :is(#motion, .motionPart) .mRow {
     min-height: 31px;
   }
-  #motion .mRow:last-child {
+  :is(#motion, .motionPart) .mRow:last-child {
     margin-top: 0;
     padding-top: 4px;
   }
-  #motion .lane {
+  :is(#motion, .motionPart) .lane {
     min-height: 34px;
   }
-  #motion .mFoot {
+  :is(#motion, .motionPart) .mFoot {
     padding-block: 6px;
   }
   #board {
@@ -3500,11 +3355,8 @@ body.inMotion #motion {
 }
 
 @media (max-width: 400px) {
-  #motion .trackName {
+  :is(#motion, .motionPart) .trackName {
     font-size: 12px;
-  }
-  #motion .modePick button[id] {
-    padding-inline: 6px;
   }
   .clipItem .sym {
     flex: none;
@@ -3515,30 +3367,20 @@ body.inMotion #motion {
     display: none;
   }
 }
-#motion :is(#mProperties, #mGraphProps) {
+:is(#motion, .motionPart) :is(#mProperties, #mGraphProps) {
   align-content: start;
 }
 
-#motion .modePick button[id]:hover {
-  color: white;
-  box-shadow:
-    inset 0 0 0 1px #b5acfe65,
-    0 0 14px #998aff22;
-}
-#motion .keyAdd.active {
+:is(#motion, .motionPart) .keyAdd.active {
   background: color-mix(in srgb, var(--tone) 10%, transparent);
 }
-#motion .clipItem[aria-pressed='true'] .sym {
+:is(#motion, .motionPart) .clipItem[aria-pressed='true'] .sym {
   filter: drop-shadow(0 0 5px color-mix(in srgb, var(--tone) 40%, transparent));
 }
-#motion #mGrid[aria-pressed='true'] {
-  background: #5b5188;
-  color: #fff;
-}
-#motion .mMeta input {
+:is(#motion, .motionPart) .mMeta input {
   font-family: var(--mono);
 }
-#motion .screenTop select:focus {
+:is(#motion, .motionPart) .screenTop select:focus {
   box-shadow:
     inset 0 0 0 1px #b1adf5,
     0 0 12px #a4a4ff37;
@@ -3589,14 +3431,14 @@ body.inMotion #motion {
   min-height: var(--row);
   font-size: 15px;
 }
-#motion :is(input, select) {
+:is(#motion, .motionPart) :is(input, select) {
   height: var(--compact);
 }
 #motion,
 .editor {
   --field-fill: #0e101b;
 }
-#motion :is(input, select),
+:is(#motion, .motionPart) :is(input, select),
 .searchBox {
   background-color: var(--field-fill);
   border-color: var(--field-edge);
@@ -3605,7 +3447,7 @@ body.inMotion #motion {
 .stage .field:focus-within,
 .stage .wide:is(:focus-visible, [aria-expanded='true']),
 .searchBox:focus-within,
-#motion :is(input, select):focus,
+:is(#motion, .motionPart) :is(input, select):focus,
 .codeBox:focus-within,
 .hueRow label:focus-within {
   border-color: #aca4eb;
@@ -4421,7 +4263,7 @@ body.inMotion #motion {
 .stage .wide.colorField > i {
   flex: none;
 }
-#motion .mRow label {
+:is(#motion, .motionPart) .mRow label {
   white-space: nowrap;
 }
 .stage .popup :is(.hue, .spectrum):focus-visible,
@@ -4433,7 +4275,7 @@ body.inMotion #motion {
 @media (forced-colors: active) {
   :is(.field, .searchBox, .hueRow label, .codeBox):focus-within,
   .stage .wide:is(:focus-visible, [aria-expanded='true']),
-  #motion :is(input, select):focus {
+  :is(#motion, .motionPart) :is(input, select):focus {
     outline: 2px solid Highlight;
   }
 }
@@ -4637,7 +4479,7 @@ body.inMotion #motion {
 .morsButton.compact:is(.trackName, .enableLane, .keyAdd) {
   --btn-h: 26px;
 }
-#motion .morsButton.compact {
+:is(#motion, .motionPart) .morsButton.compact {
   --btn-icon: 17px;
 }
 @media (max-width: 690px) {
@@ -4847,7 +4689,7 @@ body {
 .stage .morsField:focus-within,
 .stage .morsField[aria-expanded='true'],
 .morsField.searchBox:focus-within,
-#motion .morsField:focus {
+:is(#motion, .motionPart) .morsField:focus {
   border-color: #afa7e4;
   box-shadow: var(--mors-focus);
   background-color: #151622;
@@ -4855,13 +4697,12 @@ body {
 .stage .morsField:not(select):focus-within,
 .stage .morsField[aria-expanded='true'],
 .morsField.searchBox:focus-within,
-#motion .morsField:not(select):focus {
+:is(#motion, .motionPart) .morsField:not(select):focus {
   background-image: radial-gradient(ellipse at 28% -32%, #b7b3ff15, transparent 70%);
 }
 .stage .panel,
 .stage :is(.fold, .scroll),
 .morsLayout.segment,
-.modePick,
 .kitMenus,
 .textureSize,
 .popup.surface {
@@ -4890,48 +4731,45 @@ body {
 .morsButton:is(.secondary, .primary).compact.iconOnly.like {
   border-radius: 50%;
 }
-#motion .timeLabel .morsButton .sym {
+:is(#motion, .motionPart) .timeLabel .morsButton .sym {
   color: var(--tone);
 }
-#motion .morsButton.enableLane {
+:is(#motion, .motionPart) .morsButton.enableLane {
   --level: var(--tone);
 }
-#motion .morsButton.enableLane[aria-pressed='true'] {
+:is(#motion, .motionPart) .morsButton.enableLane[aria-pressed='true'] {
   box-shadow: none;
   background-color: #c4b8ff0d;
 }
-#motion .morsButton.enableLane:hover {
+:is(#motion, .motionPart) .morsButton.enableLane:hover {
   box-shadow: inset 0 0 0 1px #e7daff38;
   background-color: #c4b8ff24;
 }
-#motion .morsButton.compact.primary#mPlay {
+:is(#motion, .motionPart) .morsButton.compact.primary#mPlay {
   color: #1a1630;
   background: radial-gradient(circle at 34% 18%, #fff, #d8d6ff 48%, #a9a1de);
   box-shadow:
     inset 0 0 0 1px #ffffff7a,
     0 0 13px #bdb4ff42;
 }
-#motion .morsButton.compact.primary#mPlay:hover {
+:is(#motion, .motionPart) .morsButton.compact.primary#mPlay:hover {
   box-shadow:
     inset 0 0 0 1px #fffe,
     0 0 19px #bdb4ff87;
 }
-#motion .morsButton.compact.primary#mPlay:active {
+:is(#motion, .motionPart) .morsButton.compact.primary#mPlay:active {
   background: #bbb6eb;
 }
-#motion .morsButton.keyAdd .sym {
+:is(#motion, .motionPart) .morsButton.keyAdd .sym {
   color: var(--tone);
 }
-#motion .mRow label {
+:is(#motion, .motionPart) .mRow label {
   white-space: nowrap;
 }
-#motion .modePick button[aria-pressed='true'] {
-  --mors-tint: #c0b3ff;
-}
-#motion .clipItem .sym {
+:is(#motion, .motionPart) .clipItem .sym {
   width: 18px;
 }
-#motion .morsField {
+:is(#motion, .motionPart) .morsField {
   font-size: 13px;
 }
 .partDemo .levels {
@@ -5081,15 +4919,15 @@ body {
   width: 156px;
   padding-right: 0;
 }
-#motion .morsNumber {
+:is(#motion, .motionPart) .morsNumber {
   width: 74px;
   flex: none;
 }
-#motion .mMeta .morsNumber {
+:is(#motion, .motionPart) .mMeta .morsNumber {
   width: 75px;
 }
-#motion .morsNumber input[type='number'],
-#motion .morsNumber input[type='number']:focus {
+:is(#motion, .motionPart) .morsNumber input[type='number'],
+:is(#motion, .motionPart) .morsNumber input[type='number']:focus {
   background: none;
   border: none;
   box-shadow: none;
@@ -5101,19 +4939,19 @@ body {
   cursor: ew-resize;
   text-align: center;
 }
-#motion .morsNumber.typing input[type='number'] {
+:is(#motion, .motionPart) .morsNumber.typing input[type='number'] {
   cursor: text;
 }
 #labTypes .segment {
   flex-wrap: wrap;
 }
 @media (max-width: 980px) {
-  #motion .mMeta .morsNumber {
+  :is(#motion, .motionPart) .mMeta .morsNumber {
     width: 65px;
   }
 }
 @media (max-width: 480px) {
-  #motion .mMeta .morsNumber {
+  :is(#motion, .motionPart) .mMeta .morsNumber {
     width: 60px;
     padding-inline: 3px;
     gap: 2px;
@@ -5352,8 +5190,8 @@ body {
 #joyAxes .morsNumber + .morsNumber {
   --axis: #80e5cc;
 }
-#motion .clockDisplay,
-#motion #frameCount {
+:is(#motion, .motionPart) .clockDisplay,
+:is(#motion, .motionPart) #frameCount {
   display: flex;
   align-items: center;
   gap: 2px;
@@ -5361,38 +5199,38 @@ body {
   pointer-events: auto;
   white-space: nowrap;
 }
-#motion .clockDisplay .morsInline,
-#motion #frameCount .morsInline {
+:is(#motion, .motionPart) .clockDisplay .morsInline,
+:is(#motion, .motionPart) #frameCount .morsInline {
   width: 46px;
   height: 25px;
   padding: 0 2px;
   font: 12px var(--mono);
 }
-#motion #frameCount .morsInline {
+:is(#motion, .motionPart) #frameCount .morsInline {
   width: 32px;
 }
-#motion .clockDisplay .morsInline:first-child input {
+:is(#motion, .motionPart) .clockDisplay .morsInline:first-child input {
   color: #d6ccff;
 }
-#motion .morsNumber.morsInline input[type='number'] {
+:is(#motion, .motionPart) .morsNumber.morsInline input[type='number'] {
   font: inherit;
 }
-#motion .mRow .morsDragLabel:hover,
-#motion .mMeta .morsDragLabel:hover {
+:is(#motion, .motionPart) .mRow .morsDragLabel:hover,
+:is(#motion, .motionPart) .mMeta .morsDragLabel:hover {
   color: var(--mors-ink);
 }
 @media (max-width: 410px) {
-  #motion .clockDisplay,
-  #motion #frameCount {
+  :is(#motion, .motionPart) .clockDisplay,
+  :is(#motion, .motionPart) #frameCount {
     gap: 0;
     font-size: 10px;
   }
-  #motion .clockDisplay .morsInline {
+  :is(#motion, .motionPart) .clockDisplay .morsInline {
     width: 35px;
     padding: 0;
     font-size: 10px;
   }
-  #motion #mSpeed {
+  :is(#motion, .motionPart) #mSpeed {
     margin-inline: 2px;
     width: 60px;
   }

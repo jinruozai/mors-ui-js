@@ -197,7 +197,15 @@ function segment(opt = {}) {
       })
       return el
     })
-  return layout('segment', buttons, opt)
+  const keys = entries.map((entry) => entry.value ?? entry)
+  return Object.assign(layout('segment', buttons, opt), {
+    setValue(next) {
+      buttons.forEach((b, i) => b.setAttribute('aria-pressed', keys[i] === next))
+    },
+    getValue() {
+      return keys[buttons.findIndex((b) => b.getAttribute('aria-pressed') === 'true')]
+    },
+  })
 }
 function check(opt = {}) {
   const control = size(element('input'), opt)

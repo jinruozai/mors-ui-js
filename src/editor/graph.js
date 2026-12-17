@@ -1,3 +1,4 @@
+import { zoomAt } from './viewport.js'
 import { element, svgNS, bounded, dragSession } from '../core.js'
 import { button } from '../standard/controls.js'
 import { toolbar } from '../standard/composition.js'
@@ -184,9 +185,7 @@ export function graphCanvas(opt = {}) {
     camera({ x: (viewport.width - (l + r) * zoom) / 2, y: (height - (t + b) * zoom) / 2, zoom }, true)
   }
   function zoomBy(factor, x = viewport.width / 2, y = viewport.height / 2) {
-    const z = bounded(viewport.zoom * factor, 0.15, 3),
-      ratio = z / viewport.zoom
-    camera({ x: x - (x - viewport.x) * ratio, y: y - (y - viewport.y) * ratio, zoom: z }, true)
+    camera(zoomAt(viewport, bounded(viewport.zoom * factor, 0.15, 3), x, y), true)
   }
   if (opt.controls) {
     const action = (label, icon, onClick) =>

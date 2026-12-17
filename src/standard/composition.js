@@ -1,4 +1,5 @@
-import { element, layout, dragSession, bounded } from '../core.js'
+import { resizeHandle } from './resize.js'
+import { element, layout, bounded } from '../core.js'
 import { button, segment, slider } from './controls.js'
 
 export function disclosure({ label, children = [], open = true, onChange }) {
@@ -160,49 +161,24 @@ export function split(
   { label = 'Resize', vertical = false, value = 50, min = 12, max = 88, onChange, onCommit } = {},
 ) {
   const el = element('div', 'morsSplit' + (vertical ? ' vertical' : ''))
-  const grip = element('div', 'morsGrip')
-  grip.setAttribute('role', 'separator')
-  grip.tabIndex = 0
-  for (const [key, text] of Object.entries({
+  const grip = resizeHandle({
     label,
-    orientation: vertical ? 'horizontal' : 'vertical',
-    valuemin: min,
-    valuemax: max,
-  }))
-    grip.setAttribute('aria-' + key, text)
+    vertical,
+    read: () => value,
+    limits: () => [min, max],
+    scale: () => 100 / Math.max(1, vertical ? el.clientHeight : el.clientWidth),
+    change(v) {
+      setValue(v)
+      onChange?.(value)
+    },
+    commit: onCommit,
+  })
   el.append(first, grip, second)
   function setValue(v) {
     value = bounded(v, min, max)
     el.style.setProperty('--first', value + '%')
-    grip.setAttribute('aria-valuenow', Math.round(value))
+    grip.sync()
   }
-  function change(v) {
-    setValue(v)
-    onChange?.(value)
-  }
-  grip.addEventListener('pointerdown', (e) => {
-    if (e.button || !e.isPrimary) return
-    e.preventDefault()
-    const from = value,
-      length = vertical ? el.clientHeight : el.clientWidth
-    dragSession(grip, e, {
-      axis: 'xy',
-      threshold: 1,
-      move: (event) =>
-        change(
-          from + (100 * (vertical ? event.clientY - e.clientY : event.clientX - e.clientX)) / length,
-        ),
-      cancel: () => change(from),
-      end: () => onCommit?.(value),
-    })
-  })
-  grip.addEventListener('keydown', (e) => {
-    const d = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 1, ArrowUp: -1 }[e.key]
-    if (!d) return
-    e.preventDefault()
-    change(value + d * (e.shiftKey ? 10 : 1))
-    onCommit?.(value)
-  })
   setValue(value)
   return Object.assign(el, { setValue, getValue: () => value })
 }

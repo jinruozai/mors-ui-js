@@ -97,3 +97,20 @@ editor.timelineTrack({
 editor.graphConnection().setEndpoints(0, 0, 32, 64, { vertical: true })
 // @ts-expect-error direction must be in or out
 editor.graphPort({ id: 'pose', direction: 'left' })
+
+const stage = editor.viewport({
+  content: document.createElement('div'),
+  onChange: (view) => console.log(view.zoom),
+})
+const work = editor.workbench({
+  main: stage,
+  left: scene,
+  right: panel,
+  bottom: graph,
+  sizes: { left: 240 },
+})
+work.setLayout(work.getLayout())
+work.setCollapsed('bottom', true)
+stage.zoomBy(1.2)
+stage.destroy()
+work.destroy()

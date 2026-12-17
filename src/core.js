@@ -1,5 +1,13 @@
 const svgNS = 'http://www.w3.org/2000/svg'
 const paths = {
+  leftPanel: 'M4 4h16v16H4ZM9 4v16',
+  rightPanel: 'M4 4h16v16H4ZM15 4v16',
+  bottomPanel: 'M4 4h16v16H4ZM4 15h16',
+  history: 'M3 5v5h5M3 10a9 9 0 1 1 1 7m8-10v5l4 2',
+  activity: 'M2 12h5l3-8 4 16 3-8h5',
+  stop: 'M6 6h12v12H6Z',
+  focus: 'M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5',
+
   minus: 'M5 12h14',
   fit: 'M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5',
   map: 'M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2ZM9 3v15M15 6v15',

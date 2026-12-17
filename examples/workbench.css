@@ -1,0 +1,723 @@
+/* The editor occupies a single viewport, including when opened from the catalog. */
+body.editing {
+  overflow: hidden;
+  background: #0b0c12;
+}
+body.editing .page {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+body.editing .page > :is(header, .heading, footer) {
+  display: none;
+}
+body.editing .grid {
+  display: block;
+  margin: 0;
+  padding: 0;
+}
+#editor:not([hidden]) {
+  --hair: #b6b9ff17;
+  --subtle: #969ab3;
+  --mAccent: #b9b0ff;
+  width: 100%;
+  height: 100dvh;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0 6px 6px;
+  font-size: 13px;
+  color: #d2d3e6;
+}
+#editor [hidden] {
+  display: none !important;
+}
+#editorTop,
+.projectGroup,
+.windowGroup,
+#sceneHistory,
+#viewTools,
+.mainBar,
+#bottomBar,
+.transport,
+.historyTools {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+#editorTop {
+  height: 48px;
+  flex: none;
+  justify-content: space-between;
+  position: relative;
+  padding: 0 7px;
+  gap: 6px;
+}
+.brandMark {
+  width: 24px;
+  height: 24px;
+}
+.projectGroup strong {
+  font-size: 17px;
+  letter-spacing: -0.55px;
+  margin-right: 6px;
+}
+#projectMenu {
+  display: flex;
+  align-items: center;
+}
+#projectMenu:before {
+  content: '/';
+  color: #5a5972;
+  margin: 0 3px;
+  font-size: 14px;
+}
+#projectMenu .morsButton {
+  gap: 7px;
+  font-size: 13px;
+  color: #b8b9ce;
+}
+#projectMenu .sym {
+  width: 13px;
+}
+.projectDivider {
+  height: 16px;
+  width: 1px;
+  background: var(--hair);
+  margin: 0 5px;
+}
+#editorTop .transport {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  gap: 4px;
+  margin: auto;
+}
+#editorTop .morsButton.iconOnly,
+#viewTools .morsButton.iconOnly,
+#cameraTools button {
+  min-height: 28px;
+  height: 28px;
+  min-width: 28px;
+  padding: 0 6px;
+  border-radius: 8px;
+}
+#editorTop #mPlay {
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  box-shadow:
+    inset 0 1px 2px #ffffff60,
+    0 0 14px #9c90ff30;
+}
+#editorTop .sym:not(.brandMark),
+.mainBar .sym,
+#editor .segment .sym {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+#editor #mSpeed {
+  width: 72px;
+}
+body:not(.inMotion) #editorTop .transport > :not(#mPlay) {
+  display: none;
+}
+#editorTop .transport {
+  order: 0;
+  width: auto;
+  flex: 0 0 auto;
+}
+#editorTop .windowGroup {
+  flex: none;
+}
+#editor #properties .morsProperty .path {
+  min-width: 0;
+  flex: 1;
+  padding: 0 4px;
+  overflow: hidden;
+}
+#editor .path .target {
+  min-width: 0;
+  max-width: 100%;
+}
+#editor #properties .path code {
+  min-width: 0;
+}
+#editor #properties .path .sym {
+  flex: none;
+}
+#editor #properties .morsProperty {
+  min-width: 0;
+}
+#editor #properties .morsProperty .morsVector {
+  min-width: 0;
+}
+#editor #properties .morsProperty > span:first-child {
+  max-width: 30%;
+  white-space: nowrap;
+}
+#editor #sheet > .panelBox {
+  flex: 1;
+}
+#sheet .morsDataGrid {
+  display: flex;
+  flex-direction: column;
+}
+#sheet .morsGridBody {
+  height: auto !important;
+  min-height: 0;
+  flex: 1;
+}
+#previewBack .morsButton {
+  font-size: 12px;
+  gap: 6px;
+}
+#editor #editorTop .morsButton[aria-pressed='true'] {
+  background: #9992ff17;
+  color: #bbb5ee;
+  box-shadow: inset 0 0 0 1px #cec7ff20;
+}
+#editorTop .historyTools #mExport {
+  font-size: 12px;
+}
+#editorBody {
+  min-height: 0;
+  flex: 1;
+}
+#editor :is(.dock, .morsWorkbenchPanel, #mainArea) {
+  border-radius: 11px;
+  border: 1px solid var(--hair);
+  background: linear-gradient(140deg, #161722, #11121b);
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+#editor .explorer {
+  display: block;
+  background: none;
+  border: none;
+  border-radius: 0;
+}
+#editor .explorer > .morsSplit {
+  height: 100%;
+  grid-template-rows: minmax(0, calc(var(--first) - 3px)) 6px minmax(0, 1fr);
+}
+#editor .explorer .morsGrip:after {
+  inset: 2px 0;
+}
+#editor .explorer .morsGrip:not(:hover, :focus-visible, :active):after {
+  background: none;
+}
+#editor .explorerTop,
+#mainArea,
+#bottomArea,
+#rightArea {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+#editor .explorerTop {
+  border: 1px solid var(--hair);
+  background: linear-gradient(140deg, #161722, #11121b);
+  border-radius: 11px;
+}
+#editor :is(.explorerTop, #bottomArea, #rightArea) .dock {
+  flex: 1;
+  background: none;
+  border: none;
+  border-radius: 0;
+}
+#editor .dockTitle {
+  height: 38px;
+  min-height: 38px;
+  padding: 0 12px;
+  gap: 7px;
+  flex-wrap: nowrap;
+}
+#editor .dockTitle h2 {
+  font-size: 13px;
+  font-weight: 550;
+  white-space: nowrap;
+}
+#editor .dockTitle .sym {
+  width: 16px;
+  height: 16px;
+}
+#editor .dockTitle small {
+  font-size: 11px;
+}
+#editor :is(.scene, .inspector, .animInspector) > .dockTitle {
+  display: none;
+}
+#editor :is(#explorerTabs, #inspectorTabs, .mainBar, #bottomBar) {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--hair);
+  padding: 0 6px;
+  height: 39px;
+  flex: none;
+}
+#editor .segment {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  width: auto;
+  max-width: 100%;
+  gap: 3px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex: none;
+}
+#editor .segment .morsButton {
+  height: 28px;
+  min-height: 28px;
+  gap: 6px;
+  padding: 0 9px;
+  border-radius: 8px;
+  white-space: nowrap;
+  font-size: 12.5px;
+  color: #a1a4bd;
+  flex: none;
+}
+#editor .segment .morsButton[aria-pressed='true'] {
+  color: #efedff;
+  background: #aca2ff1c;
+  box-shadow: inset 0 0 0 1px #beb4ff12;
+}
+#editor .segment .morsButton[aria-pressed='true'] .sym {
+  color: #c1b7ff;
+}
+#editor .segment .morsButton:hover {
+  background-color: #aaa3ff22;
+  color: white;
+}
+#editor .explorer .hierarchy {
+  height: auto;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+#editor .explorer .searchBox {
+  flex: none;
+  height: 28px;
+  margin: 9px 9px 7px;
+}
+#editor .searchBox input {
+  font-size: 12.5px;
+}
+#editor .explorer .sceneTree,
+#editor .explorer .fileTree {
+  padding-inline: 8px;
+  --height: 27px;
+}
+#editor .inspectName {
+  padding: 12px;
+  height: 54px;
+  flex: none;
+}
+#editor .inspector > .searchBox {
+  margin: 0 12px 10px;
+  height: 28px;
+  flex: none;
+}
+#editor #properties,
+.animInspector,
+#editor #sheetInspector {
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+#editor .morsProperty {
+  min-height: 37px;
+}
+#editor .animInspector {
+  overflow: auto;
+}
+#editor .mRow {
+  display: flex;
+  align-items: center;
+}
+#editor .mRow label {
+  flex: 1;
+}
+#editor .mMeta {
+  padding: 10px 12px;
+  margin: 0;
+  border-top: 1px solid var(--hair);
+  display: flex;
+}
+#editor #clips {
+  max-height: none;
+  flex: 1;
+  display: block;
+  min-height: 0;
+  overflow: auto;
+}
+#editor .clipItem {
+  width: 100%;
+  height: 39px;
+  display: flex;
+  margin: 0 0 3px;
+}
+#editor .clipItem small {
+  display: block;
+}
+#editor .mMeta .morsNumber {
+  max-width: 86px;
+}
+.mainBar {
+  justify-content: space-between;
+  min-width: 0;
+}
+#viewTools {
+  gap: 1px;
+}
+#cameraTools button:not(.iconOnly) {
+  width: 46px;
+  font: 12px var(--mono);
+}
+#editor .viewport {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+#world {
+  background: radial-gradient(circle, #1c1e32, #10111c);
+  cursor: grab;
+  touch-action: none;
+}
+#world.moving {
+  cursor: grabbing;
+}
+#sceneCamera,
+#world #motionScene {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  isolation: isolate;
+}
+#world #motionScene {
+  background: transparent;
+}
+#sceneCamera .panorama {
+  inset: 0;
+}
+#sceneCamera .graph {
+  opacity: 0.58;
+}
+#sceneCamera .graph.off {
+  opacity: 0;
+}
+#world #sprite,
+#mActor {
+  width: clamp(56px, 23cqmin, 124px);
+}
+.inMotion #sprite {
+  display: none;
+}
+#animationHud {
+  display: contents;
+}
+#animationHud .screenTop {
+  justify-content: flex-start;
+}
+#viewportAxes {
+  position: absolute;
+  right: 24px;
+  bottom: 21px;
+  color: #f299b1;
+  border-left: 1.5px solid #7fe0c4;
+  border-bottom: 1.5px solid;
+  width: 22px;
+  height: 22px;
+  pointer-events: none;
+  font: 10px var(--mono);
+}
+#viewportAxes span {
+  position: absolute;
+  right: -11px;
+  bottom: -6px;
+}
+#viewportAxes span + span {
+  top: -13px;
+  left: -4px;
+  color: #7fe0c4;
+}
+.inMotion #viewportAxes {
+  display: none;
+}
+#bottomContent {
+  min-height: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+#editor #bottomBar {
+  border-top: 1px solid var(--hair);
+  border-bottom: 0;
+  height: 38px;
+  overflow: hidden;
+}
+#editor .console .dockTitle {
+  height: 40px;
+  padding: 0 7px;
+  gap: 6px;
+  min-height: 40px;
+}
+#editor .console .dockTitle > :is(h2, small, svg) {
+  display: none;
+}
+#editor .console .searchBox {
+  margin-left: auto;
+  max-width: 175px;
+  min-width: 85px;
+  flex: 1;
+}
+#editor .levels .morsButton {
+  height: 26px;
+  min-height: 26px;
+  padding: 0 8px;
+}
+#editor #logs {
+  height: auto;
+  flex: 1;
+  overflow: auto;
+}
+#editor #logs p {
+  font-size: 12px;
+}
+#editor #motion {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+#editor #motion .dockTitle {
+  min-height: 36px;
+  height: 36px;
+  padding: 0 10px;
+}
+#editor #motion .dockTitle button {
+  height: 26px;
+  min-height: 26px;
+  white-space: nowrap;
+  font-size: 12px;
+}
+#editor #motion .mFoot {
+  height: 24px;
+  min-height: 24px;
+  padding: 0 10px;
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+#motion .timeScroll {
+  flex: 1;
+  min-height: 0;
+}
+#motion #timeline {
+  --labels: 138px;
+  min-width: 500px;
+}
+#timeline .lane {
+  min-height: 32px;
+}
+#motion #board {
+  min-height: 0;
+  height: auto;
+  flex: 1;
+}
+#performancePane {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 14px 20px;
+  min-height: 0;
+}
+#performancePane .stack {
+  white-space: nowrap;
+}
+#performancePane .morsChart {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+}
+#historyPane {
+  position: relative;
+  overflow: auto;
+  display: grid;
+  padding: 6px 8px;
+}
+#historyPane .morsButton {
+  justify-content: flex-start;
+}
+#historyPane [aria-current='true'] {
+  background: #ada3ff18;
+  color: #c4bdff;
+}
+#editor #sheet {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow: auto;
+  min-height: 0;
+}
+#editor #sheet .panelBox,
+#sheetInspector .panelBox {
+  padding: 10px;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  min-height: 0;
+}
+#sheet .morsDataGrid {
+  flex: 1;
+  min-height: 120px;
+  height: auto !important;
+}
+#sheetInspector .morsChart {
+  width: 100%;
+  height: 110px;
+}
+@media (max-width: 1100px) {
+  #editorTop .clockDisplay,
+  #editorTop #mExport {
+    display: none;
+  }
+}
+@media (max-width: 840px) {
+  #editorTop .projectGroup :is(.projectDivider, #sceneHistory, .historyTools),
+  #editorTop .projectGroup strong,
+  #editorTop .transport #mSpeed {
+    display: none;
+  }
+  #editor .morsWorkbench.compactWorkbench > .explorer {
+    background: #10111c;
+  }
+  #editor #viewTools button {
+    padding: 0 5px;
+  }
+}
+@media (max-width: 580px) {
+  #editorTop {
+    padding: 0 2px;
+    gap: 2px;
+  }
+  #previewBack span {
+    display: none;
+  }
+  #previewBack .morsButton {
+    width: 28px;
+    padding: 0;
+  }
+  #projectMenu .morsButton {
+    padding-inline: 3px;
+    gap: 2px;
+  }
+  #editorTop .projectGroup {
+    flex-shrink: 0;
+  }
+  #editorTop .transport {
+    flex: none;
+  }
+  #editor .mainBar {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  #editor #viewTools {
+    flex: none;
+  }
+  #editorTop .transport {
+    position: static;
+    transform: none;
+    gap: 0;
+  }
+  #editorTop .transport :is(#mPrev, #mNextKey, #mRepeat),
+  #editorTop .windowGroup .projectDivider {
+    display: none;
+  }
+  #editor .projectGroup,
+  #editor .windowGroup {
+    gap: 1px;
+  }
+  #editor #viewTools .morsButton.iconOnly {
+    min-width: 23px;
+    width: 23px;
+    padding: 0 2px;
+  }
+  #editor #cameraTools button:not(.iconOnly) {
+    width: 39px;
+  }
+  #editor .segment .morsButton {
+    padding: 0 6px;
+    font-size: 12px;
+    gap: 4px;
+  }
+  #editor .console .levels button {
+    font-size: 11px;
+    padding: 0 4px;
+  }
+  #editor .console .levels {
+    gap: 2px;
+  }
+  #editor .console .dockTitle {
+    gap: 1px;
+  }
+  #editor .console #merge {
+    display: none;
+  }
+  #editor #logs p:not(.empty) {
+    grid-template-columns: 48px 28px 1fr;
+    gap: 4px;
+    font-size: 11px;
+  }
+  #editor #bottomBar .sym {
+    display: none;
+  }
+  #editor #motion .dockTitle {
+    gap: 3px;
+  }
+  #editor #motion .dockTitle small,
+  #motion .mFoot span:nth-child(2) {
+    display: none;
+  }
+  #editor #motion .dockTitle h2 {
+    margin-right: auto;
+  }
+  #editor #motion .mFoot {
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 355px) {
+  #editorTop .brandMark,
+  #projectMenu:before {
+    display: none;
+  }
+}
+@media (max-width: 960px) {
+  #previewBack span {
+    display: none;
+  }
+}
+@media (max-width: 580px) {
+  #editor #logs p:not(.empty) {
+    grid-template-columns: 56px 28px 1fr;
+  }
+  #editor #logs time {
+    white-space: nowrap;
+    font-size: 10px;
+  }
+}

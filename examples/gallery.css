@@ -191,9 +191,6 @@
   border: 1px solid var(--outline);
   border-radius: 20px;
 }
-#embedded .composition {
-  height: 650px;
-}
 .cell {
   min-height: 210px;
   height: auto;
@@ -258,7 +255,17 @@
 }
 .librarySample
   .stage
-  > :is(.morsTree, .morsInspector, .morsTrack, .morsGraphBoard, .morsTimeline, .morsProperty, .stack) {
+  > :is(
+    .morsTree,
+    .morsInspector,
+    .morsWorkbench,
+    .morsViewport,
+    .morsTrack,
+    .morsGraphBoard,
+    .morsTimeline,
+    .morsProperty,
+    .stack
+  ) {
   width: 100%;
 }
 .librarySample .morsTree {
@@ -668,19 +675,6 @@
   width: 100%;
 }
 
-#sheet:not([hidden]) {
-  grid-column: 1/-1;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(290px, 29%);
-  gap: 14px;
-  min-width: 0;
-  scroll-margin-top: 100vh;
-}
-#sheet > .panelBox {
-  min-width: 0;
-  padding: 18px;
-  border-radius: 17px;
-}
 .sheetBar {
   justify-content: space-between;
 }
@@ -702,14 +696,4 @@
 }
 #sheet .morsProperty {
   min-height: 44px;
-}
-@media (max-width: 970px) {
-  #sheet:not([hidden]) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-@media (max-width: 700px) {
-  #sheet > .panelBox {
-    padding: 12px;
-  }
 }

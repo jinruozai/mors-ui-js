@@ -93,7 +93,9 @@ export function select(options: Choices<string, HTMLSelectElement>): HTMLSelectE
 export function radioGroup<T = string>(
   options: Choices<T, HTMLInputElement> & { name?: string },
 ): HTMLDivElement
-export function segment<T = string>(options: Choices<T, HTMLButtonElement>): HTMLDivElement
+export function segment<T = string>(
+  options: Choices<T, HTMLButtonElement>,
+): HTMLDivElement & ValueControl<T | undefined>
 export function combobox<T = string>(
   options: Choices<T, HTMLInputElement> & { placeholder?: string; empty?: string; freeText?: false },
 ): HTMLDivElement &

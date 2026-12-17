@@ -1,3 +1,4 @@
+import { dragSession } from '../src/core.js'
 import { initGallery } from './gallery.js'
 import * as standard from '../src/standard/index.js'
 import * as game from '../src/game/index.js'
@@ -544,9 +545,13 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
     lastToast?.close()
     lastToast = MorsUI.toast(message, { duration: 2200 })
   }
-  for (const group of all('.transport,.modePick,.historyTools,.levels')) MorsUI.bindToolbar(group)
+  for (const group of all('.transport,.historyTools,.levels')) MorsUI.bindToolbar(group)
   let studioPreview = () => {}
-  let navigate, showAnimation
+  let navigate,
+    showAnimation,
+    sceneHistory,
+    chooseResource,
+    sceneZoom = 1
   {
     const ui = MorsUI
     const attach = (id, node) => $('#' + id).prepend(node)
@@ -1869,7 +1874,7 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
         items,
         label: slot.getAttribute('aria-label'),
         value: selected.name,
-        expanded: ['root', groups[0].name],
+        expanded: ['root', ...groups.slice(0, scene ? 3 : 2).map((g) => g.name)],
         empty: '没有匹配项',
         visibilityLabel: (label, shown) => (shown ? '隐藏 ' : '显示 ') + label,
         renderIcon(item) {
@@ -1881,6 +1886,7 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
           return glyph
         },
         onChange(name, { resource }) {
+          if (!$('#sheet').hidden) navigate('editor')
           activate(resource)
           log(scene ? '选中节点 ' + name : '打开 ' + resource.path)
         },
@@ -1902,7 +1908,13 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
     function syncEyes() {
       for (const item of resources) sceneTree.setVisible(item.name, item.visible)
     }
+    chooseResource = (icon) => {
+      const resource = resources.find((r) => r.icon === icon)
+      if (resource) activate(resource)
+    }
     function activate(resource) {
+      $('#mTarget').value = resource.icon
+      $('#mActor use').setAttribute('href', '#' + resource.icon)
       selected = resource
       for (const tree of [sceneTree, fileTree]) {
         tree.setValue(resource.name)
@@ -1941,7 +1953,17 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
       sceneInspector.setFilter(event.target.value)
       $('#noProperty').hidden = !!$('#properties details:not([hidden])')
     })
+    sceneHistory = {
+      historyBack,
+      historyForward,
+      go(index) {
+        const count = historyBack.length - index
+        if (count > 0) replay(historyBack, historyForward, 'before', '撤销', count)
+        if (count < 0) replay(historyForward, historyBack, 'after', '重做', -count)
+      },
+    }
     function refreshHistory() {
+      if (!$('#historyPane').hidden) $('#historyPane').dispatchEvent(new Event('historychange'))
       for (const button of all('[data-action=undo]')) button.disabled = !historyBack.length
       for (const button of all('[data-action=redo]')) button.disabled = !historyForward.length
     }
@@ -1965,11 +1987,14 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
       if (changes.includes('opacity') && !selected.opacity)
         log('不透明度为 0，预览对象已隐藏。', 'warning')
     }
-    function replay(from, to, key, text) {
+    function replay(from, to, key, text, count = 1) {
       if (!from.length) return
-      const action = from.pop()
-      to.push(action)
-      Object.assign(action.resource, action[key])
+      let action
+      while (from.length && count-- > 0) {
+        action = from.pop()
+        to.push(action)
+        Object.assign(action.resource, action[key])
+      }
       if (selected !== action.resource) {
         $('#fileQuery').value = ''
         $('#sceneQuery').value = ''
@@ -1989,7 +2014,7 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
     for (const button of grids)
       bindToggle(button, (on) => {
         for (const toggle of grids) toggle.setAttribute('aria-pressed', on)
-        for (const grid of all('#editor .graph,#demoGrid')) grid.classList.toggle('off', !on)
+        for (const grid of all('#world .graph,#demoGrid')) grid.classList.toggle('off', !on)
       })
     const demoResults = $('#partResults')
     function listResources(query) {
@@ -2040,22 +2065,24 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
         commit(before)
       })
     }
-    let drag = null
     sprite.addEventListener('pointerdown', (event) => {
-      if (event.button || drag) return
-      sprite.setPointerCapture(event.pointerId)
-      drag = { id: event.pointerId, x: event.clientX, y: event.clientY, before: snapshot() }
-    })
-    sprite.addEventListener('pointermove', (event) => {
-      if (drag?.id !== event.pointerId) return
-      selected.x = cl(Number((drag.before.x + event.clientX - drag.x).toFixed(2)), -100, 100)
-      selected.y = cl(Number((drag.before.y + event.clientY - drag.y).toFixed(2)), -100, 100)
-      syncFields()
-    })
-    sprite.addEventListener('lostpointercapture', (event) => {
-      if (drag?.id !== event.pointerId) return
-      commit(drag.before)
-      drag = null
+      if (event.button || !event.isPrimary) return
+      const before = snapshot(),
+        zoom = sceneZoom
+      dragSession(sprite, event, {
+        axis: 'xy',
+        threshold: 2,
+        move(m) {
+          selected.x = cl(+f2(before.x + (m.clientX - event.clientX) / zoom), -100, 100)
+          selected.y = cl(+f2(before.y + (m.clientY - event.clientY) / zoom), -100, 100)
+          syncFields()
+        },
+        cancel() {
+          Object.assign(selected, before)
+          syncFields()
+        },
+        end: () => commit(before),
+      })
     })
     sprite.addEventListener('keydown', (event) => {
       const offsets = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
@@ -2207,12 +2234,13 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
       laneIndex = 1,
       position = 0,
       selectedKey = -1,
-      playing = !reduce,
+      playing = false,
       inView = false,
       tree = false
     let pickedEdge = 0,
       blend = null,
-      objectDrag = null
+      objectDrag = null,
+      cancelObjectDrag
     let frameToken = ''
     const values = tracks.map((track) => track.base)
     const frames = () => Math.round(activeClip().duration * 30)
@@ -2257,7 +2285,7 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
       selectedKey = -1
       graph.cancel()
       for (const rail of all('#lanes .rail')) rail.cancelDrag?.()
-      objectDrag = null
+      cancelObjectDrag?.()
     }
     function setPlaying(value) {
       playing = value
@@ -2320,6 +2348,10 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
         values[index] = blend ? blend.from[index] * (1 - weight) + result * weight : result
       }
       if (previewValue) values[previewValue.index] = previewValue.value
+      if (objectDrag) {
+        values[0] = objectDrag.x
+        values[1] = objectDrag.y
+      }
       const [horizontal, vertical, rotation, scale, opacity] = values
       actor.style.transform =
         'translate3d(' +
@@ -2960,8 +2992,6 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
     function build() {
       $('#timePane').hidden = $('#mProperties').hidden = tree
       $('#treePane').hidden = $('#mGraphProps').hidden = !tree
-      $('#toTime').setAttribute('aria-pressed', !tree)
-      $('#toTree').setAttribute('aria-pressed', tree)
       $('#mPanelName').textContent = tree ? '状态转换' : '动画属性'
       $('#mLabel').textContent = tree ? 'Transition' : 'Transform'
       frameToken = ''
@@ -3003,16 +3033,26 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
     listen('#dropWire', removeWire)
     listen('#mUndo', () => restore(past, future))
     listen('#mRedo', () => restore(future, past))
-    showAnimation = mode
-    listen('#toTree', () => navigate('states'))
-    listen('#toTime', () => navigate('animation'))
+    showAnimation = (next) => {
+      if (next == null) {
+        setPlaying(false)
+        cancelObjectDrag?.()
+        graph.cancel()
+        return
+      }
+      mode(next)
+      if (next) graph.measure()
+    }
     listen('#mPrev', () => seekKey(-1))
     listen('#mNextKey', () => seekKey(1))
     function playPause() {
       graph.cancel()
       setPlaying(!playing)
     }
-    listen('#mPlay', playPause)
+    listen('#mPlay', () => {
+      if (studio.hidden) navigate('animation')
+      playPause()
+    })
     listen('#mRepeat', (event) => toggle(event.currentTarget))
     listen('#mSnap', (event) => {
       toggle(event.currentTarget)
@@ -3024,7 +3064,6 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
     })
     listen('#mRemoveKey', deleteKey)
     listen('#mAddKey', () => insert(laneIndex))
-    listen('#mGrid', (event) => $('#motionGrid').classList.toggle('off', !toggle(event.currentTarget)))
     const lengthField = $('#mLength'),
       durationField = $('#mDuration')
     for (const field of [lengthField, durationField]) {
@@ -3067,43 +3106,43 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
       field.addEventListener('focus', pause)
       field.addEventListener('blur', drawFrame)
     }
-    target.onchange = () => actor.querySelector('use').setAttribute('href', '#' + target.value)
-    listen('#openMotion', () => {
-      target.value = $('#sprite use').getAttribute('href').slice(1)
-      target.onchange()
-      navigate('animation')
-    })
+    target.onchange = () => chooseResource(target.value)
     actor.addEventListener('pointerdown', (event) => {
-      if (event.button) return
+      if (event.button || !event.isPrimary || cancelObjectDrag) return
       if (tree) navigate('animation')
       jump(position)
-      objectDrag = {
-        pointer: event.pointerId,
-        x: event.clientX,
-        y: event.clientY,
-        origin: values.slice(),
-        moved: false,
+      const [x, y] = values,
+        zoom = sceneZoom
+      function clear() {
+        objectDrag = null
+        cancelObjectDrag = null
       }
-      actor.setPointerCapture(event.pointerId)
-    })
-    actor.addEventListener('pointermove', (event) => {
-      if (objectDrag?.pointer !== event.pointerId) return
-      const dx = event.clientX - objectDrag.x,
-        dy = event.clientY - objectDrag.y
-      if (!objectDrag.moved && Math.hypot(dx, dy) < 3) return
-      if (!objectDrag.moved) {
-        saveEdit()
-        objectDrag.moved = true
-      }
-      setKey(0, objectDrag.origin[0] + dx)
-      setKey(1, objectDrag.origin[1] + dy)
-      for (let index = 0; index < 2; index++)
-        renderRail(lanes.querySelector('[data-track="' + index + '"] .rail'), index)
-      drawFrame()
-    })
-    actor.addEventListener('lostpointercapture', () => {
-      if (objectDrag?.moved) renderTimeline()
-      objectDrag = null
+      cancelObjectDrag = dragSession(actor, event, {
+        axis: 'xy',
+        threshold: 3,
+        move(m) {
+          objectDrag = {
+            x: cl(x + (m.clientX - event.clientX) / zoom, tracks[0].min, tracks[0].max),
+            y: cl(y + (m.clientY - event.clientY) / zoom, tracks[1].min, tracks[1].max),
+          }
+          drawFrame()
+        },
+        tap: clear,
+        cancel() {
+          clear()
+          drawFrame()
+        },
+        end() {
+          const next = objectDrag
+          clear()
+          if (next.x === x && next.y === y) return
+          saveEdit()
+          setKey(0, next.x)
+          setKey(1, next.y)
+          renderTimeline()
+          drawFrame()
+        },
+      })
     })
     const dialog = $('#clipDialog'),
       nameField = $('#clipName')
@@ -3186,7 +3225,7 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
         else deleteKey()
       }
     })
-    studio.addEventListener('demochange', (event) => setPlaying(event.detail))
+    studio.addEventListener('stop', () => jump(0))
     initProps()
     build()
     setPlaying(playing)
@@ -3208,8 +3247,6 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
   const btn = $('#auto')
   function setAuto(v) {
     AP.on = v
-    if (!document.body.classList.contains('inMotion'))
-      $('#motion').dispatchEvent(new CustomEvent('demochange', { detail: v }))
     btn.setAttribute('aria-pressed', v)
     btn.querySelector('b').textContent = v ? '暂停演示' : '开始演示'
     document.body.classList.toggle('still', !v || AP.covered)
@@ -3220,6 +3257,8 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
   navigate = initGallery({
     observe: (card) => io.observe(card),
     showAnimation,
+    sceneHistory,
+    onZoom: (value) => (sceneZoom = value),
     refreshKey: () => studioPreview(),
   })
 })()

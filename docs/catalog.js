@@ -391,6 +391,69 @@ export const sections = [
   ],
   [
     'editor',
+    '工作区',
+    [
+      [
+        'workbench',
+        '固定工作区',
+        '拖动分隔条改变左右栏和底部高度，双击恢复。窄屏侧栏可通过按钮展开。',
+        () => {
+          const panel = (text) => {
+            const area = ui.stack([ui.text({ text, size: 'compact' })])
+            Object.assign(area.style, {
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderRadius: '8px',
+              background: '#202134',
+              fontSize: '12px',
+            })
+            return area
+          }
+          const main = panel('主视图')
+          main.style.background = 'radial-gradient(ellipse at 50% 100%,#343265,#16182a)'
+          const view = editor.workbench({
+            main,
+            left: panel('层级'),
+            right: panel('属性'),
+            bottom: panel('输出'),
+            sizes: { left: 62, right: 62, bottom: 50 },
+            minimum: { left: 40, right: 40, bottom: 32, mainWidth: 84, mainHeight: 66 },
+          })
+          view.style.height = '158px'
+          const controls = ['left', 'bottom', 'right'].map((key, i) =>
+            ui.button({
+              label: ['左侧栏', '底部', '右侧栏'][i],
+              size: 'compact',
+              tone: 'quiet',
+              icon: key + 'Panel',
+              iconOnly: true,
+              onClick: () => view.toggle(key),
+            }),
+          )
+          main.append(ui.row(controls, { gap: 0 }))
+          return view
+        },
+      ],
+      [
+        'viewport',
+        '场景视口',
+        '拖动背景平移，滚轮围绕指针缩放，点击百分比复位。',
+        () => {
+          const content = document.createElement('div')
+          content.style.background = 'radial-gradient(circle,#413b73,#141529 75%)'
+          const star = ui.icon('star')
+          star.style.cssText =
+            'width:52px;height:52px;color:#eee6ff;filter:drop-shadow(0 0 15px #b3a1ff)'
+          content.append(star)
+          const view = editor.viewport({ content })
+          view.style.cssText = 'height:174px;width:100%;border-radius:12px'
+          return view
+        },
+      ],
+    ],
+  ],
+  [
+    'editor',
     '节点编辑',
     [
       [
