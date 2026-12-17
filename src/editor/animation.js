@@ -1,5 +1,5 @@
 import { button } from '../standard/controls.js'
-import { element, dragSession, bounded, svgNS } from '../core.js'
+import { element, dragSession, bounded } from '../core.js'
 
 // The detailed studio and compact editors share the same addressable controls.
 export function keyframe({ label, time = 0, level = 0.5, selected, index }) {
@@ -16,16 +16,6 @@ export function keyframe({ label, time = 0, level = 0.5, selected, index }) {
   }
   setPosition(time)
   return Object.assign(key, { setPosition })
-}
-export function stateNode({ label, content, x = 0, y = 0, selected = false }) {
-  const el = element('button', 'morsStateNode')
-  el.type = 'button'
-  el.setAttribute('aria-label', label)
-  el.setAttribute('aria-pressed', String(selected))
-  el.style.left = x * 100 + '%'
-  el.style.top = typeof y === 'number' ? y * 100 + '%' : y
-  el.append(...(content || [label]))
-  return el
 }
 export function clipList({ items, value, onChange }) {
   const el = element('div', 'morsClipList')
@@ -101,204 +91,134 @@ export function timeline({
   }
   playhead.addEventListener('input', () => seek(playhead.valueAsNumber))
   tracks.forEach((track, i) => {
-    const title = element('span'),
-      rail = element('div', 'morsTrack')
+    const title = element('span')
     title.textContent = track.label
-    el.append(title, rail)
-    const times = track.keys.slice()
-    rail.addEventListener('pointerdown', (e) => {
-      if (e.target !== rail || e.button || !e.isPrimary) return
-      const box = rail.getBoundingClientRect(),
-        origin = value
-      dragSession(rail, e, {
-        move: (m) => seek(((m.clientX - box.left) / box.width) * duration),
-        cancel: () => seek(origin),
-      })
-    })
-    times.forEach((t, j) => {
-      const key = keyframe({ label: track.label, time: t / duration, index: j })
-      function update(next) {
-        times[j] = bounded(
-          snap(next),
-          j ? times[j - 1] + step : 0,
-          j + 1 < times.length ? times[j + 1] - step : duration,
-        )
-        times[j] = +times[j].toFixed(8)
-        key.setPosition(times[j] / duration)
-        key.setAttribute('aria-label', track.label + ' · ' + times[j] + ' s')
-      }
-      function commit() {
-        onKeyChange?.(i, j, times[j], times.slice())
-      }
-      update(t)
-      key.addEventListener('keydown', (e) => {
-        if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return
-        e.preventDefault()
-        update(times[j] + step * (e.key === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 10 : 1))
-        seek(times[j])
-        commit()
-      })
-      key.addEventListener('click', (e) => {
-        if (!e.detail) seek(times[j])
-      })
-      key.addEventListener('pointerdown', (e) => {
-        if (e.button || !e.isPrimary) return
-        const start = times[j],
-          origin = value,
-          width = rail.getBoundingClientRect().width
-        dragSession(key, e, {
-          threshold: 2,
-          tap: () => seek(start),
-          move: (event) => {
-            update(start + ((event.clientX - e.clientX) / width) * duration)
-            seek(times[j])
-          },
-          end: commit,
-          cancel() {
-            update(start)
-            seek(origin)
-          },
-        })
-      })
-      rail.append(key)
-    })
+    el.append(
+      title,
+      timelineTrack({
+        ...track,
+        duration,
+        step,
+        onSeek: seek,
+        getTime: () => value,
+        onCommit: (j, time, times) => onKeyChange?.(i, j, time, times),
+      }),
+    )
   })
   setValue(value)
   return Object.assign(el, { setValue, getValue: () => value })
 }
 
-// A persistent SVG group. Coordinates are in the parent SVG's user units.
-export function transitionLink({ arrow = false, interactive = false } = {}) {
-  const group = document.createElementNS(svgNS, 'g')
-  function path(attrs) {
-    const node = document.createElementNS(svgNS, 'path')
-    for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value)
-    group.append(node)
-    return node
+// Embeds in a custom curve layer or provides a standalone track.
+// Only the selected key moves during a gesture. The parent owns history.
+export function timelineTrack(opt) {
+  const { duration, step = 0.01, keys = [], host = element('div', 'morsTrack') } = opt
+  if (!(duration > 0 && step > 0)) throw new RangeError('duration and step must be positive')
+  const times = keys.slice()
+  const clamp = (t) => bounded(+(Math.round(t / step) * step).toFixed(8), 0, duration)
+  const label = (i, t) => opt.keyLabel?.(i, t) ?? opt.label + ' · ' + t + ' s'
+  let cursor = 0
+  function seek(t) {
+    cursor = t
+    if (!opt.onSeek) host.style.setProperty('--fill', (t / duration) * 100 + '%')
+    opt.onSeek?.(t)
   }
-  const line = path({ class: 'wire', fill: 'none', 'vector-effect': 'non-scaling-stroke' })
-  const tip = arrow && path({ d: 'M-5 -5 5 0 -5 5Z', fill: 'currentColor', stroke: 'currentColor' })
-  const hit = interactive && path({ stroke: 'transparent', 'stroke-width': 19, fill: 'none' })
-  if (interactive) {
-    group.setAttribute('role', 'button')
-    group.setAttribute('tabindex', '0')
+  function paint(i, t) {
+    times[i] = t
+    const key = buttons[i]
+    key.setPosition(t / duration)
+    key.setAttribute('aria-label', (key.title = label(i, t)))
   }
-  function setEndpoints(
-    x,
-    y,
-    endX,
-    endY,
-    { bend = (endX - x) / 2, offset = 0, vertical = false, dashed = false } = {},
-  ) {
-    const dx = vertical ? offset : bend,
-      dy = vertical ? bend : offset
-    const cx = endX - (vertical ? -dx : dx),
-      cy = endY - (vertical ? dy : -dy)
-    const d = `M${x} ${y} C${x + dx} ${y + dy} ${cx} ${cy} ${endX} ${endY}`
-    line.setAttribute('d', d)
-    if (dashed) line.setAttribute('stroke-dasharray', '4 5')
-    else line.removeAttribute('stroke-dasharray')
-    if (hit) hit.setAttribute('d', d)
-    if (tip) {
-      const angle = (Math.atan2(endY + cy - y - (y + dy), endX + cx - x - (x + dx)) * 180) / Math.PI
-      const tx = (x + endX + 3 * (x + dx + cx)) / 8,
-        ty = (y + endY + 3 * (y + dy + cy)) / 8
-      tip.setAttribute('transform', `translate(${tx} ${ty}) rotate(${angle})`)
-    }
+  function change(i, t) {
+    const lo = i ? times[i - 1] + step : 0,
+      hi = i + 1 < times.length ? times[i + 1] - step : duration
+    if (lo > hi) return
+    t = +bounded(clamp(t), lo, hi).toFixed(8)
+    if (t === times[i]) return
+    paint(i, t)
+    opt.onPreview?.(i, t)
+    seek(t)
   }
-  return Object.assign(group, { setEndpoints })
-}
-
-// Node centres use normalized coordinates. Keep links in the same coordinate space.
-export function stateGraph({
-  nodes,
-  edges = [],
-  value = nodes[0]?.id,
-  onChange,
-  onMove,
-  label = 'State graph',
-}) {
-  const el = element('div', 'morsGraphBoard'),
-    svg = document.createElementNS(svgNS, 'svg')
-  el.setAttribute('role', 'group')
-  el.setAttribute('aria-label', label)
-  svg.setAttribute('viewBox', '0 0 100 100')
-  svg.setAttribute('preserveAspectRatio', 'none')
-  svg.setAttribute('aria-hidden', 'true')
-  el.append(svg)
-  const data = new Map(nodes.map((n) => [n.id, { ...n }]))
-  const wires = edges.map(([from, to]) => {
-    const a = data.get(from),
-      b = data.get(to)
-    if (!a || !b) throw new RangeError('Unknown edge endpoint')
-    const path = transitionLink()
-    svg.append(path)
-    return { a, b, path }
-  })
-  function paint() {
-    for (const n of data.values()) {
-      n.button.style.left = n.x * 100 + '%'
-      n.button.style.top = n.y * 100 + '%'
-      n.button.setAttribute('aria-pressed', n.id === value)
+  function select(i) {
+    if (!opt.onSelect) {
+      buttons[active]?.setAttribute('aria-pressed', 'false')
+      active = i
+      buttons[i]?.setAttribute('aria-pressed', 'true')
     }
-    for (const { a, b, path } of wires) {
-      path.setEndpoints(a.x * 100, a.y * 100, b.x * 100, b.y * 100)
-    }
+    opt.onSelect?.(i)
   }
-  function setValue(id) {
-    if (data.has(id)) {
-      value = id
-      paint()
-    }
+  function finish(i, start) {
+    if (i >= 0 && start !== times[i]) opt.onCommit?.(i, times[i], times.slice(), start)
+    opt.onEnd?.()
   }
-  for (const n of data.values()) {
-    const btn = (n.button = stateNode(n))
-    el.append(btn)
-    const select = () => {
-      setValue(n.id)
-      onChange?.(n.id)
+  host.cancelDrag?.()
+  host.querySelectorAll(':scope > .morsKeyframe').forEach((el) => el.remove())
+  const buttons = times.map((t, i) =>
+    keyframe({
+      label: label(i, t),
+      time: t / duration,
+      index: i,
+      selected: i === opt.selected,
+      level: opt.levels?.[i],
+    }),
+  )
+  host.append(...buttons)
+  host.setAttribute('aria-label', opt.label)
+  if (!host.hasAttribute('role')) host.setAttribute('role', 'group')
+  let stop,
+    active = opt.selected
+  const index = (e) => buttons.indexOf(e.target.closest('.morsKeyframe'))
+  host.onpointerdown = (e) => {
+    if (opt.readOnly || e.button || !e.isPrimary || stop) return
+    const i = index(e),
+      start = times[i],
+      origin = opt.getTime?.() ?? cursor,
+      rect = host.getBoundingClientRect()
+    if (!rect.width) return
+    select(i)
+    if (i >= 0) seek(start)
+    const end = () => {
+      stop = null
+      finish(i, start)
     }
-    function move(x, y, box) {
-      const w = Math.min(0.5, btn.offsetWidth / 2 / box.width),
-        h = Math.min(0.5, btn.offsetHeight / 2 / box.height)
-      n.x = bounded(x, w, 1 - w)
-      n.y = bounded(y, h, 1 - h)
-      paint()
-    }
-    function commit() {
-      onMove?.(n.id, { x: n.x, y: n.y })
-    }
-    btn.addEventListener('pointerdown', (e) => {
-      if (e.button || !e.isPrimary) return
-      const { x, y } = n,
-        box = el.getBoundingClientRect()
-      dragSession(btn, e, {
-        axis: 'xy',
-        threshold: 3,
-        tap: select,
-        move: (m) =>
-          move(x + (m.clientX - e.clientX) / box.width, y + (m.clientY - e.clientY) / box.height, box),
-        end: commit,
-        cancel() {
-          n.x = x
-          n.y = y
-          paint()
-        },
-      })
-    })
-    btn.addEventListener('click', (e) => {
-      if (!e.detail) select()
-    })
-    btn.addEventListener('keydown', (e) => {
-      const delta = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[
-        e.key
-      ]
-      if (!delta) return
-      e.preventDefault()
-      move(n.x + 0.02 * delta[0], n.y + 0.02 * delta[1], el.getBoundingClientRect())
-      commit()
+    stop = dragSession(buttons[i] ?? host, e, {
+      threshold: i < 0 ? 0 : 2,
+      tap: end,
+      end,
+      move(m) {
+        if (i < 0) seek(clamp(((m.clientX - rect.left) * duration) / rect.width))
+        else change(i, start + ((m.clientX - e.clientX) * duration) / rect.width)
+      },
+      cancel() {
+        stop = null
+        if (i >= 0 && times[i] !== start) {
+          paint(i, start)
+          opt.onPreview?.(i, start)
+        }
+        seek(origin)
+        opt.onEnd?.()
+      },
     })
   }
-  paint()
-  return Object.assign(el, { setValue, getValue: () => value })
+  host.ondblclick = (e) => {
+    if (!opt.readOnly && index(e) < 0) opt.onInsert?.(cursor)
+  }
+  host.onkeydown = (e) => {
+    const i = index(e)
+    if (opt.readOnly || stop || i < 0 || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return
+    e.preventDefault()
+    const start = times[i]
+    select(i)
+    change(i, start + (e.key === 'ArrowLeft' ? -1 : 1) * step * (e.shiftKey ? 10 : 1))
+    finish(i, start)
+  }
+  host.onclick = (e) => {
+    const i = index(e)
+    if (!opt.readOnly && !e.detail && i >= 0) {
+      select(i)
+      seek(times[i])
+      opt.onEnd?.()
+    }
+  }
+  return Object.assign(host, { getKeys: () => times.slice(), cancelDrag: () => stop?.() })
 }

@@ -128,17 +128,22 @@ document.querySelector('#settings').append(gain)
 
 ## 编辑器
 
-| 接口                   | 数据约定                                                                                                                                                                              |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `editor.fileTree`      | 沿用标准树的数据和方法，未指定图标时按分支和叶子选择文件夹或文件图标                                                                                                                  |
-| `editor.sceneTree`     | 节点可含 `visible`。眼睛按钮触发 `onVisibilityChange(id, visible, item)`。用 `setVisible(id, visible)` 同步数据                                                                       |
-| `editor.inspector`     | `groups[].fields` 中每个字段有唯一 `key`。复用 `propertyForm` 的字段类型、校验与多目标编辑。回调接收键、当前值、属性快照，`setValue(patch)` 只更新传入的字段，`setFilter` 过滤属性    |
-| `editor.propertyField` | 单行属性控件。详见[扩展指南](./architecture.md)                                                                                                                                       |
-| `editor.consolePanel`  | `log(message, level)` 追加纯文本，`clear()` 清空。默认级别为 info、warn、error，保留最多 500 条                                                                                       |
-| `editor.timeline`      | `duration`、`value` 和 `tracks[].keys` 使用秒，关键帧需升序且相邻至少间隔一个 `step`。外部时钟调用 `setValue(seconds)`，编辑后回调 `onKeyChange(trackIndex, keyIndex, seconds, keys)` |
-| `editor.stateGraph`    | 节点中心使用 0 到 1 的 x、y 坐标，边由两个节点 ID 组成。`onChange(id)` 报告选择，`onMove(id, point)` 提交位置                                                                         |
+| 接口                                                             | 数据约定                                                                                                                                                                              |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `editor.fileTree`                                                | 沿用标准树的数据和方法，未指定图标时按分支和叶子选择文件夹或文件图标                                                                                                                  |
+| `editor.sceneTree`                                               | 节点可含 `visible`。眼睛按钮触发 `onVisibilityChange(id, visible, item)`。用 `setVisible(id, visible)` 同步数据                                                                       |
+| `editor.inspector`                                               | `groups[].fields` 中每个字段有唯一 `key`。复用 `propertyForm` 的字段类型、校验与多目标编辑。回调接收键、当前值、属性快照，`setValue(patch)` 只更新传入的字段，`setFilter` 过滤属性    |
+| `editor.propertyField`                                           | 单行属性控件。详见[扩展指南](./architecture.md)                                                                                                                                       |
+| `editor.consolePanel`                                            | `log(message, level)` 追加纯文本，`clear()` 清空。默认级别为 info、warn、error，保留最多 500 条                                                                                       |
+| `editor.timeline`                                                | `duration`、`value` 和 `tracks[].keys` 使用秒，关键帧需升序且相邻至少间隔一个 `step`。外部时钟调用 `setValue(seconds)`，编辑后回调 `onKeyChange(trackIndex, keyIndex, seconds, keys)` |
+| `editor.timelineTrack`                                           | 单轨可嵌入 `host`，传入 `keys`、`duration`、`step`。通过 `onPreview` 预览，`onCommit(index, time, keys, initial)` 提交，`onInsert` 响应空白处双击                                     |
+| `editor.stateGraph`                                              | 状态节点中心使用 0 到 1 的 x、y 坐标。边接受 ID 对或带 ID 的对象。调用 `setData` 更新模型，`setProgress` 更新播放进度                                                                 |
+| `editor.graphCanvas`                                             | 世界坐标以像素计。通过 `setGraph` 更新节点与边，`getSelection` 读取多选，`fit` 适应画布。详见[节点编辑指南](./graphs.md)                                                              |
+| `editor.graphNode`、`editor.graphPort`、`editor.graphConnection` | 可独立渲染的节点、端口、SVG 连线。原 `transitionLink` 仍可用                                                                                                                          |
+| `editor.graphSelection`、`editor.graphMinimap`                   | 矩形命中与选区增量更新、画布导航与视口指示                                                                                                                                            |
+| `editor.blendTree`、`editor.shaderGraph`、`editor.behaviorTree`  | 共享无环图校验，内置端口类型或父节点约束。通过 `getEdges` 读取，通过 `onEdgesChange` 订阅连线变更                                                                                     |
 
-渐变、曲线、锚点的返回值见上方复合控件表。
+属性组可设置 `subtitle` 副标题或 `collapsible: false` 无折叠标题布局，字段的 `search` 可补充搜索别名。渐变、曲线、锚点的返回值见上方复合控件表。
 
 ## 常用扩展
 

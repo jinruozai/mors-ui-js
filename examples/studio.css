@@ -2524,8 +2524,7 @@ dialog p {
 .mFoot,
 .motionPanes .mRow,
 .timeLabel,
-.clipItem,
-.nodeTitle {
+.clipItem {
   display: flex;
   align-items: center;
 }
@@ -2547,7 +2546,7 @@ dialog p {
   border-radius: 14px;
   gap: 3px;
 }
-#motion :is(.stateNode, .clipItem, .keyDot) {
+#motion :is(.clipItem, .keyDot) {
   transition:
     color 0.19s,
     box-shadow 0.23s,
@@ -2651,8 +2650,7 @@ dialog p {
 .mMeta input,
 .clipItem small,
 .trackLabel small,
-.mFoot,
-.stateNode small {
+.mFoot {
   font: 12px var(--mono);
   font-variant-numeric: tabular-nums;
 }
@@ -2696,16 +2694,14 @@ dialog p {
   white-space: nowrap;
 }
 .clipItem .sym,
-.mRow > .sym,
-.nodeTitle .sym {
+.mRow > .sym {
   color: var(--tone);
 }
 .clipItem small {
   margin-left: auto;
   color: var(--subtle);
 }
-#motion .clipItem[aria-pressed='true'],
-#motion .stateNode.active {
+#motion .clipItem[aria-pressed='true'] {
   color: #fff;
   background-color: color-mix(in srgb, var(--tone) 14%, #131421);
   box-shadow:
@@ -2893,8 +2889,7 @@ dialog p {
   padding: 0 8px;
   font-size: 12px;
 }
-.timeScroll,
-.boardScroll {
+.timeScroll {
   overflow: auto;
   scrollbar-width: thin;
   scrollbar-color: #616482 #10111d;
@@ -3078,124 +3073,30 @@ dialog p {
   white-space: nowrap;
 }
 #board {
-  position: relative;
-  min-width: 0;
   height: 241px;
-  isolation: isolate;
-  overflow: hidden;
-  background:
-    radial-gradient(circle, #33344a 0.85px, transparent 1.1px) 0 0/18px 18px,
-    #0f101c;
+  border: none;
+  border-radius: 0;
 }
-#wires,
-#stateNodes {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+#mGraphProps .morsProperty {
+  --mors-label-width: 46%;
 }
-#stateNodes {
-  pointer-events: none;
+#mGraphProps .morsProperty > .morsField {
+  min-width: 0;
+  max-width: 112px;
+  margin-left: auto;
 }
-.edgeLink {
-  cursor: pointer;
-  pointer-events: stroke;
+#mGraphProps .morsNumber input {
+  font: 12px var(--mono);
 }
-.edgeLink .wire {
-  transition: stroke 0.2s;
-  stroke: #727594;
-  stroke-width: 1.7;
-}
-.edgeLink:hover .wire,
-.edgeLink.selected .wire {
-  stroke: #bba4ff;
-  stroke-width: 2.5;
-}
-.edgeLink.flow .wire {
-  stroke: #7eeed8;
-  stroke-width: 2.6;
-  filter: drop-shadow(0 0 4px #76eac7ad);
-}
-#motion .stateNode {
-  pointer-events: auto;
-  position: absolute;
-  width: 138px;
-  height: 66px;
-  transform: translate(-50%, -50%);
-  border-radius: 13px;
-  background: #1d1e2e;
-  box-shadow:
-    inset 0 0 0 1px #c6c5f02b,
-    0 6px 12px #0506187d;
-  touch-action: none;
-  cursor: grab;
-  text-align: left;
-  color: #d9d9eb;
-  padding: 10px 13px;
-}
-#motion .stateNode:active {
-  cursor: grabbing;
-}
-#motion .stateNode:hover,
-#motion .stateNode.source {
-  box-shadow:
-    inset 0 0 0 1px var(--tone),
-    0 0 20px #b3a0ff24;
-}
-.nodeTitle {
-  gap: 8px;
-  font-size: 14px;
-  white-space: nowrap;
-  overflow: hidden;
-}
-.stateNode small {
-  display: block;
-  margin: 5px 0 0 25px;
-  font-size: 10px;
-}
-.stateNode i {
-  display: block;
-  position: absolute;
-  left: 14px;
-  right: 14px;
-  bottom: 4px;
-  height: 2px;
-  transform-origin: left;
-  border-radius: 2px;
-  transform: scaleX(0);
-  background: var(--tone);
-  box-shadow: 0 0 9px var(--tone);
-}
-#motion .stateNode.startNode {
-  width: 72px;
-  height: 34px;
-  cursor: pointer;
-  background: #173031;
-  color: #99efcc;
-  box-shadow: inset 0 0 0 1px #82edbe4d;
-  border-radius: 24px;
-  text-align: center;
+#motion #board .morsGraphTools button {
+  height: 24px;
+  min-height: 24px;
+  width: 24px;
   padding: 0;
 }
-.stateNode:before,
-.stateNode:after {
-  content: '';
-  position: absolute;
-  top: calc(50% - 4px);
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--tone, #95f1c4);
-  box-shadow: 0 0 0 2px #101222;
-}
-.stateNode:before {
-  left: -4px;
-}
-.stateNode:after {
-  right: -4px;
-}
-.startNode:before {
-  display: none;
+#motion #board .morsGraphTools .sym {
+  width: 14px;
+  height: 14px;
 }
 #wireSummary {
   display: flex;
@@ -3475,24 +3376,14 @@ body.inMotion #motion {
   }
 }
 
-.edgeLink {
-  color: #9298bb;
-}
-.edgeLink.selected,
-.edgeLink:hover,
-.edgeLink:focus-visible {
-  color: #cfbdff;
-}
 #wireSummary span,
-.nodeTitle span,
 #liveName {
   white-space: nowrap;
   text-overflow: ellipsis;
   overflow: hidden;
   max-width: 140px;
 }
-#wireSummary .sym,
-.nodeTitle .sym {
+#wireSummary .sym {
   flex: none;
 }
 
@@ -3505,46 +3396,11 @@ body.inMotion #motion {
 #motion .dockTitle h2 {
   white-space: nowrap;
 }
-#motion .clipItem[aria-pressed='true']:hover,
-#motion .stateNode.active:hover {
+#motion .clipItem[aria-pressed='true']:hover {
   box-shadow:
     inset 0 0 0 1px var(--tone),
     inset 0 0 14px #b8a8ff12,
     0 0 12px #b8a8ff16;
-}
-#motion .stateNode.active {
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--tone) 74%, transparent),
-    inset 0 0 18px #c7b5ff0a,
-    0 0 16px color-mix(in srgb, var(--tone) 13%, transparent);
-}
-#motion .compact .stateNode {
-  width: 78px;
-  height: 54px;
-  padding: 6px 8px;
-}
-#motion .compact .stateNode small {
-  font-size: 10px;
-  margin: 3px 0 0;
-  text-align: center;
-}
-#motion .compact .nodeTitle {
-  font-size: 12px;
-  gap: 5px;
-  justify-content: center;
-}
-#motion .compact .nodeTitle .sym {
-  width: 14px;
-  height: 14px;
-}
-#motion .compact .startNode {
-  width: 58px;
-  height: 28px;
-  font-size: 12px;
-}
-#motion .compact .startNode:after {
-  left: calc(50% - 4px);
-  top: calc(100% - 4px);
 }
 @media (max-width: 690px) {
   #motion .clipsPane .dockTitle {
@@ -3662,11 +3518,7 @@ body.inMotion #motion {
 #motion :is(#mProperties, #mGraphProps) {
   align-content: start;
 }
-#motion .compact .stateNode:not(.startNode):is(.active, .source) {
-  box-shadow:
-    inset 0 0 0 1px var(--tone),
-    0 0 12px #9583ff27;
-}
+
 #motion .modePick button[id]:hover {
   color: white;
   box-shadow:

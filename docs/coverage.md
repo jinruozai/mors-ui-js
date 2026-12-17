@@ -68,13 +68,15 @@
 
 ## 旧画廊之外的编辑器需求
 
-| 场景       | 用到的接口                                                                      | 宿主负责                     |
-| ---------- | ------------------------------------------------------------------------------- | ---------------------------- |
-| 资源和文件 | `collectionBrowser`、`fileBrowser`、`resourceField`、`resourceImagePreview`     | 枚举资源、授权、缩略图和写入 |
-| 表格编辑   | `dataGrid`、`changeReview`                                                      | 列定义、解析规则、历史和保存 |
-| 结构化数据 | `dictInput`、`structInput`、`arrayEditor`、`propertyForm`                       | 字段定义和校验规则           |
-| 快速选择   | `choiceMenu`、`quickPick`、`contextMenu`                                        | 选项、命令和可用性           |
-| 监控与停靠 | `seriesChart`、`consolePanel`、`dockLayout`                                     | 采样数据、面板内容和布局存储 |
-| 动画编辑   | `clipList`、`timeline`、`stateGraph`、`keyframe`、`stateNode`、`transitionLink` | 资源、时钟、插值与播放规则   |
+| 场景       | 用到的接口                                                                                       | 宿主负责                     |
+| ---------- | ------------------------------------------------------------------------------------------------ | ---------------------------- |
+| 资源和文件 | `collectionBrowser`、`fileBrowser`、`resourceField`、`resourceImagePreview`                      | 枚举资源、授权、缩略图和写入 |
+| 表格编辑   | `dataGrid`、`changeReview`                                                                       | 列定义、解析规则、历史和保存 |
+| 结构化数据 | `dictInput`、`structInput`、`arrayEditor`、`propertyForm`                                        | 字段定义和校验规则           |
+| 快速选择   | `choiceMenu`、`quickPick`、`contextMenu`                                                         | 选项、命令和可用性           |
+| 监控与停靠 | `seriesChart`、`consolePanel`、`dockLayout`                                                      | 采样数据、面板内容和布局存储 |
+| 动画编辑   | `clipList`、`timeline`、`timelineTrack`、`stateGraph`、`keyframe`、`stateNode`、`transitionLink` | 资源、时钟、插值与播放规则   |
+
+节点编辑的通用图元与画布、混合树、着色器图和行为树见[节点编辑指南](./graphs.md)。
 
 表格采用固定行高。停靠布局提供两个可调比例的标签区，可组合嵌套，单次快照只记录当前层。代码输入适合片段编辑和轻量高亮。文件预览使用宿主提供的路径和节点。具体组合可直接查看[数据编辑器](../examples/sheet.js)和[场景、动画工作区](../examples/studio.js)。

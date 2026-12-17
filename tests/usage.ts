@@ -69,3 +69,31 @@ const dock = editor.dockLayout({
   ],
 })
 dock.setLayout(dock.getLayout())
+
+const nodes: editor.GraphNode[] = [{ id: 'idle', label: 'Idle', x: 64, y: 80 }]
+const view = editor.graphCanvas({
+  nodes,
+  controls: true,
+  selection: editor.graphSelection(),
+  onMoveEnd: (changes) => changes.forEach(({ id, x }) => console.log(id, x)),
+  onConnect: (edge) => console.log(edge.fromPort, edge.toPort),
+})
+view.setGraph({ nodes, edges: [] })
+view.setViewport({ zoom: 1.5 })
+view.getNode('idle')?.setSelected(true)
+const states = editor.stateGraph({ nodes: [], onStart: () => console.log('start') })
+states.setData({ nodes: [{ id: 'idle', label: 'Idle', x: 0.5, y: 0.5 }] })
+states.showTransition('next', 250)
+const shader = editor.shaderGraph({ nodes, onEdgesChange: (edges) => console.log(edges.length) })
+shader.getEdges()
+editor.blendTree({ nodes }).destroy()
+editor.behaviorTree({ nodes }).destroy()
+editor.timelineTrack({
+  label: 'X',
+  duration: 1,
+  keys: [0, 0.5],
+  onCommit: (_, t, keys) => console.log(t, keys),
+})
+editor.graphConnection().setEndpoints(0, 0, 32, 64, { vertical: true })
+// @ts-expect-error direction must be in or out
+editor.graphPort({ id: 'pose', direction: 'left' })

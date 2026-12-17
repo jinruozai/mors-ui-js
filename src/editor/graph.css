@@ -1,0 +1,314 @@
+.morsGraphBoard {
+  isolation: isolate;
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  height: var(--mors-graph-height, 210px);
+  border: 1px solid var(--mors-line);
+  box-sizing: border-box;
+  border-radius: 12px;
+  overflow: hidden;
+  contain: layout paint;
+  background-color: #0f101c;
+  background-image: radial-gradient(circle, #373851 0.85px, transparent 1.1px);
+  touch-action: none;
+  user-select: none;
+  outline: none;
+  cursor: crosshair;
+  font: 13px/1.4 var(--mors-font);
+  color: var(--mors-ink);
+}
+.morsGraphBoard:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--mors-accent);
+}
+.morsGraphWorld,
+.morsGraphNodes,
+.morsGraphWires {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  transform-origin: 0 0;
+}
+.morsGraphNode {
+  --node-tone: var(--mors-accent);
+  position: relative;
+  box-sizing: border-box;
+  pointer-events: auto;
+  font: 13px/1.35 var(--mors-font);
+  color: #d9d9eb;
+}
+.morsGraphNodes > .morsGraphNode {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.morsGraphNode > .morsGraphFace {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 5px 10px;
+  cursor: grab;
+  border: 0;
+  border-radius: 12px;
+  background: #1d1e2e;
+  color: inherit;
+  font: inherit;
+  touch-action: none;
+  box-shadow:
+    inset 0 0 0 1px #c6c5f02b,
+    0 6px 12px #0506187d;
+  transition:
+    color 0.17s,
+    box-shadow 0.2s,
+    background-color 0.18s;
+}
+.morsGraphNode > .morsButton.morsGraphFace {
+  flex-direction: row;
+}
+.morsGraphNode > .morsStateNode:has(small) {
+  align-items: stretch;
+  text-align: left;
+  padding: 8px 13px;
+}
+.morsNodeTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  font-size: 14px;
+}
+.morsNodeTitle span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.morsNodeTitle .morsIcon {
+  color: var(--node-tone);
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.morsStateNode small {
+  margin-left: 24px;
+  color: var(--mors-dim);
+  font:
+    11px ui-monospace,
+    monospace;
+}
+.morsGraphCompact .morsStateNode:has(small) {
+  padding: 6px;
+  align-items: center;
+}
+.morsGraphCompact .morsNodeTitle {
+  gap: 4px;
+  font-size: 12px;
+}
+.morsGraphCompact .morsStateNode small {
+  margin-left: 0;
+  font-size: 10px;
+}
+.morsGraphNode > .morsStartNode {
+  background: #173031;
+  color: #99efcc;
+  box-shadow: inset 0 0 0 1px #82edbe4d;
+  cursor: pointer;
+  border-radius: 22px;
+}
+.morsNodeProgress {
+  position: absolute;
+  inset: auto 13px 4px;
+  height: 2px;
+  background: var(--node-tone);
+  box-shadow: 0 0 8px var(--node-tone);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.morsGraphNode:is(.active, .selected, .source) > .morsGraphFace {
+  color: #fff;
+  background-color: color-mix(in srgb, var(--node-tone) 14%, #131421);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--node-tone) 70%, transparent),
+    inset 0 0 18px #c7b5ff0a,
+    0 0 16px color-mix(in srgb, var(--node-tone) 14%, transparent);
+}
+.morsGraphNode:hover > .morsGraphFace,
+.morsGraphNode > .morsGraphFace:focus-visible {
+  color: white;
+  outline: 0;
+  box-shadow:
+    inset 0 0 0 1px var(--node-tone),
+    inset 0 0 12px #d6cfff0c,
+    0 0 17px #b3a0ff24;
+}
+.morsGraphNode > .morsGraphFace:active,
+.morsGraphBoard.panning {
+  cursor: grabbing;
+}
+.morsGraphBoard.readOnly .morsGraphFace,
+.morsGraphNode.locked > .morsGraphFace {
+  cursor: pointer;
+}
+.morsGraphBoard.connecting .morsGraphFace {
+  cursor: crosshair;
+}
+.morsGraphPort {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  background: none;
+  border: none;
+  outline: none;
+  box-sizing: border-box;
+  color: var(--port-color, var(--node-tone, var(--mors-accent)));
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  cursor: crosshair;
+  touch-action: none;
+}
+.morsGraphNode > .morsGraphPort {
+  position: absolute;
+  translate: -50% -50%;
+  top: var(--port-offset);
+  left: 0;
+}
+.morsGraphNode > .morsGraphPort[data-side='right'] {
+  left: 100%;
+}
+.morsGraphNode > .morsGraphPort[data-side='top'] {
+  top: 0;
+  left: var(--port-offset);
+}
+.morsGraphNode > .morsGraphPort[data-side='bottom'] {
+  top: 100%;
+  left: var(--port-offset);
+}
+.morsGraphPort:before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 2px #111221;
+  transition:
+    transform 0.16s,
+    box-shadow 0.2s;
+}
+.morsGraphPort:disabled {
+  cursor: default;
+  opacity: 0.9;
+}
+.morsGraphNode.selected:not(.active) > .morsStateNode {
+  background: #242434;
+}
+.morsGraphPort:enabled:is(:hover, :focus-visible, .target):before {
+  transform: scale(1.35);
+  box-shadow:
+    0 0 0 1px #fff,
+    0 0 10px currentColor;
+}
+.morsGraphConnection {
+  color: var(--wire-color, #878bab);
+  pointer-events: none;
+}
+.morsGraphConnection[role='button'] {
+  cursor: pointer;
+  pointer-events: stroke;
+  outline: 0;
+}
+.morsGraphConnection .wire {
+  stroke: currentColor;
+  stroke-width: 1.7;
+  transition:
+    stroke 0.17s,
+    stroke-width 0.17s;
+}
+.morsGraphConnection:is(.selected, :hover, :focus-visible, .draft) {
+  color: var(--mors-accent);
+}
+.morsGraphConnection:is(.selected, :hover, :focus-visible, .draft) .wire {
+  stroke-width: 2.45;
+}
+.morsGraphConnection.flow .wire {
+  stroke: #7eeed8;
+  stroke-width: 2.6;
+  filter: drop-shadow(0 0 4px #76eac7ad);
+}
+.morsGraphSelection:not([hidden]) {
+  position: absolute;
+  pointer-events: none;
+  box-sizing: border-box;
+  border-radius: 5px;
+  border: 1px solid var(--mors-accent);
+  background: color-mix(in srgb, var(--mors-accent) 12%, transparent);
+}
+.morsGraphMap {
+  width: 132px;
+  height: 72px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px var(--mors-line);
+  background: #141521ed;
+  cursor: crosshair;
+  touch-action: none;
+}
+.morsGraphBoard > .morsGraphMap {
+  position: absolute;
+  right: 9px;
+  bottom: 44px;
+}
+.morsGraphMap canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.morsGraphMap i {
+  position: absolute;
+  box-sizing: border-box;
+  box-shadow: inset 0 0 0 1px #d8d6ff80;
+  background: #bab4ff14;
+  pointer-events: none;
+}
+.morsGraphTools {
+  position: absolute;
+  right: 8px;
+  bottom: 7px;
+  border: 1px solid var(--mors-line);
+  background: #181925eb;
+  border-radius: 10px;
+  padding: 1px 3px;
+}
+.morsGraphTools .morsButton.iconOnly.compact {
+  width: 24px;
+  min-height: 24px;
+  height: 24px;
+  padding: 0;
+}
+.morsGraphTools output {
+  width: 37px;
+  color: var(--mors-dim);
+  font:
+    11px ui-monospace,
+    monospace;
+  text-align: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .morsGraphNode > .morsGraphFace,
+  .morsGraphPort:before,
+  .morsGraphConnection .wire {
+    transition: none;
+  }
+}

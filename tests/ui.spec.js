@@ -146,7 +146,7 @@ test('all component pages mount, examples parse, and small screens fit', async (
     for (const id of await page.locator('#catalog a').evaluateAll((nodes) => nodes.map((n) => n.hash)))
       hashes.add(id)
   }
-  expect(hashes.size).toBe(82)
+  expect(hashes.size).toBe(92)
   const code = []
   await page.setViewportSize({ width: 375, height: 810 })
   for (const hash of hashes) {
@@ -220,10 +220,10 @@ test('studio separates documented components, variants and full examples', async
   await open(page, '/examples/studio.html')
   const cards = page.locator('[data-component]:visible')
   for (const [area, count] of [
-    ['all', 82],
+    ['all', 92],
     ['standard', 57],
     ['game', 5],
-    ['editor', 20],
+    ['editor', 30],
   ]) {
     await page.locator('.areas [data-area=' + area + ']').click()
     await expect(cards).toHaveCount(count)
@@ -233,14 +233,14 @@ test('studio separates documented components, variants and full examples', async
     await expect(page.locator('#motion')).toBeHidden()
   }
   await page.locator('#findKit').fill('树')
-  await expect(cards.locator('h2')).toHaveText(['场景树', '文件树', '状态图'])
+  await expect(cards.locator('h2')).toHaveText(['场景树', '文件树', '状态图', '动画混合树', '行为树'])
   await expect(cards.first().locator('.caption a')).toHaveAttribute('href', '../#sceneTree')
   await page.locator('#findKit').fill('log')
   await expect(page.locator('.cell:visible h2')).toHaveText(['输出台'])
   await page.locator('#findKit').fill('unlisted')
   await expect(page.locator('#noKit')).toBeVisible()
   await page.locator('#clearSearch').click()
-  await expect(cards).toHaveCount(20)
+  await expect(cards).toHaveCount(30)
   await page.locator('.views a').last().click()
   await expect(page.locator('#editor')).toBeVisible()
   await expect(page.locator('.cell:visible')).toHaveCount(0)
@@ -253,7 +253,7 @@ test('studio separates documented components, variants and full examples', async
   await expect(page.locator('#treePane')).toBeVisible()
   await page.locator('.views a').first().click()
   await expect(page).toHaveURL(/#editor-components$/)
-  await expect(cards).toHaveCount(20)
+  await expect(cards).toHaveCount(30)
 })
 
 test('game HUD and embedded examples fit narrow screens and preserve state', async ({ page }) => {

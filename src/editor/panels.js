@@ -247,12 +247,26 @@ export function propertyForm({
         wrap,
         row,
         refresh,
-        search: (group.label + ' ' + key + ' ' + spec.label).toLowerCase(),
+        search: [group.label, group.subtitle, key, spec.label, spec.search].join(' ').toLowerCase(),
       })
       refresh(true)
       return wrap
     })
-    el.append(disclosure({ ...group, children }))
+    if (group.collapsible === false) {
+      const section = element('div', 'morsPropertySection')
+      section.setAttribute('role', 'group')
+      section.setAttribute('aria-label', group.label)
+      section.append(...children)
+      el.append(section)
+    } else {
+      const section = disclosure({ ...group, children })
+      if (group.subtitle) {
+        const sub = element('small')
+        sub.textContent = group.subtitle
+        section.firstElementChild.append(sub)
+      }
+      el.append(section)
+    }
   }
   return Object.assign(el, {
     setTargets,
@@ -265,8 +279,10 @@ export function propertyForm({
     },
     setFilter(query) {
       for (const f of fields.values()) f.wrap.hidden = !f.search.includes(query.trim().toLowerCase())
-      for (const group of el.children)
+      for (const group of el.children) {
         group.hidden = !group.querySelector('.morsPropertyWrap:not([hidden])')
+        if (query.trim() && !group.hidden && group.tagName === 'DETAILS') group.open = true
+      }
     },
   })
 }

@@ -1,5 +1,8 @@
 const svgNS = 'http://www.w3.org/2000/svg'
 const paths = {
+  minus: 'M5 12h14',
+  fit: 'M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5',
+  map: 'M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2ZM9 3v15M15 6v15',
   info: 'M12 21a9 9 0 1 0 0-18 9 9 0 1 0 0 18ZM12 11v5m0-9v.3',
   up: 'M5 15l7-7 7 7',
   down: 'M5 9l7 7 7-7',
@@ -120,6 +123,7 @@ function dragSession(node, start, { move, end, cancel, tap, threshold = 0, axis 
     { capture: true, signal: scope.signal },
   )
   if (!threshold) update(start)
+  return () => finish(start, true)
 }
 const scaleFor = (event) => (event.shiftKey ? 10 : 1) / (event.ctrlKey || event.metaKey ? 10 : 1)
 const decimalPlaces = (n) =>

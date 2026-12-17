@@ -56,6 +56,7 @@ export type PropertyValue =
   number | string | boolean | PropertyValue[] | { [name: string]: PropertyValue } | Gradient
 export type Values = Record<string, PropertyValue>
 export type PropertySpec = {
+  search?: string
   label: string
   defaultValue?: PropertyValue
   validate?: (v: PropertyValue, targets: Values[]) => string | void
@@ -102,7 +103,13 @@ export interface InspectorOptions {
     targets: Values[]
     previous: Values[]
   }) => void
-  groups: Array<{ label: string; open?: boolean; fields: Array<PropertySpec & { key: string }> }>
+  groups: Array<{
+    label: string
+    open?: boolean
+    collapsible?: boolean
+    subtitle?: string
+    fields: Array<PropertySpec & { key: string }>
+  }>
   value?: Values
   onChange?: (key: string, value: PropertyValue, current: Values) => void
   onCommit?: (key: string, value: PropertyValue, current: Values) => void
@@ -140,15 +147,25 @@ export interface Point {
   x: number
   y: number
 }
-export function stateGraph(options: {
-  label?: string
-  nodes: Array<Point & { id: string; label: string }>
-  edges?: Array<[string, string]>
-  value?: string
-  onChange?: (id: string) => void
-  onMove?: (id: string, point: Point) => void
-}): HTMLDivElement & ValueControl<string>
-
+export * from './graph.js'
+export function timelineTrack(opt: {
+  label: string
+  duration: number
+  keys?: number[]
+  step?: number
+  selected?: number
+  levels?: number[]
+  host?: HTMLElement
+  readOnly?: boolean
+  keyLabel?: (i: number, time: number) => string
+  getTime?: () => number
+  onSelect?: (index: number) => void
+  onSeek?: (time: number) => void
+  onPreview?: (index: number, time: number) => void
+  onCommit?: (index: number, time: number, keys: number[], initial: number) => void
+  onEnd?: () => void
+  onInsert?: (time: number) => void
+}): HTMLElement & { getKeys(): number[]; cancelDrag(): void }
 export function propertyForm(options: InspectorOptions): HTMLDivElement &
   Writable<Partial<Values>> & {
     destroy(): void
@@ -273,15 +290,6 @@ export function keyframe(opt: {
   selected?: boolean
   index?: number
 }): HTMLButtonElement & { setPosition(time: number, level?: number): void }
-export function transitionLink(opt?: { arrow?: boolean; interactive?: boolean }): SVGGElement & {
-  setEndpoints(
-    x: number,
-    y: number,
-    endX: number,
-    endY: number,
-    opt?: { bend?: number; offset?: number; vertical?: boolean; dashed?: boolean },
-  ): void
-}
 export function stateNode(opt: {
   label: string
   content?: Child[]

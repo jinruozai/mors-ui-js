@@ -64,6 +64,8 @@ function makeCards() {
       card.querySelector('.stage').append(item.build ? item.build() : hierarchy(item.id === 'fileTree'))
     }
     if (
+      item.group === '节点编辑' ||
+      item.id === 'stateGraph' ||
       [
         'dataGrid',
         'list',
@@ -89,8 +91,10 @@ function makeCards() {
     'fileTree',
     'inspector',
     'consolePanel',
+    'timelineTrack',
     'timeline',
     'stateGraph',
+    ...catalog.filter((c) => c.group === '节点编辑').map((c) => c.id),
     'anchorPicker',
     'gradientInput',
     'curveInput',

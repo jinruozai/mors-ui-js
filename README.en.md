@@ -53,16 +53,22 @@ document.body.append(
 
 For a plain HTML page, serve `src/` unchanged, link `./src/style.css` and import from `./src/standard/index.js` using a module script. Components return DOM nodes. No framework mount or global installation is required.
 
-| Entry                                 | Purpose                                                                                 |
-| ------------------------------------- | --------------------------------------------------------------------------------------- |
-| [standard](./src/standard/index.d.ts) | Forms, number scrubbing, vectors, tree navigation, layout, dialogs                      |
-| [game](./src/game/index.d.ts)         | Lens tabs, analog stick, abilities, status meter, slide to confirm                      |
-| [editor](./src/editor/index.d.ts)     | Scene and file tree adapters, property inspector, console, animation and gradient tools |
+| Entry                                 | Purpose                                                                             |
+| ------------------------------------- | ----------------------------------------------------------------------------------- |
+| [standard](./src/standard/index.d.ts) | Forms, number scrubbing, vectors, tree navigation, layout, dialogs                  |
+| [game](./src/game/index.d.ts)         | Lens tabs, analog stick, abilities, status meter, slide to confirm                  |
+| [editor](./src/editor/index.d.ts)     | Scene and file tree adapters, property inspector, console, timeline and node graphs |
 
 The root exports the standard controls plus `standard`, `game` and `editor` namespaces. For partial CSS use `standard.css` first, then the optional `game.css` or `editor.css`. Override `--mors-accent` and other theme variables on a container.
 
 See [the composition example](./examples/composition.js) for a shared selection model. Drag a number or axis horizontally, hold Shift for coarse adjustment, Ctrl or Command for precision, or press Escape to cancel. Programmatic `setValue` updates are silent. Trees support keyboard navigation, search, multi-selection, lazy branches and drag-and-drop. Use `virtual: true` for fixed-height rows in large trees and lists.
 
-This is a modern browser library. The host supplies file access, persistence and the playback clock. The [component gallery](http://127.0.0.1:4173/examples/studio.html) shows 82 components grouped by Standard (57), Game (5) and Editor (20), followed by styling and extension examples. [Compositions](http://127.0.0.1:4173/examples/studio.html#editor) contains seven interactive interfaces, including a [data editor](./examples/sheet.js) and a [playable game UI](http://127.0.0.1:4173/examples/studio.html#expedition).
+This is a modern browser library. The host supplies file access, persistence and the playback clock. The [component gallery](http://127.0.0.1:4173/examples/studio.html) shows 92 components grouped by Standard (57), Game (5) and Editor (30), followed by styling and extension examples. [Compositions](http://127.0.0.1:4173/examples/studio.html#editor) contains seven interactive interfaces, including a [data editor](./examples/sheet.js) and a [playable game UI](http://127.0.0.1:4173/examples/studio.html#expedition).
 
 Run `npm ci`, `npx playwright install chromium` and `npm test` for type checking and browser tests.
+
+### Node editors
+
+[GraphCanvas](http://127.0.0.1:4173/#graphCanvas) uses world-space pixels and stable string IDs. Supply `onConnect` and `onDisconnect` to edit links, then call `setGraph` with the updated document. The [animation state machine](http://127.0.0.1:4173/examples/studio.html#states) uses `stateGraph` with normalized positions and the same underlying canvas. Use `blendTree`, `shaderGraph` or `behaviorTree` to manage acyclic links locally. The host owns execution, history and persistence. See the [graph types](./src/editor/graph.d.ts) for options and callbacks. Call `destroy()` before unmounting a graph.
+
+![Animation state machine](./docs/states.png)

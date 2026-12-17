@@ -1717,7 +1717,7 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
       visible: { label: '可见' },
     }
     // The workspace owns undo and data. Standard controls own interaction and layout.
-    function mountProperty(slot, key, inline = false) {
+    function propertyOptions(key, inline = false) {
       const spec = specs[key] || specs.position
       const axes = inline ? [key] : spec.axes || [key]
       let before
@@ -1742,6 +1742,15 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
           syncFields()
         },
       }
+      const binding = { axes }
+      return {
+        binding,
+        opt: { ...opt, key, kind: spec.axes ? 'vector' : key === 'visible' ? 'toggle' : 'slider' },
+      }
+    }
+    function mountProperty(slot, key, inline = false) {
+      const { binding, opt } = propertyOptions(key, inline)
+      const { axes } = binding
       let view, control
       if (inline) {
         const axis = key === 'scale' ? '' : key.toUpperCase()
@@ -1750,17 +1759,16 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
           label: labels[key],
           axis,
           inline: true,
-          suffix: spec.unit,
+          suffix: opt.unit,
         })
       } else {
-        const kind = spec.axes ? 'vector' : key === 'visible' ? 'toggle' : 'slider'
-        view = control = MorsUI.propertyField({ ...opt, kind })
+        view = control = MorsUI.propertyField(opt)
       }
-      const binding = { axes, control }
+      binding.control = control
       bindings.push(binding)
       if (!inline) {
         view.classList.add('prop')
-        view.dataset.search = spec.search || key
+        view.dataset.search = opt.search || key
       }
       control
         .querySelectorAll('input')
@@ -1769,7 +1777,56 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
     }
     for (const slot of all('[data-property]')) mountProperty(slot, slot.dataset.property)
     for (const slot of all('#coords [data-axis]')) mountProperty(slot, slot.dataset.axis, true)
+    const sceneFields = new Map(Object.keys(specs).map((key) => [key, propertyOptions(key)]))
+    function pathField(key, label, search) {
+      return {
+        key,
+        label,
+        search,
+        kind: 'custom',
+        render() {
+          const target = standard.row([document.createElement('code'), standard.icon('eye')])
+          target.classList.add('target')
+          const button = standard.button({ content: target, label, size: 'compact', tone: 'quiet' })
+          button.id = key
+          button.classList.add('path')
+          return button
+        },
+      }
+    }
+    const sceneInspector = editorComponents.inspector({
+      groups: [
+        {
+          label: '变换',
+          subtitle: 'Transform',
+          fields: ['position', 'rotation', 'scale'].map((key) => sceneFields.get(key).opt),
+        },
+        {
+          label: '显示',
+          subtitle: 'Visibility',
+          fields: ['opacity', 'visible'].map((key) => sceneFields.get(key).opt),
+        },
+        {
+          label: '路径',
+          subtitle: 'Paths',
+          fields: [
+            pathField('scenePath', '场景节点', 'node scene path'),
+            pathField('assetPath', '资源文件', 'file resource path'),
+          ],
+        },
+      ],
+    })
+    $('#properties').prepend(sceneInspector)
+    for (const [key, { binding }] of sceneFields) {
+      const control = sceneInspector.querySelector('[data-key="' + key + '"]')
+      control.classList.add('prop')
+      control
+        .querySelectorAll('input')
+        .forEach((field, i) => (field.dataset.prop = binding.axes[i] ?? key))
+    }
     function syncFields(source) {
+      if (!source || bindings.includes(source))
+        sceneInspector.setValue({ ...selected, position: [selected.x, selected.y] })
       if (!source || source.axes.includes('visible')) syncEyes()
       for (const binding of bindings) {
         const { axes, control } = binding
@@ -1881,21 +1938,7 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
     listen('#scenePath', () => revealPath(sceneTree, $('#sceneQuery'), drawScene))
     listen('#assetPath', () => revealPath(fileTree, $('#fileQuery'), drawFiles))
     $('#propertyQuery').addEventListener('input', (event) => {
-      const query = event.target.value.trim().toLowerCase()
-      for (const group of all('#properties details')) {
-        const title = group.querySelector('summary').textContent.toLowerCase()
-        for (const row of group.querySelectorAll('.prop')) {
-          row.hidden = !(
-            title +
-            ' ' +
-            row.dataset.search +
-            ' ' +
-            row.firstElementChild.textContent
-          ).includes(query)
-        }
-        group.hidden = !group.querySelector('.prop:not([hidden])')
-        if (query) group.open = true
-      }
+      sceneInspector.setFilter(event.target.value)
       $('#noProperty').hidden = !!$('#properties details:not([hidden])')
     })
     function refreshHistory() {
@@ -2103,8 +2146,6 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
     const icon = (name) => '<svg class="sym" aria-hidden="true"><use href="#' + name + '"/></svg>'
     const studio = $('#motion'),
       actor = $('#mActor'),
-      board = $('#board'),
-      wires = $('#wires'),
       target = $('#mTarget')
     const pack = (name, duration, glyph, color, left, top, values) => ({
       name,
@@ -2170,16 +2211,9 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
       inView = false,
       tree = false
     let pickedEdge = 0,
-      connect = false,
-      source = null,
       blend = null,
-      dragKey = null,
-      objectDrag = null,
-      nodeDrag = null
-    let lastPress = null,
-      frameToken = '',
-      needleProgress = null,
-      graphSize = 900
+      objectDrag = null
+    let frameToken = ''
     const values = tracks.map((track) => track.base)
     const frames = () => Math.round(activeClip().duration * 30)
     const snap = (value) =>
@@ -2221,11 +2255,9 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
     function resetInteraction() {
       blend = null
       selectedKey = -1
-      source = null
-      connect = false
-      dragKey = null
+      graph.cancel()
+      for (const rail of all('#lanes .rail')) rail.cancelDrag?.()
       objectDrag = null
-      nodeDrag = null
     }
     function setPlaying(value) {
       playing = value
@@ -2234,7 +2266,7 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
       $('#mPlay').innerHTML = spaceIcon(value)
       $('#mPlay').setAttribute('aria-label', value ? '暂停' : '播放')
       if (value && inView) wake(animator)
-      if (!value) wires.querySelectorAll('.flow').forEach((line) => line.classList.remove('flow'))
+      if (!value) graph.showTransition(null)
     }
     function jump(time) {
       if (playing) setPlaying(false)
@@ -2256,58 +2288,18 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
         const any = project.edges.findIndex((edge) => edge.from === index)
         pickedEdge = next >= 0 ? next : any
       }
-      if (
-        tree &&
-        project.clips.length === nodes.children.length - 1 &&
-        !connect &&
-        nodes.querySelector('.active') &&
-        !nodes.querySelector('.source')
-      ) {
-        for (const item of nodes.querySelectorAll('[data-node]')) {
-          const active = Number(item.dataset.node) === clipIndex
-          item.classList.toggle('active', active)
-          item.setAttribute('aria-pressed', active)
-          if (active) needleProgress = item.querySelector('i')
-          else item.querySelector('i').style.transform = 'scaleX(0)'
-        }
-        all('.clipItem').forEach((item, i) => item.setAttribute('aria-pressed', i === clipIndex))
+      if (tree && graph.getNode(String(index))) {
+        graph.cancel()
+        graph.setValue(String(index))
+        graph.selectEdge(pickedEdge >= 0 ? String(pickedEdge) : null)
+        $('#clips').setValue(index)
         setClipLabels()
-        for (const link of wires.querySelectorAll('[data-edge]'))
-          link.classList.toggle('selected', Number(link.dataset.edge) === pickedEdge)
         $('#dropWire').disabled = pickedEdge < 0
-        $('#wireMode').setAttribute('aria-pressed', 'false')
         renderEdgePanel()
         drawFrame()
       } else build()
     }
     function chooseState(index) {
-      if (connect) {
-        if (source === null) {
-          source = index
-          renderBoard()
-          return
-        }
-        if (source === index) {
-          toast('请选择另一个状态')
-          return
-        }
-        const duplicate = project.edges.findIndex((edge) => edge.from === source && edge.to === index)
-        if (duplicate < 0) {
-          saveEdit()
-          project.edges.push({
-            from: source,
-            to: index,
-            auto: !project.edges.some((edge) => edge.from === source && edge.auto),
-            blend: 0.35,
-          })
-          pickedEdge = project.edges.length - 1
-        } else pickedEdge = duplicate
-        connect = false
-        source = null
-        renderBoard()
-        renderEdgePanel()
-        return
-      }
       const edge = project.edges.find((item) => item.from === clipIndex && item.to === index)
       selectClip(index, tree && playing ? (edge?.blend ?? 0.2) : 0)
     }
@@ -2348,7 +2340,7 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
         ')'
       shadow.style.opacity = f3(opacity / 135)
       if (!tree) needle.style.transform = 'translate3d(' + f3(position * 100) + '%,0,0)'
-      if (needleProgress) needleProgress.style.transform = 'scaleX(' + f3(position) + ')'
+      if (tree) graph.setProgress(position)
       const currentFrame = Math.round(position * frames())
       const frame = clipIndex + '-' + currentFrame
       if (frame !== frameToken || !playing) {
@@ -2374,7 +2366,7 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
     const animator = {
       step(delta) {
         if (AP.covered || !playing || !inView || studio.hidden) return false
-        if (nodeDrag) return true
+        if (tree && graph.isDragging()) return true
         const elapsed = delta * Number($('#mSpeed').value)
         if (blend) {
           blend.elapsed += elapsed
@@ -2392,14 +2384,7 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
           if (edge) {
             const outgoing = project.edges.indexOf(edge)
             selectClip(edge.to, edge.blend)
-            const wire = wires.querySelector('[data-edge="' + outgoing + '"]')
-            if (wire && edge.blend) {
-              wire.classList.add('flow')
-              setTimeout(
-                () => wire.classList.remove('flow'),
-                (edge.blend * 1000) / Number($('#mSpeed').value),
-              )
-            }
+            graph.showTransition(String(outgoing), (edge.blend * 1000) / Number($('#mSpeed').value))
             position = extra / activeClip().duration
           } else if (pressed($('#mRepeat'))) position = extra / activeClip().duration
           else setPlaying(false)
@@ -2606,24 +2591,54 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
           '<svg viewBox="0 0 1000 36" preserveAspectRatio="none" aria-hidden="true"><polygon fill="currentColor" opacity=".055"/><polyline fill="none" stroke="currentColor" opacity=".72" stroke-width="1.45" vector-effect="non-scaling-stroke"/></svg>'
         updateCurve(rail, lane, index)
       }
-      lane.keys.forEach(([time, amount], j) => {
-        const label =
+
+      editorComponents.timelineTrack({
+        host: rail,
+        label: tracks[index].label,
+        duration: 1,
+        step: trackStep(),
+        keys: lane.keys.map((k) => k[0]),
+        levels: levels.map((v) => (curves && max > min ? 0.75 - ((v - min) / (max - min)) * 0.5 : 0.5)),
+        selected: index === laneIndex ? selectedKey : -1,
+        readOnly: !rail.closest('.lane'),
+        keyLabel: (j, t) =>
           tracks[index].label +
           ' · ' +
-          formatTime(time * activeClip().duration) +
+          formatTime(t * activeClip().duration) +
           ' s · ' +
-          amount +
-          tracks[index].unit
-        const key = MorsUI.keyframe({
-          label,
-          index: j,
-          time,
-          level: curves && max > min ? 0.75 - ((amount - min) / (max - min)) * 0.5 : 0.5,
-          selected: index === laneIndex && j === selectedKey,
-        })
-        key.classList.add('keyDot')
-        rail.append(key)
+          levels[j] +
+          tracks[index].unit,
+        getTime: () => position,
+        onSeek: jump,
+        onSelect(j) {
+          laneIndex = index
+          selectedKey = j
+        },
+        onPreview(j, t) {
+          lane.keys[j][0] = t
+          if (curves) updateCurve(rail, lane, index)
+        },
+        onCommit(j, t, keys, initial) {
+          lane.keys[j][0] = initial
+          saveEdit()
+          lane.keys[j][0] = t
+        },
+        onInsert: () => insert(index),
+        onEnd: refreshTrackSelection,
       })
+      for (const key of rail.querySelectorAll('.morsKeyframe')) key.classList.add('keyDot')
+    }
+    function trackStep() {
+      return pressed($('#mSnap')) ? 1 / frames() : 0.001
+    }
+    function refreshTrackSelection() {
+      for (const row of all('#lanes [data-track]')) {
+        const chosen = Number(row.dataset.track) === laneIndex
+        row.classList.toggle('chosen', chosen)
+        for (const key of row.querySelectorAll('.keyDot'))
+          key.setAttribute('aria-pressed', chosen && Number(key.dataset.key) === selectedKey)
+      }
+      timelineDetails()
     }
     function renderTimeline() {
       const ruler = document.createElement('div')
@@ -2638,6 +2653,16 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
         t.textContent = formatTime((tick / 8) * activeClip().duration)
         scale.append(t)
       }
+      editorComponents.timelineTrack({
+        host: scale,
+        label: '播放位置',
+        duration: 1,
+        step: trackStep(),
+        getTime: () => position,
+        onSeek: jump,
+        onSelect: () => (selectedKey = -1),
+        onEnd: refreshTrackSelection,
+      })
       $('#lanes').replaceChildren(
         ruler,
         ...activeClip().lanes.map((lane, index) => {
@@ -2670,11 +2695,14 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
           eye.classList.add('enableLane')
           eye.setAttribute('aria-pressed', lane.on)
           title.append(name, eye)
-          renderRail(rail, index)
           line.append(title, rail)
+          renderRail(rail, index)
           return line
         }),
       )
+      timelineDetails()
+    }
+    function timelineDetails() {
       $('#easeLabel').textContent = tracks[laneIndex].label + ' · 插值'
       $('#easeMode').value = activeLane().ease
       $('#keyCount').textContent =
@@ -2715,70 +2743,6 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
       renderTimeline()
     })
     const lanes = $('#lanes')
-    function fromPointer(event, bounds) {
-      return snap((event.clientX - bounds.left) / bounds.width)
-    }
-    lanes.addEventListener('pointerdown', (event) => {
-      if (event.button) return
-      const rail = event.target.closest('.rail')
-      if (!rail) return
-      const row = rail.closest('.lane'),
-        key = event.target.closest('.keyDot')
-      if (row.hasAttribute('data-track')) laneIndex = Number(row.dataset.track)
-      selectedKey = key ? Number(key.dataset.key) : -1
-      const bounds = rail.getBoundingClientRect()
-      dragKey = { pointer: event.pointerId, bounds, start: event.clientX, moved: false, rail, key }
-      lanes.setPointerCapture(event.pointerId)
-      jump(key ? activeLane().keys[selectedKey][0] : fromPointer(event, bounds))
-      const previous = lastPress
-      lastPress =
-        !key && row.hasAttribute('data-track')
-          ? { time: now(), x: event.clientX, lane: laneIndex }
-          : null
-      if (
-        lastPress &&
-        previous &&
-        now() - previous.time < 350 &&
-        Math.abs(previous.x - event.clientX) < 5 &&
-        previous.lane === laneIndex
-      ) {
-        lastPress = null
-        dragKey = null
-        insert(laneIndex)
-      }
-    })
-    lanes.addEventListener('pointermove', (event) => {
-      if (dragKey?.pointer !== event.pointerId) return
-      const next = fromPointer(event, dragKey.bounds)
-      if (selectedKey >= 0) {
-        if (!dragKey.moved && Math.abs(event.clientX - dragKey.start) < 3) return
-        if (!dragKey.moved) {
-          saveEdit()
-          dragKey.moved = true
-        }
-        const keys = activeLane().keys
-        const gap = pressed($('#mSnap')) ? 1 / frames() : 0.001
-        const minimum = selectedKey > 0 ? keys[selectedKey - 1][0] + gap : 0
-        const maximum = selectedKey < keys.length - 1 ? keys[selectedKey + 1][0] - gap : 1
-        if (minimum > maximum) return
-        position = cl(next, minimum, maximum)
-        keys[selectedKey][0] = position
-        dragKey.key.setPosition(position)
-        if (!dragKey.frame && pressed($('#mCurves'))) {
-          const drag = dragKey
-          drag.frame = requestAnimationFrame(() => {
-            drag.frame = 0
-            if (dragKey === drag) updateCurve(drag.rail, activeLane(), laneIndex)
-          })
-        }
-      } else position = next
-      drawFrame()
-    })
-    lanes.addEventListener('lostpointercapture', (event) => {
-      if (event.pointerId !== dragKey?.pointer) return
-      dragKey = null
-      renderTimeline()
-    })
     lanes.addEventListener('click', (event) => {
       const row = event.target.closest('[data-track]')
       if (!row) return
@@ -2792,11 +2756,6 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
       } else if (event.target.closest('.trackName')) {
         laneIndex = index
         selectedKey = -1
-        renderTimeline()
-      } else if (event.detail === 0 && event.target.closest('.keyDot')) {
-        laneIndex = index
-        selectedKey = Number(event.target.closest('.keyDot').dataset.key)
-        jump(activeLane().keys[selectedKey][0])
         renderTimeline()
       }
     })
@@ -2831,202 +2790,171 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
       button.setAttribute('aria-pressed', next)
       return next
     }
-    let compact = false
-    const nodeX = (clip) =>
-      compact ? cl((clip.left - 235) * 1.2 + 150, 110, graphSize - 110) : clip.left
-    function drawWires() {
-      if (!tree || !board.clientWidth) return
-      const factor = board.clientWidth / graphSize
-      // Preserve focus and SVG nodes while the user drags a state.
-      while (wires.childElementCount > project.edges.length + 1) wires.lastElementChild.remove()
-      const directions = new Set(project.edges.map(({ from, to }) => from + ':' + to))
-      function connect(from, to, index) {
-        const a = project.clips[from],
-          b = project.clips[to]
-        let link = wires.children[index + 1]
-        if (!link) {
-          link = MorsUI.transitionLink({ arrow: true, interactive: !!a })
-          if (a) {
-            link.classList.add('edgeLink')
-            link.dataset.edge = index
-          } else {
-            link.setAttribute('color', '#82e0b8')
-            link.setAttribute('stroke', 'currentColor')
-            link.setAttribute('stroke-width', '1.8')
-          }
-          wires.append(link)
+    const graph = editorComponents.stateGraph({
+      label: '动画状态机',
+      nodes: [],
+      controls: true,
+      onChange: (id) => chooseState(Number(id)),
+      onStart() {
+        selectClip(project.start)
+        setPlaying(true)
+      },
+      onMoveStart: () => setPlaying(false),
+      onMoveEnd(changes) {
+        saveEdit()
+        for (const { id, x, y } of changes) {
+          const clip = project.clips[Number(id)]
+          clip.left = x * documentWidth()
+          clip.top = y * 241
         }
-        const x = a ? nodeX(a) * factor : (compact ? 150 : 54) * factor
-        const end = nodeX(b) * factor
-        if (!a && compact) {
-          link.setEndpoints(x, 41, end, b.top - 27, { vertical: true, bend: 30 })
-          return
-        }
-        const dir = x > end ? -1 : 1,
-          half = compact ? 39 : 69
-        const x1 = x + (a ? half : 36) * dir,
-          x2 = end - half * dir
-        if (a) {
-          link.setAttribute('aria-label', a.name + ' → ' + b.name)
-          link.classList.toggle('selected', pickedEdge === index)
-        }
-        link.setEndpoints(x1, a ? a.top : 120, x2, b.top, {
-          bend: cl(Math.abs(x2 - x1) * 0.48, compact ? 10 : 32, 145) * dir,
-          offset: directions.has(to + ':' + from) ? dir * 22 : 0,
-          dashed: !!a && !project.edges[index].auto,
+      },
+      onConnectionChange(active, source) {
+        if (active) setPlaying(false)
+        $('#wireMode').setAttribute('aria-pressed', active)
+        $('#stateHelp').textContent = active
+          ? source == null
+            ? '选择起点状态 · Esc 取消'
+            : '选择目标状态 · Esc 取消'
+          : '拖动端口连线 · 空白处框选 · Alt 拖动平移'
+      },
+      onConnect(link) {
+        const from = Number(link.from),
+          to = Number(link.to)
+        saveEdit()
+        project.edges.push({
+          from,
+          to,
+          auto: !project.edges.some((e) => e.from === from && e.auto),
+          blend: 0.35,
         })
-      }
-      connect(-1, project.start, -1)
-      project.edges.forEach((edge, index) => connect(edge.from, edge.to, index))
-    }
+        pickedEdge = project.edges.length - 1
+        renderBoard()
+        renderEdgePanel()
+      },
+      onEdgeChange(id) {
+        setPlaying(false)
+        pickedEdge = id == null ? -1 : Number(id)
+        $('#dropWire').disabled = pickedEdge < 0
+        renderEdgePanel()
+      },
+      onDisconnect: removeWire,
+    })
+    graph.id = 'board'
+    graph.querySelector('.morsGraphWires').id = 'wires'
+    graph.querySelector('.morsGraphNodes').id = 'stateNodes'
+    $('#board').replaceWith(graph)
+    const documentWidth = () => 900 + Math.ceil((project.clips.length - 4) / 2) * 235
     function renderBoard() {
-      graphSize = 900 + Math.ceil((project.clips.length - 4) / 2) * 235
-      compact = board.parentElement.clientWidth < 810
-      board.classList.toggle('compact', compact)
-      board.style.minWidth = Math.round(graphSize * (compact ? 0.39 : 0.9)) + 'px'
-      const start = MorsUI.stateNode({
-        label: 'Start',
-        x: (compact ? 150 : 54) / graphSize,
-        y: (compact ? 27 : 120) + 'px',
+      const width = documentWidth()
+      graph.measure()
+      graph.setData({
+        extent: width / 900,
+        entry: { id: 'start', label: 'Start', to: String(project.start) },
+        nodes: project.clips.map((clip, i) => ({
+          id: String(i),
+          label: clip.name,
+          icon: clip.glyph,
+          color: clip.color,
+          detail: formatTime(clip.duration) + ' s',
+          x: clip.left / width,
+          y: clip.top / 241,
+        })),
+        edges: project.edges.map((edge, i) => ({
+          id: String(i),
+          from: String(edge.from),
+          to: String(edge.to),
+          dashed: !edge.auto,
+        })),
       })
-      start.title = '从初始状态播放'
-      start.classList.add('stateNode', 'startNode')
-      $('#stateNodes').replaceChildren(
-        start,
-        ...project.clips.map((clip, index) => {
-          const title = document.createElement('span'),
-            name = document.createElement('span'),
-            duration = document.createElement('small')
-          title.className = 'nodeTitle'
-          name.textContent = clip.name
-          title.append(MorsUI.icon(clip.glyph), name)
-          duration.textContent = formatTime(clip.duration) + ' s'
-          const el = MorsUI.stateNode({
-            label: clip.name,
-            selected: index === clipIndex,
-            x: nodeX(clip) / graphSize,
-            y: clip.top + 'px',
-            content: [title, duration, document.createElement('i')],
-          })
-          el.classList.add('stateNode')
-          el.classList.toggle('active', index === clipIndex)
-          el.classList.toggle('source', index === source)
-          el.dataset.node = index
-          el.style.setProperty('--tone', clip.color)
-          return el
-        }),
-      )
-      needleProgress = $('.stateNode.active i')
-      needleProgress.style.transform = 'scaleX(' + f3(position) + ')'
-      $('#wireMode').setAttribute('aria-pressed', connect)
-      $('#stateHelp').textContent = connect
-        ? source === null
-          ? '选择起点状态 · Esc 取消'
-          : '选择目标状态 · Esc 取消'
-        : '点击状态预览 · 拖动调整布局 · 点击箭头编辑过渡'
-      $('#wireCount').textContent = project.edges.length + ' LINKS'
+      graph.setValue(String(clipIndex))
+      graph.setSelection([])
+      graph.setProgress(position)
+      graph.selectEdge(pickedEdge >= 0 ? String(pickedEdge) : null)
+      $('#stateHelp').textContent = '拖动端口连线 · 空白处框选 · Alt 拖动平移'
       $('#dropWire').disabled = !project.edges[pickedEdge]
-      drawWires()
+      $('#wireCount').textContent = project.edges.length + ' LINKS'
     }
     function renderEdgePanel() {
       const panel = $('#mGraphProps'),
         edge = project.edges[pickedEdge]
       panel.replaceChildren()
-      function field(id, label, control) {
-        const row = document.createElement('div')
-        row.className = 'mRow'
-        const title = document.createElement('label')
-        title.htmlFor = control.id = id
-        title.textContent = label
-        row.append(title, control)
-        panel.append(row)
-      }
+      const fields = []
       if (edge) {
-        const summary = document.createElement('div')
+        const summary = standard.row([
+          standard.text({ text: project.clips[edge.from].name }),
+          standard.icon('right'),
+          standard.text({ text: project.clips[edge.to].name }),
+        ])
         summary.id = 'wireSummary'
-        const from = document.createElement('span'),
-          to = document.createElement('span')
-        from.textContent = project.clips[edge.from].name
-        to.textContent = project.clips[edge.to].name
-        summary.append(from, MorsUI.icon('right'), to)
         panel.append(summary)
-        field(
-          'mixTime',
-          '混合时长 · 秒',
-          MorsUI.input({
-            type: 'number',
-            size: 'compact',
+        fields.push(
+          {
+            key: 'blend',
+            kind: 'number',
+            label: '混合时长 · 秒',
+            step: 0.01,
+            precision: 2,
             min: 0,
             max: 2,
-            step: 0.05,
-            scrub: false,
-            value: edge.blend.toFixed(2),
-          }),
-        )
-        field(
-          'switchType',
-          '切换方式',
-          MorsUI.select({
-            size: 'compact',
+            value: edge.blend,
+            onGrab: () => setPlaying(false),
+          },
+          {
+            key: 'auto',
+            kind: 'select',
+            label: '切换方式',
+            value: edge.auto ? 'auto' : 'manual',
             options: [
-              { value: 'auto', label: '播放结束' },
-              { value: 'manual', label: '手动触发' },
+              { label: '播放结束', value: 'auto' },
+              { label: '手动触发', value: 'manual' },
             ],
-          }),
+          },
         )
       }
-      field(
-        'startState',
-        '初始状态',
-        MorsUI.select({
-          size: 'compact',
-          value: String(project.start),
-          options: project.clips.map((clip, i) => ({ value: String(i), label: clip.name })),
-        }),
-      )
-      const note = document.createElement('p')
-      note.id = 'edgeNote'
-      note.textContent = !edge
-        ? '点击连线编辑过渡，或用「连线」连接两个状态。'
-        : edge.auto
-          ? '启用自动切换后，当前状态播放结束时沿实线过渡。'
-          : '虚线表示手动过渡。播放时点击目标状态即可触发。'
-      panel.append(note)
-      $('#startState').onchange = (event) => {
-        saveEdit()
-        project.start = Number(event.target.value)
-        drawWires()
-      }
-      if (!edge) return
-      MorsUI.bindNumber($('#mixTime'), {
-        size: 'compact',
-        dragLabel: $('#mixTime').labels[0],
-        step: 0.01,
-        precision: 2,
-        onGrab: () => setPlaying(false),
+      fields.push({
+        key: 'start',
+        kind: 'select',
+        label: '初始状态',
+        value: String(project.start),
+        options: project.clips.map((clip, i) => ({ label: clip.name, value: String(i) })),
       })
-      $('#mixTime').onchange = (event) => {
-        const field = event.target
-        if (Number.isFinite(field.valueAsNumber)) {
+      const inspector = editorComponents.propertyForm({
+        groups: [{ label: '状态转换', collapsible: false, fields }],
+        onCommit(key, value) {
           saveEdit()
-          edge.blend = cl(field.valueAsNumber, 0, 2)
-        }
-        field.value = edge.blend.toFixed(2)
+          if (key === 'blend') {
+            edge.blend = value
+            return
+          }
+          if (key === 'start') project.start = Number(value)
+          else {
+            edge.auto = value === 'auto'
+            if (edge.auto)
+              for (const link of project.edges)
+                if (link !== edge && link.from === edge.from) link.auto = false
+            renderEdgePanel()
+          }
+          renderBoard()
+        },
+      })
+      for (const [key, id] of Object.entries({
+        blend: 'mixTime',
+        auto: 'switchType',
+        start: 'startState',
+      })) {
+        const field = inspector.querySelector('[data-key="' + key + '"] :is(input,select)')
+        if (field) field.id = id
       }
-      $('#mixTime').onkeydown = (event) => {
-        if (event.key === 'Enter') event.target.blur()
-      }
-      $('#switchType').value = edge.auto ? 'auto' : 'manual'
-      $('#switchType').onchange = (event) => {
-        saveEdit()
-        edge.auto = event.target.value === 'auto'
-        if (edge.auto)
-          project.edges.forEach((link) => {
-            if (link !== edge && link.from === edge.from) link.auto = false
-          })
-        drawWires()
-        renderEdgePanel()
-      }
+      const note = standard.text({
+        size: 'compact',
+        text: !edge
+          ? '点击连线编辑过渡，或拖动端口连接两个状态。'
+          : edge.auto
+            ? '启用自动切换后，当前状态播放结束时沿实线过渡。'
+            : '虚线表示手动过渡。播放时点击目标状态即可触发。',
+      })
+      note.id = 'edgeNote'
+      panel.append(inspector, note)
     }
     $('#mGraphProps').addEventListener('focusin', () => setPlaying(false))
     function build() {
@@ -3037,7 +2965,6 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
       $('#mPanelName').textContent = tree ? '状态转换' : '动画属性'
       $('#mLabel').textContent = tree ? 'Transition' : 'Transform'
       frameToken = ''
-      needleProgress = null
       refreshClips()
       if (tree) {
         renderBoard()
@@ -3054,93 +2981,12 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
         const outgoing = project.edges.findIndex((edge) => edge.from === clipIndex && edge.auto)
         pickedEdge =
           outgoing >= 0 ? outgoing : project.edges.findIndex((edge) => edge.from === clipIndex)
-      } else if (compact) board.parentElement.scrollLeft = 0
+      }
       build()
     }
-    new ResizeObserver(() => {
-      if (tree && board.parentElement.clientWidth) renderBoard()
-    }).observe(board.parentElement)
-    function pickWire(event) {
-      const hit = event.target.closest('[data-edge]')
-      if (!hit) return
-      setPlaying(false)
-      connect = false
-      source = null
-      pickedEdge = Number(hit.dataset.edge)
-      renderBoard()
-      renderEdgePanel()
-    }
-    wires.addEventListener('click', pickWire)
-    wires.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault()
-        pickWire(event)
-      }
-    })
-    const nodes = $('#stateNodes')
-    nodes.addEventListener('pointerdown', (event) => {
-      const hit = event.target.closest('[data-node]')
-      if (!hit || event.button || connect) return
-      const index = Number(hit.dataset.node),
-        clip = project.clips[index]
-      nodeDrag = {
-        index,
-        hit,
-        x: event.clientX,
-        y: event.clientY,
-        left: clip.left,
-        top: clip.top,
-        moved: false,
-        pointer: event.pointerId,
-      }
-      hit.setPointerCapture(event.pointerId)
-    })
-    nodes.addEventListener('pointermove', (event) => {
-      if (nodeDrag?.pointer !== event.pointerId) return
-      const { index, hit, x, y, left, top } = nodeDrag
-      if (!nodeDrag.moved && Math.hypot(event.clientX - x, event.clientY - y) < 4) return
-      if (!nodeDrag.moved) {
-        setPlaying(false)
-        saveEdit()
-        nodeDrag.moved = true
-      }
-      const clip = project.clips[index]
-      clip.left = cl(
-        left + ((event.clientX - x) * graphSize) / board.clientWidth / (compact ? 1.2 : 1),
-        compact ? 202 : 112,
-        graphSize - 83,
-      )
-      clip.top = cl(top + event.clientY - y, 39, 202)
-      hit.style.left = (nodeX(clip) * 100) / graphSize + '%'
-      hit.style.top = clip.top + 'px'
-      drawWires()
-    })
-    nodes.addEventListener('pointercancel', () => (nodeDrag = null))
-    nodes.addEventListener('lostpointercapture', () => {
-      const released = nodeDrag
-      setTimeout(() => {
-        if (released === nodeDrag) nodeDrag = null
-      }, 0)
-    })
-    nodes.addEventListener('click', (event) => {
-      const moved = nodeDrag?.moved
-      nodeDrag = null
-      if (moved && event.detail) return
-      if (event.target.closest('.startNode')) {
-        connect = false
-        source = null
-        selectClip(project.start)
-        setPlaying(true)
-        return
-      }
-      const hit = event.target.closest('[data-node]')
-      if (hit) chooseState(Number(hit.dataset.node))
-    })
     function wireMode() {
-      setPlaying(false)
-      source = null
-      connect = !connect
-      renderBoard()
+      if (graph.isConnecting()) graph.cancel()
+      else graph.beginConnection()
     }
     function removeWire() {
       if (!project.edges[pickedEdge]) return
@@ -3148,8 +2994,7 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
       saveEdit()
       project.edges.splice(pickedEdge, 1)
       pickedEdge = -1
-      source = null
-      connect = false
+      graph.cancel()
       renderBoard()
       renderEdgePanel()
     }
@@ -3164,12 +3009,15 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
     listen('#mPrev', () => seekKey(-1))
     listen('#mNextKey', () => seekKey(1))
     function playPause() {
-      if (connect) wireMode()
+      graph.cancel()
       setPlaying(!playing)
     }
     listen('#mPlay', playPause)
     listen('#mRepeat', (event) => toggle(event.currentTarget))
-    listen('#mSnap', (event) => toggle(event.currentTarget))
+    listen('#mSnap', (event) => {
+      toggle(event.currentTarget)
+      renderTimeline()
+    })
     listen('#mCurves', (event) => {
       toggle(event.currentTarget)
       renderTimeline()
@@ -3295,7 +3143,7 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
       const list = $('#clips')
       list.scrollTop = list.scrollHeight
       list.scrollLeft = list.scrollWidth
-      if (tree) board.parentElement.scrollLeft = board.scrollWidth
+      if (tree) graph.fit()
     }
     listen('#mExport', () => {
       const data = {
@@ -3324,7 +3172,7 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
       )
         return
       if (!studio.contains(event.target) && !document.body.classList.contains('inMotion')) return
-      if (event.key === 'Escape' && connect) wireMode()
+      if (event.key === 'Escape' && graph.isConnecting()) graph.cancel()
       else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') {
         event.preventDefault()
         if (event.shiftKey) restore(future, past)

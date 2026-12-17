@@ -1829,32 +1829,6 @@ func _process(dt):
             </div>
             <span data-control="search" data-id="propertyQuery" data-label="筛选属性"></span>
             <div id="properties">
-              <details open>
-                <summary>变换 <small>Transform</small></summary>
-                <span data-property="position"></span>
-                <span data-property="rotation"></span>
-                <span data-property="scale"></span>
-              </details>
-              <details open>
-                <summary>显示 <small>Visibility</small></summary>
-                <span data-property="opacity"></span>
-                <span data-property="visible"></span>
-              </details>
-              <details open>
-                <summary>路径 <small>Paths</small></summary>
-                <button class="prop path" id="scenePath" data-search="node scene path">
-                  <span>场景节点</span
-                  ><span class="target"
-                    ><code></code><svg class="sym"><use href="#view" /></svg
-                  ></span>
-                </button>
-                <button class="prop path" id="assetPath" data-search="file resource path">
-                  <span>资源文件</span
-                  ><span class="target"
-                    ><code></code><svg class="sym"><use href="#view" /></svg
-                  ></span>
-                </button>
-              </details>
               <p class="empty" id="noProperty" hidden>没有匹配的属性</p>
             </div>
           </section>
@@ -2270,12 +2244,7 @@ func _process(dt):
                 <svg class="sym"><use href="#clear" /></svg>
               </button>
             </div>
-            <div class="boardScroll">
-              <div id="board">
-                <svg id="wires" aria-label="状态转换"></svg>
-                <div id="stateNodes"></div>
-              </div>
-            </div>
+            <div id="board"></div>
             <div class="mFoot">
               <span id="stateHelp">点击状态播放 · 拖动调整布局 · 点击箭头编辑过渡</span
               ><span id="wireCount"></span>

@@ -391,8 +391,310 @@ export const sections = [
   ],
   [
     'editor',
+    '节点编辑',
+    [
+      [
+        'graphCanvas',
+        '节点画布',
+        '拖动节点或从空白处框选。Alt 拖动画布，Ctrl / ⌘ 滚轮缩放，F 适应视图。',
+        () => {
+          const nodes = [
+            { id: 'clip', label: '动画片段', icon: 'layers', x: 74, y: 42, width: 110 },
+            { id: 'out', label: '输出', icon: 'cube', x: 250, y: 103, width: 100 },
+          ]
+          let edges = [{ id: 'link', from: 'clip', to: 'out' }]
+          const view = editor.graphCanvas({
+            nodes,
+            edges,
+            controls: true,
+            fitOnResize: true,
+            onMoveEnd(changes) {
+              for (const n of changes)
+                Object.assign(
+                  nodes.find((item) => item.id === n.id),
+                  n,
+                )
+            },
+            onConnect(link) {
+              edges.push({ ...link, id: link.from + '-' + link.to })
+              view.setGraph({ nodes, edges })
+            },
+            onDisconnect(id) {
+              edges = edges.filter((e) => e.id !== id)
+              view.setGraph({ nodes, edges })
+            },
+          })
+          return view
+        },
+      ],
+      [
+        'graphNode',
+        '图节点',
+        '独立节点提供内容、颜色、自定义端口和选中状态。点击节点切换选中。',
+        () => {
+          let selected = true
+          const node = editor.graphNode({
+            id: 'pose',
+            label: '混合姿态',
+            icon: 'layers',
+            selected,
+            width: 144,
+            height: 72,
+            color: '#acacff',
+            ports: [
+              { id: 'A', direction: 'in', color: '#80daca', disabled: true },
+              { id: 'B', direction: 'in', color: '#af9fff', disabled: true },
+              { id: 'pose', direction: 'out', disabled: true },
+            ],
+            onClick() {
+              selected = !selected
+              node.setSelected(selected)
+            },
+          })
+          return node
+        },
+      ],
+      [
+        'graphPort',
+        '连接端口',
+        '为不同数据类型定义方向、颜色和名称。点击端口选择类型。',
+        () => {
+          const output = document.createElement('output')
+          output.textContent = '颜色 · vec4'
+          const ports = [
+            ['颜色 · vec4', '#a5a1ff'],
+            ['法线 · vec3', '#7edac8'],
+            ['粗糙度 · float', '#ffbe8f'],
+          ]
+          return ui.row([
+            ...ports.map(([id, color]) =>
+              editor.graphPort({
+                id,
+                direction: 'out',
+                color,
+                onClick: () => (output.textContent = id),
+              }),
+            ),
+            output,
+          ])
+        },
+      ],
+      [
+        'graphConnection',
+        '贝塞尔连线',
+        '拖动数值调节控制点。更新曲线时复用同一个 SVG 路径。',
+        () => {
+          const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+          svg.setAttribute('viewBox', '0 0 270 70')
+          svg.style.width = '100%'
+          const edge = editor.graphConnection({ arrow: true })
+          const draw = (bend) => edge.setEndpoints(12, 56, 258, 14, { bend })
+          draw(140)
+          svg.append(edge)
+          return ui.stack([
+            svg,
+            ui.slider({
+              label: '曲率',
+              unit: '',
+              min: 0,
+              max: 240,
+              value: 140,
+              size: 'compact',
+              onChange: draw,
+            }),
+          ])
+        },
+      ],
+      [
+        'graphSelection',
+        '框选与多选',
+        '从空白处框选多个节点，按住 Shift 添加选择。拖动任意选中节点可整体移动。',
+        () => {
+          const area = editor.graphSelection()
+          const nodes = ['日', '月', '星'].map((label, i) => ({
+            id: label,
+            label,
+            x: 42 + i * 104,
+            y: i === 1 ? 94 : 40,
+            width: 72,
+            height: 48,
+            ports: [],
+          }))
+          area.setSelection(area.box({ x: 0, y: 0 }, { x: 205, y: 126 }, nodes))
+          area.hide()
+          return editor.graphCanvas({
+            nodes,
+            selection: area,
+            fitOnResize: true,
+            onSelectionChange: console.log,
+          })
+        },
+      ],
+      [
+        'graphMinimap',
+        '导航小地图',
+        '点击、拖动或使用方向键移动可视区域。仅视口变化时复用节点缩略图。',
+        () => {
+          const view = { x: 0, y: 0, width: 300, height: 190, zoom: 1 }
+          const map = editor.graphMinimap({
+            onNavigate(p) {
+              view.x = view.width / 2 - p.x
+              view.y = view.height / 2 - p.y
+              map.setViewport(view)
+            },
+          })
+          const nodes = Array.from({ length: 15 }, (_, i) => ({
+            id: String(i),
+            x: 90 + (i % 5) * 180,
+            y: 60 + Math.floor(i / 5) * 150 + Math.sin(i) * 32,
+            color: i % 3 ? '#b3aaff' : '#81dece',
+          }))
+          map.setGraph(nodes, view)
+          map.style.width = 'min(100%,264px)'
+          map.style.height = '144px'
+          return map
+        },
+      ],
+      [
+        'blendTree',
+        '动画混合树',
+        '拖动端口连接不同的姿态输入。选中连线后按 Delete 断开，输入端只接受一条连线。',
+        () =>
+          editor.blendTree({
+            nodes: [
+              {
+                id: 'idle',
+                label: '待机',
+                x: 54,
+                y: 32,
+                width: 94,
+                height: 42,
+                ports: [{ id: 'pose', direction: 'out' }],
+              },
+              {
+                id: 'run',
+                label: '跑步',
+                x: 54,
+                y: 110,
+                width: 94,
+                height: 42,
+                ports: [{ id: 'pose', direction: 'out' }],
+              },
+              {
+                id: 'mix',
+                label: 'Blend 2',
+                icon: 'layers',
+                x: 244,
+                y: 71,
+                width: 108,
+                height: 76,
+                ports: [
+                  { id: 'A', direction: 'in' },
+                  { id: 'B', direction: 'in' },
+                ],
+              },
+            ],
+            edges: [
+              { id: 'idle-A', from: 'idle', to: 'mix', toPort: 'A' },
+              { id: 'run-B', from: 'run', to: 'mix', toPort: 'B' },
+            ],
+            onEdgesChange: console.log,
+          }),
+      ],
+      [
+        'shaderGraph',
+        '着色器图',
+        '按数据类型连接同色端口。将强度接入材质的橙色输入。',
+        () =>
+          editor.shaderGraph({
+            nodes: [
+              {
+                id: 'tint',
+                label: '色调',
+                x: 54,
+                y: 32,
+                width: 96,
+                height: 44,
+                ports: [{ id: 'rgb', direction: 'out', type: 'vec3', color: '#82e0c3' }],
+              },
+              {
+                id: 'gain',
+                label: '强度',
+                x: 54,
+                y: 110,
+                width: 96,
+                height: 44,
+                ports: [{ id: 'v', direction: 'out', type: 'float', color: '#ffb578' }],
+              },
+              {
+                id: 'result',
+                label: '材质',
+                icon: 'cube',
+                x: 244,
+                y: 71,
+                width: 100,
+                height: 86,
+                ports: [
+                  { id: 'albedo', direction: 'in', type: 'vec3', color: '#82e0c3' },
+                  { id: 'power', direction: 'in', type: 'float', color: '#ffb578' },
+                ],
+              },
+            ],
+            edges: [{ id: 'tint', from: 'tint', to: 'result', toPort: 'albedo', color: '#82e0c3' }],
+            onEdgesChange: console.log,
+          }),
+      ],
+      [
+        'behaviorTree',
+        '行为树',
+        '由上至下组织行为。每个子节点只允许一个父节点，禁止循环引用。',
+        () =>
+          editor.behaviorTree({
+            nodes: [
+              {
+                id: 'pick',
+                label: '选择器',
+                icon: 'layers',
+                x: 148,
+                y: 24,
+                width: 110,
+                height: 44,
+                ports: [{ id: 'next', direction: 'out', side: 'bottom' }],
+              },
+              ...['追踪', '巡逻', '等待'].map((label, i) => ({
+                id: label,
+                label,
+                x: 44 + i * 104,
+                y: 124,
+                width: 82,
+                height: 42,
+                ports: [{ id: 'parent', direction: 'in', side: 'top' }],
+              })),
+            ],
+            edges: ['追踪', '巡逻', '等待'].map((to) => ({ id: to, from: 'pick', to })),
+            onEdgesChange: console.log,
+          }),
+      ],
+    ],
+  ],
+  [
+    'editor',
     '动画',
     [
+      [
+        'timelineTrack',
+        '关键帧轨道',
+        '拖动菱形或用左右方向键调整时间，Esc 取消拖动。',
+        () =>
+          editor.timelineTrack({
+            duration: 3,
+            step: 0.05,
+            label: '位置 X',
+            keys: [0.15, 0.85, 1.75, 2.45, 2.85],
+            selected: 2,
+            onCommit: console.log,
+          }),
+      ],
       [
         'timeline',
         '时间轴',

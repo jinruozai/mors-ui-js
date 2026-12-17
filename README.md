@@ -67,11 +67,11 @@ volume.setValue(80) // 外部同步，不重复触发回调
 
 ## 三个入口
 
-| 入口                  | 可复用组件                                                            | 代码与参数                            |
-| --------------------- | --------------------------------------------------------------------- | ------------------------------------- |
-| `mors-ui-js/standard` | 57 个标准组件，覆盖输入、复合字段、树、列表、表格、布局、浮层和反馈   | [类型声明](./src/standard/index.d.ts) |
-| `mors-ui-js/game`     | 5 个游戏组件，包括透镜标签、摇杆、技能冷却、状态条、滑动确认          | [类型声明](./src/game/index.d.ts)     |
-| `mors-ui-js/editor`   | 20 个编辑器组件，覆盖场景、文件、属性、日志、动画、数据网格和停靠布局 | [类型声明](./src/editor/index.d.ts)   |
+| 入口                  | 可复用组件                                                                    | 代码与参数                            |
+| --------------------- | ----------------------------------------------------------------------------- | ------------------------------------- |
+| `mors-ui-js/standard` | 57 个标准组件，覆盖输入、复合字段、树、列表、表格、布局、浮层和反馈           | [类型声明](./src/standard/index.d.ts) |
+| `mors-ui-js/game`     | 5 个游戏组件，包括透镜标签、摇杆、技能冷却、状态条、滑动确认                  | [类型声明](./src/game/index.d.ts)     |
+| `mors-ui-js/editor`   | 30 个编辑器组件，覆盖场景、文件、属性、日志、动画、节点图、数据网格和停靠布局 | [类型声明](./src/editor/index.d.ts)   |
 
 根入口导出标准组件和 `standard`、`game`、`editor` 三个命名空间。整套样式用 `mors-ui-js/style.css`。分开加载时，先加载 `standard.css`，再按需加载 `game.css` 或 `editor.css`。所有组件都可通过 CSS 自定义属性调整视觉参数。
 
@@ -115,10 +115,10 @@ document.body.append(stack([filter, scene]))
 
 | 本地页面                                                                                                                                                                                         | 适合查看                                                                                                                                                                                                                                                                                             |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [文档](http://127.0.0.1:4173/)                                                                                                                                                                   | 82 个可交互的组件示例、代码复制和参数类型                                                                                                                                                                                                                                                            |
+| [文档](http://127.0.0.1:4173/)                                                                                                                                                                   | 92 个可交互的组件示例、代码复制和参数类型                                                                                                                                                                                                                                                            |
 | [声音设置](http://127.0.0.1:4173/examples/settings.html)                                                                                                                                         | 独立使用标准控件，处理草稿、取消和应用                                                                                                                                                                                                                                                               |
 | [组合示例](http://127.0.0.1:4173/examples/composition.html)                                                                                                                                      | 跨模块共享状态，适合作为接入起点                                                                                                                                                                                                                                                                     |
-| [基础 UI 组件](http://127.0.0.1:4173/examples/studio.html)                                                                                                                                       | 82 个组件，按[标准](http://127.0.0.1:4173/examples/studio.html#standard)、[游戏](http://127.0.0.1:4173/examples/studio.html#game)和[编辑器](http://127.0.0.1:4173/examples/studio.html#editor-components)筛选。样式变体与扩展示例单列，点击卡片右上角的函数名打开用法                                |
+| [基础 UI 组件](http://127.0.0.1:4173/examples/studio.html)                                                                                                                                       | 92 个组件，按[标准](http://127.0.0.1:4173/examples/studio.html#standard)、[游戏](http://127.0.0.1:4173/examples/studio.html#game)和[编辑器](http://127.0.0.1:4173/examples/studio.html#editor-components)筛选。样式变体与扩展示例单列，点击卡片右上角的函数名打开用法                                |
 | [组合预览](http://127.0.0.1:4173/examples/studio.html#editor)                                                                                                                                    | 在七个可交互界面之间切换，包括[数据编辑器](http://127.0.0.1:4173/examples/studio.html#sheet)、[星屿巡游](http://127.0.0.1:4173/examples/studio.html#expedition)、[资源工作台](http://127.0.0.1:4173/examples/studio.html#workspace)和[声音设置](http://127.0.0.1:4173/examples/studio.html#settings) |
 | [场景编辑](http://127.0.0.1:4173/examples/studio.html#editor) · [动画时间轴](http://127.0.0.1:4173/examples/studio.html#animation) · [状态机](http://127.0.0.1:4173/examples/studio.html#states) | 示例工程中的撤销、关键帧编辑与状态转换                                                                                                                                                                                                                                                               |
 
@@ -127,6 +127,33 @@ document.body.append(stack([filter, scene]))
 ![数据编辑器](./docs/sheet.png)
 
 ![动画编辑工作区](./docs/animation.png)
+
+### 从节点画布到状态机
+
+![使用共享节点画布、片段列表和属性表单的动画状态机](./docs/states.png)
+
+[节点画布](http://127.0.0.1:4173/#graphCanvas)提供框选、成组移动、端口连线、平移、缩放和小地图。可以单独使用节点、端口、连线、选区和小地图，也可以直接配置[状态图](http://127.0.0.1:4173/#stateGraph)、[动画混合树](http://127.0.0.1:4173/#blendTree)、[着色器图](http://127.0.0.1:4173/#shaderGraph)或[行为树](http://127.0.0.1:4173/#behaviorTree)。
+
+```js
+import { stateGraph } from 'mors-ui-js/editor'
+import 'mors-ui-js/style.css'
+
+const view = stateGraph({
+  nodes: [
+    { id: 'idle', label: '待机', x: 0.24, y: 0.45 },
+    { id: 'run', label: '奔跑', x: 0.76, y: 0.45 },
+  ],
+  edges: [
+    ['idle', 'run'],
+    ['run', 'idle'],
+  ],
+  controls: true,
+  onChange: (id) => console.log('切换状态', id),
+})
+document.body.append(view)
+```
+
+完整示例在[动画工作区](./examples/studio.js)。引擎可调用 `view.setValue(id)` 同步状态，用 `view.setProgress(fraction)` 更新播放进度。卸载时调用 `view.destroy()`。[节点编辑指南](./docs/graphs.md)介绍坐标、连线校验、受控更新和性能边界。
 
 ## 设计与边界
 

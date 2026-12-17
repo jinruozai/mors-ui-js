@@ -258,7 +258,7 @@
 }
 .librarySample
   .stage
-  > :is(.morsTree, .morsInspector, .morsGraphBoard, .morsTimeline, .morsProperty, .stack) {
+  > :is(.morsTree, .morsInspector, .morsTrack, .morsGraphBoard, .morsTimeline, .morsProperty, .stack) {
   width: 100%;
 }
 .librarySample .morsTree {

@@ -164,7 +164,8 @@ function render() {
   $('#title').textContent = label
   $('#name').textContent = id
   $('#intro').textContent = intro
-  $('#types').href = './src/' + area + '/index.d.ts'
+  $('#types').href =
+    './src/' + area + (group === '节点编辑' || id === 'stateGraph' ? '/graph.d.ts' : '/index.d.ts')
   const preview = $('#preview')
   preview.firstElementChild?.destroy?.()
   preview.replaceChildren()
