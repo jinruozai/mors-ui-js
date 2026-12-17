@@ -111,7 +111,9 @@ document.body.append(stack([filter, scene]))
 
 ![Mors 编辑器，使用固定分区和共享场景视口](./docs/composition.png)
 
-[Mors 编辑器](http://127.0.0.1:4173/examples/studio.html#editor)让场景和道具表共用主视图。左栏放层级、片段与文件，右栏显示所选对象的属性。底部切换输出、动画、状态机、性能和场景历史。拖动分隔条调整大小，双击复位。右上角控制各区显隐，主视图右上角可以开启专注模式。
+[Mors 编辑器](http://127.0.0.1:4173/examples/studio.html#editor)让场景和道具表共用主视图。左栏放层级、片段与文件，右栏显示所选对象的属性。底部切换输出、动画、状态机、性能和场景历史。拖动分隔条调整大小，双击复位。主视图右上角可切换各区显隐和专注模式。
+
+36px 顶栏中间的[运行控件](./examples/run-bar.js)可预览整个项目或当前片段，支持暂停、重启、停止和独立窗口。切到游戏输入后可用方向键移动角色，游戏相机会隐藏网格并重置视角。预览使用示例动画数据，无需引擎运行时。右侧语言选项切换顶栏、项目菜单、主要面板标题和搜索提示。
 
 [工作区源码](./examples/workbench.js)使用 [workbench](http://127.0.0.1:4173/#workbench) 管理三个固定区域，使用 [viewport](http://127.0.0.1:4173/#viewport) 处理平移和缩放。图形、属性、动画和表格数据由示例持有。性能面板仅在可见时采样浏览器帧间隔。
 
@@ -120,7 +122,7 @@ document.body.append(stack([filter, scene]))
 | [文档](http://127.0.0.1:4173/)                                                                                                                                                                   | 94 个可交互的组件示例、代码复制和参数类型                                                                                                                                                                                                                             |
 | [声音设置](http://127.0.0.1:4173/examples/settings.html)                                                                                                                                         | 独立使用标准控件，处理草稿、取消和应用                                                                                                                                                                                                                                |
 | [基础 UI 组件](http://127.0.0.1:4173/examples/studio.html)                                                                                                                                       | 94 个组件，按[标准](http://127.0.0.1:4173/examples/studio.html#standard)、[游戏](http://127.0.0.1:4173/examples/studio.html#game)和[编辑器](http://127.0.0.1:4173/examples/studio.html#editor-components)筛选。样式变体与扩展示例单列，点击卡片右上角的函数名打开用法 |
-| [组合预览](http://127.0.0.1:4173/examples/studio.html#editor)                                                                                                                                    | Mors 编辑器、[星屿巡游](http://127.0.0.1:4173/examples/studio.html#expedition)和[声音设置](http://127.0.0.1:4173/examples/studio.html#settings)。点击项目名可切换预览                                                                                                 |
+| [组合预览](http://127.0.0.1:4173/examples/studio.html#editor)                                                                                                                                    | Mors 编辑器、[星屿巡游](http://127.0.0.1:4173/examples/studio.html#expedition)和[声音设置](http://127.0.0.1:4173/examples/studio.html#settings)。点击左上角 MORS 菜单可切换预览或返回组件库                                                                           |
 | [场景编辑](http://127.0.0.1:4173/examples/studio.html#editor) · [动画时间轴](http://127.0.0.1:4173/examples/studio.html#animation) · [状态机](http://127.0.0.1:4173/examples/studio.html#states) | 示例工程中的撤销、关键帧编辑与状态转换                                                                                                                                                                                                                                |
 
 [道具表源码](./examples/sheet.js)演示表格与属性面板共用一份数据，支持双击编辑、矩形粘贴、撤销、重做和逐项审阅。示例的变更保存在当前页面。

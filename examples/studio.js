@@ -2230,6 +2230,7 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
     const activeLane = () => activeClip().lanes[laneIndex]
     const past = [],
       future = []
+    let runMode = null
     let clipIndex = 0,
       laneIndex = 1,
       position = 0,
@@ -2289,6 +2290,7 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
     }
     function setPlaying(value) {
       playing = value
+      if (runMode) studio.dispatchEvent(new CustomEvent('playback', { detail: playing }))
       studio.classList.toggle('resting', !inView || !playing)
       if (value && position >= 1) position = 0
       $('#mPlay').innerHTML = spaceIcon(value)
@@ -2397,7 +2399,7 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
     }
     const animator = {
       step(delta) {
-        if (AP.covered || !playing || !inView || studio.hidden) return false
+        if (AP.covered || !playing || !inView || (studio.hidden && !runMode)) return false
         if (tree && graph.isDragging()) return true
         const elapsed = delta * Number($('#mSpeed').value)
         if (blend) {
@@ -2410,8 +2412,7 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
           position = 1
           drawFrame()
           const edge =
-            tree &&
-            pressed($('#autoState')) &&
+            (runMode === 'project' || (!runMode && tree && pressed($('#autoState')))) &&
             project.edges.find((link) => link.from === clipIndex && link.auto)
           if (edge) {
             const outgoing = project.edges.indexOf(edge)
@@ -3108,7 +3109,7 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
     }
     target.onchange = () => chooseResource(target.value)
     actor.addEventListener('pointerdown', (event) => {
-      if (event.button || !event.isPrimary || cancelObjectDrag) return
+      if (runMode || event.button || !event.isPrimary || cancelObjectDrag) return
       if (tree) navigate('animation')
       jump(position)
       const [x, y] = values,
@@ -3225,7 +3226,19 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
         else deleteKey()
       }
     })
-    studio.addEventListener('stop', () => jump(0))
+    // Project runs follow automatic transitions. Scene runs loop the current clip.
+    studio.addEventListener('run', ({ detail }) => {
+      runMode = detail
+      graph.cancel()
+      if (runMode === 'project') selectClip(project.start)
+      jump(0)
+      setPlaying(true)
+    })
+    studio.addEventListener('pauseRun', playPause)
+    studio.addEventListener('stop', () => {
+      runMode = null
+      jump(0)
+    })
     initProps()
     build()
     setPlaying(playing)

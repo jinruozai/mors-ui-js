@@ -1744,125 +1744,11 @@ func _process(dt):
             </defs>
           </svg>
 
-          <div id="editorTop" class="motionPart">
-            <div class="projectGroup">
-              <svg class="sym brandMark" viewBox="0 0 24 24" aria-hidden="true">
-                <use href="#mors" />
-              </svg>
-              <strong>Mors</strong>
-              <div id="projectMenu"></div>
-              <span class="projectDivider"></span>
-              <div id="sceneHistory"><span data-control="history"></span></div>
-              <div class="historyTools motionPart">
-                <button
-                  data-tone="quiet"
-                  data-compact
-                  data-icon-only
-                  id="mUndo"
-                  title="撤销"
-                  aria-label="撤销动画编辑"
-                  disabled
-                >
-                  <svg class="sym"><use href="#undoGlyph" /></svg>
-                </button>
-                <button
-                  data-tone="quiet"
-                  data-compact
-                  data-icon-only
-                  id="mRedo"
-                  title="重做"
-                  aria-label="重做动画编辑"
-                  disabled
-                >
-                  <svg class="sym back"><use href="#undoGlyph" /></svg>
-                </button>
-                <button
-                  data-tone="secondary"
-                  data-compact
-                  id="mExport"
-                  title="导出动画项目 JSON"
-                  aria-label="导出动画项目"
-                >
-                  <svg class="sym"><use href="#mSave" /></svg>导出
-                </button>
-              </div>
-            </div>
-            <div class="transport motionPart">
-              <button
-                data-tone="quiet"
-                data-compact
-                data-icon-only
-                id="mPrev"
-                title="上一关键帧"
-                aria-label="上一关键帧"
-              >
-                <svg class="sym back"><use href="#mNext" /></svg>
-              </button>
-              <button
-                data-tone="primary"
-                data-compact
-                data-icon-only
-                id="mPlay"
-                title="播放或暂停 · 空格"
-                aria-label="暂停"
-              >
-                <svg class="sym"><use href="#pause" /></svg>
-              </button>
-              <button
-                data-tone="quiet"
-                data-compact
-                data-icon-only
-                id="mNextKey"
-                title="下一关键帧"
-                aria-label="下一关键帧"
-              >
-                <svg class="sym"><use href="#mNext" /></svg>
-              </button>
-              <button
-                data-tone="quiet"
-                data-compact
-                data-icon-only
-                id="mRepeat"
-                title="循环播放"
-                aria-label="循环播放"
-                aria-pressed="true"
-              >
-                <svg class="sym"><use href="#mLoop" /></svg>
-              </button>
-              <select data-field data-compact id="mSpeed" aria-label="播放速度">
-                <option value=".25">0.25×</option>
-                <option value=".5">0.5×</option>
-                <option value="1" selected>1×</option>
-                <option value="1.5">1.5×</option>
-                <option value="2">2×</option>
-              </select>
-              <div class="clockDisplay">
-                <input
-                  type="number"
-                  id="mClock"
-                  aria-label="当前时间（秒）"
-                  min="0"
-                  max="3"
-                  value="0.00"
-                />
-                /
-                <input
-                  type="number"
-                  id="mDuration"
-                  aria-label="动画时长（秒）"
-                  min=".5"
-                  max="30"
-                  value="3.00"
-                />
-                s
-              </div>
-            </div>
-
-            <div class="windowGroup">
-              <div id="panelButtons"></div>
-              <span class="projectDivider"></span>
-              <div id="previewBack"></div>
-            </div>
+          <div id="editorTop">
+            <div id="projectMenu"></div>
+            <span class="projectName">星屿计划</span>
+            <div id="runBar"></div>
+            <div id="editorLanguage"></div>
           </div>
           <div id="editorBody">
             <div class="explorer">
@@ -1929,6 +1815,7 @@ func _process(dt):
                   <span data-control="grid"></span>
                   <div id="focusView"></div>
                 </div>
+                <div id="panelButtons"></div>
               </div>
               <section class="viewport" aria-label="场景主视图">
                 <div id="world">
@@ -2114,6 +2001,111 @@ func _process(dt):
                 </section>
 
                 <section id="motion" aria-label="动画工具" hidden>
+                  <div class="motionTools">
+                    <div class="transport motionPart">
+                      <button
+                        data-tone="quiet"
+                        data-compact
+                        data-icon-only
+                        id="mPrev"
+                        title="上一关键帧"
+                        aria-label="上一关键帧"
+                      >
+                        <svg class="sym back"><use href="#mNext" /></svg>
+                      </button>
+                      <button
+                        data-tone="primary"
+                        data-compact
+                        data-icon-only
+                        id="mPlay"
+                        title="播放或暂停 · 空格"
+                        aria-label="暂停"
+                      >
+                        <svg class="sym"><use href="#pause" /></svg>
+                      </button>
+                      <button
+                        data-tone="quiet"
+                        data-compact
+                        data-icon-only
+                        id="mNextKey"
+                        title="下一关键帧"
+                        aria-label="下一关键帧"
+                      >
+                        <svg class="sym"><use href="#mNext" /></svg>
+                      </button>
+                      <button
+                        data-tone="quiet"
+                        data-compact
+                        data-icon-only
+                        id="mRepeat"
+                        title="循环播放"
+                        aria-label="循环播放"
+                        aria-pressed="true"
+                      >
+                        <svg class="sym"><use href="#mLoop" /></svg>
+                      </button>
+                      <select data-field data-compact id="mSpeed" aria-label="播放速度">
+                        <option value=".25">0.25×</option>
+                        <option value=".5">0.5×</option>
+                        <option value="1" selected>1×</option>
+                        <option value="1.5">1.5×</option>
+                        <option value="2">2×</option>
+                      </select>
+                      <div class="clockDisplay">
+                        <input
+                          type="number"
+                          id="mClock"
+                          aria-label="当前时间（秒）"
+                          min="0"
+                          max="3"
+                          value="0.00"
+                        />
+                        /
+                        <input
+                          type="number"
+                          id="mDuration"
+                          aria-label="动画时长（秒）"
+                          min=".5"
+                          max="30"
+                          value="3.00"
+                        />
+                        s
+                      </div>
+                    </div>
+                    <div class="historyTools motionPart">
+                      <button
+                        data-tone="quiet"
+                        data-compact
+                        data-icon-only
+                        id="mUndo"
+                        title="撤销"
+                        aria-label="撤销动画编辑"
+                        disabled
+                      >
+                        <svg class="sym"><use href="#undoGlyph" /></svg>
+                      </button>
+                      <button
+                        data-tone="quiet"
+                        data-compact
+                        data-icon-only
+                        id="mRedo"
+                        title="重做"
+                        aria-label="重做动画编辑"
+                        disabled
+                      >
+                        <svg class="sym back"><use href="#undoGlyph" /></svg>
+                      </button>
+                      <button
+                        data-tone="secondary"
+                        data-compact
+                        id="mExport"
+                        title="导出动画项目 JSON"
+                        aria-label="导出动画项目"
+                      >
+                        <svg class="sym"><use href="#mSave" /></svg>导出
+                      </button>
+                    </div>
+                  </div>
                   <section class="dock timelinePane" id="timePane">
                     <div class="dockTitle">
                       <svg class="sym"><use href="#mFilm" /></svg>
@@ -2201,7 +2193,10 @@ func _process(dt):
               <div id="bottomBar"></div>
             </div>
             <div id="rightArea">
-              <div id="inspectorTabs"></div>
+              <div class="inspectorBar">
+                <div id="inspectorTabs"></div>
+                <div id="sceneHistory"><span data-control="history"></span></div>
+              </div>
               <section class="dock inspector">
                 <div class="dockTitle">
                   <svg class="sym"><use href="#adjust" /></svg>

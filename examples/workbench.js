@@ -1,3 +1,4 @@
+import { mountRunBar } from './run-bar.js'
 import * as ui from '../src/standard/index.js'
 import { workbench, viewport } from '../src/editor/index.js'
 
@@ -104,7 +105,7 @@ export function createWorkspace({ navigate, showAnimation, sceneHistory, onZoom 
     }),
   )
   let page, loadingSheet, focusLayout
-  const heights = { output: 208, motion: 338 }
+  const heights = { output: 208, motion: 372 }
   const refreshProfile = setupProfiler(),
     refreshHistory = setupHistory(sceneHistory)
   const layout = workbench({
@@ -147,40 +148,38 @@ export function createWorkspace({ navigate, showAnimation, sceneHistory, onZoom 
     focus.setAttribute('aria-pressed', String(!!focusLayout))
     refreshProfile()
   }
+  const brand = document.createDocumentFragment()
+  const mark = ui.icon('mors')
+  mark.classList.add('brandMark')
+  mark.setAttribute('viewBox', '0 0 48 48')
+  brand.append(mark, ui.text({ text: 'MORS' }))
   const project = ui.menuButton({
-    label: '星屿计划',
+    label: 'MORS',
+    content: brand,
     size: 'compact',
     tone: 'quiet',
-    items: [
-      {
-        label: '重置面板布局',
-        icon: 'reload',
-        action() {
-          focusLayout = null
-          heights.output = 208
-          heights.motion = 338
-          layout.reset()
-          if (!$('#motion').hidden) layout.setLayout({ sizes: { bottom: heights.motion } })
-          $('.explorer .morsSplit').setValue(56)
+    items: () =>
+      [
+        {
+          label: '重置面板布局',
+          icon: 'reload',
+          action() {
+            focusLayout = null
+            heights.output = 208
+            heights.motion = 372
+            layout.reset()
+            if (!$('#motion').hidden) layout.setLayout({ sizes: { bottom: heights.motion } })
+            $('.explorer .morsSplit').setValue(56)
+          },
         },
-      },
-      { label: '导出动画 JSON', icon: 'mSave', action: () => $('#mExport').click() },
-      { label: '游戏界面', icon: 'star', action: () => navigate('expedition') },
-      { label: '声音设置', icon: 'adjust', action: () => navigate('settings') },
-    ],
+        { label: '导出动画 JSON', icon: 'mSave', action: () => $('#mExport').click() },
+        { label: '游戏界面', icon: 'star', action: () => navigate('expedition') },
+        { label: '声音设置', icon: 'adjust', action: () => navigate('settings') },
+        { label: '返回组件库', icon: 'grid', action: () => $('.views a').click() },
+      ].map((item) => ({ ...item, label: bar.translate(item.label) })),
     onSelect: (item) => item.action(),
   })
-  project.append(ui.icon('down'))
   $('#projectMenu').append(project)
-  const back = ui.button({
-    label: '返回组件库',
-    content: ui.text({ text: '组件库' }),
-    icon: 'grid',
-    size: 'compact',
-    tone: 'quiet',
-    onClick: () => $('.views a').click(),
-  })
-  $('#previewBack').append(back)
   const docs = segment(
     '主视图',
     [
@@ -237,7 +236,9 @@ export function createWorkspace({ navigate, showAnimation, sceneHistory, onZoom 
   tools.children[1].id = 'toTime'
   tools.children[2].id = 'toTree'
   $('#bottomBar').append(tools)
-  const stop = tool('停止并回到起点', 'stop', () => $('#motion').dispatchEvent(new Event('stop')))
+  const stop = tool('停止并回到起点', 'stop', () => {
+    if (!bar.stop()) $('#motion').dispatchEvent(new Event('stop'))
+  })
   stop.id = 'stopMotion'
   $('#mPlay').after(stop)
   viewport({
@@ -246,6 +247,7 @@ export function createWorkspace({ navigate, showAnimation, sceneHistory, onZoom 
     controls: $('#cameraTools'),
     onChange: (view) => onZoom(view.zoom),
   })
+  const bar = mountRunBar({ navigate })
   host.addEventListener('keydown', (e) => {
     if (e.defaultPrevented || e.target.closest('input,textarea,select,[contenteditable],dialog')) return
     if (
@@ -272,6 +274,7 @@ export function createWorkspace({ navigate, showAnimation, sceneHistory, onZoom 
     routes,
     show(id) {
       if (id === 'workspace') id = 'editor'
+      if (id !== page) bar.stop()
       const motion = id === 'animation' || id === 'states'
       const sheet = id === 'sheet'
       document.body.classList.toggle('inMotion', motion)
@@ -294,7 +297,6 @@ export function createWorkspace({ navigate, showAnimation, sceneHistory, onZoom 
       }
       $('#sceneHistory').hidden = motion || sheet
       $('.historyTools').hidden = !motion
-      $('.transport').hidden = sheet
       $('#motionScene').hidden = $('#animationHud').hidden = !motion
       $('.viewport').hidden = $('#viewTools').hidden = sheet
       $('#sheet').hidden = !sheet
@@ -304,7 +306,7 @@ export function createWorkspace({ navigate, showAnimation, sceneHistory, onZoom 
       $('#performancePane').hidden = id !== 'performance'
       tabs.children[1].hidden = !motion
       tabs.children[2].hidden = !sheet
-      tabs.children[1].lastChild.textContent = id === 'states' ? '状态转换' : '动画属性'
+      tabs.children[1].lastChild.textContent = bar.translate(id === 'states' ? '状态转换' : '动画属性')
       inspect(sheet ? 'item' : motion ? 'motion' : 'node')
       explore(motion ? 'clips' : 'scene')
       tools.setValue(sheet ? 'editor' : id)
