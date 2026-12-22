@@ -114,3 +114,6 @@ work.setCollapsed('bottom', true)
 stage.zoomBy(1.2)
 stage.destroy()
 work.destroy()
+
+import { confirmAction } from 'mors-ui-js/standard'
+void confirmAction({ message: 'Apply?', accept: 'Apply', cancel: 'Cancel' })

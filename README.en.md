@@ -74,3 +74,8 @@ Run `npm ci`, `npx playwright install chromium` and `npm test` for type checking
 [GraphCanvas](http://127.0.0.1:4173/#graphCanvas) uses world-space pixels and stable string IDs. Supply `onConnect` and `onDisconnect` to edit links, then call `setGraph` with the updated document. The [animation state machine](http://127.0.0.1:4173/examples/studio.html#states) uses `stateGraph` with normalized positions and the same underlying canvas. Use `blendTree`, `shaderGraph` or `behaviorTree` to manage acyclic links locally. The host owns execution, history and persistence. See the [graph types](./src/editor/graph.d.ts) for options and callbacks. Call `destroy()` before unmounting a graph.
 
 ![Animation state machine](./docs/states.png)
+
+## Native web controls
+
+The [HTML example](./examples/web.html) uses `mors-ui-js/standard.css`.
+Import confirmAction from `mors-ui-js/standard` with message, accept and cancel text and an optional destructive flag. Escape declines.

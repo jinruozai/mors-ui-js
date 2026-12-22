@@ -175,3 +175,9 @@ npm pack --dry-run
 ```
 
 测试包含 TypeScript 调用检查和真实浏览器交互。可通过 `CHROME_PATH` 指向已安装的 Chrome。开发流程和新增控件的约定见 [CONTRIBUTING.md](./CONTRIBUTING.md)。
+
+## 网站控件
+
+[原生 HTML 示例](./examples/web.html) 直接使用 `mors-ui-js/standard.css` 和标准组件类。
+从 `mors-ui-js/standard` 导入 confirmAction，传入 message、accept、cancel 三个纯文本参数和可选的 destructive。
+仅显式确认返回 true，关闭或 Esc 返回 false。

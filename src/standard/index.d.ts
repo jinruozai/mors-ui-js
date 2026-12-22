@@ -500,3 +500,10 @@ export function structInput<T extends object>(
     }[keyof T][]
   },
 ): HTMLDivElement & ValueControl<T> & { destroy(): void }
+
+export function confirmAction(options: {
+  message: string
+  accept: string
+  cancel: string
+  destructive?: boolean
+}): Promise<boolean>

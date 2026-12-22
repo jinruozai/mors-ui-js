@@ -32,23 +32,32 @@
   margin-bottom: 6px;
 }
 .morsDialog {
+  box-sizing: border-box;
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  overflow-wrap: anywhere;
   min-width: min(280px, 72vw);
-  max-width: 85vw;
-  border: 1px solid var(--mors-line);
-  background: var(--mors-pane);
-  border-radius: 17px;
-  box-shadow: 0 14px 60px #0008;
+  max-width: min(36rem, 94vw);
+  border-radius: 28px;
   padding: 20px;
   color-scheme: dark;
 }
 .morsDialog::backdrop {
-  background: #060710a8;
+  background: #030410bf;
 }
 .morsDialogHead {
   justify-content: space-between;
   margin-bottom: 12px;
 }
+.morsDialogHead .iconOnly {
+  --btn-h: 44px;
+}
+.morsDialogFoot .morsButton {
+  white-space: normal;
+  min-width: 0;
+}
 .morsDialogFoot {
+  flex-wrap: wrap;
   justify-content: flex-end;
   margin-top: 16px;
 }

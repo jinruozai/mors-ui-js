@@ -201,6 +201,36 @@ export function dialog({ label, content, actions = [], closeLabel = 'Close', onC
   return el
 }
 
+// Only the explicit accept action confirms. Escape and the title bar close cancel.
+export function confirmAction({ message, accept, cancel, destructive = false }) {
+  return new Promise((resolve) => {
+    const back = button({ label: cancel, tone: 'secondary', onClick: () => el.close() })
+    back.autofocus = true
+    const proceed = button({
+      label: accept,
+      tone: destructive ? 'danger' : 'primary',
+      onClick: () => el.close('confirm'),
+    })
+    const el = dialog({
+      label: message,
+      content: '',
+      closeLabel: cancel,
+      actions: [back, proceed],
+      onClose(value) {
+        el.remove()
+        resolve(value === 'confirm')
+      },
+    })
+    document.body.append(el)
+    try {
+      el.showModal()
+    } catch (error) {
+      el.remove()
+      throw error
+    }
+  })
+}
+
 export function colorInput(opt = {}) {
   const { label = 'Color', alpha = false, valueKind = 'hex', valueScale = 255, disabled = false } = opt
   const el = element('div', 'morsColor'),

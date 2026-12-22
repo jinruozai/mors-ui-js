@@ -8,6 +8,19 @@
   --mors-m: 40px;
   --mors-l: 48px;
   --mors-font: Inter, -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+  --mors-surface-edge: conic-gradient(
+    from 205deg,
+    #a794fe,
+    #96eeff 12%,
+    #7881a663 22%,
+    #b8bde04d 31%,
+    #ffdece 43%,
+    #f7afde 51%,
+    #988bff 61%,
+    #697bb95e 74%,
+    #9cbfff 89%,
+    #a794fe
+  );
   --mors-rim: conic-gradient(
     from 206deg,
     #a498ed,
@@ -188,10 +201,14 @@
 .morsButton.quiet.destructive {
   --mors-tint: #ffacba;
 }
-.morsButton.quiet.destructive:enabled:hover {
+.morsButton.quiet.destructive:where(:enabled, a[href], label:has(input:enabled)):hover {
   color: #ffbccb;
 }
-.morsButton:is(.quiet, .secondary)[aria-pressed='true'] {
+.morsButton:is(.quiet, .secondary):is(
+    [aria-pressed='true'],
+    [aria-current]:not([aria-current='false']),
+    :has(input:checked)
+  ) {
   --mors-tint: var(--level, var(--mors-accent));
   color: var(--level, #edeaff);
   background-color: color-mix(in srgb, var(--mors-tint) 15%, #13141e);
@@ -199,7 +216,7 @@
     inset 0 0 0 1px color-mix(in srgb, var(--mors-tint) 27%, transparent),
     inset 0 0 9px #b4a8ff10;
 }
-.morsButton:enabled:is(:hover, :focus-visible),
+.morsButton:where(:enabled, a[href], label:has(input:enabled)):is(:hover, :focus-visible),
 .morsSlide:enabled:hover {
   background-color: color-mix(in srgb, var(--mors-tint) 14%, var(--mors-fill, #13131d));
   box-shadow:
@@ -207,28 +224,31 @@
     inset 0 0 12px #bfbaff1c,
     0 0 18px color-mix(in srgb, var(--mors-tint) 21%, transparent);
 }
-.morsButton:is(.quiet, .compact):enabled:is(:hover, :focus-visible) {
+.morsButton:is(.quiet, .compact):where(:enabled, a[href], label:has(input:enabled)):is(
+    :hover,
+    :focus-visible
+  ) {
   background-color: color-mix(in srgb, var(--mors-tint) 13%, #141520);
   box-shadow:
     inset 0 0 0 1px color-mix(in srgb, var(--mors-tint) 31%, transparent),
     inset 0 0 10px #f1efff06;
 }
-.morsButton[aria-pressed='true']:enabled:hover {
+.morsButton[aria-pressed='true']:where(:enabled, a[href], label:has(input:enabled)):hover {
   background-color: color-mix(in srgb, var(--mors-tint) 24%, #171722);
 }
-.morsButton:enabled:is(:hover, :focus-visible)::before,
-.morsButton:enabled:is(:hover, :focus-visible)::after,
+.morsButton:where(:enabled, a[href], label:has(input:enabled)):is(:hover, :focus-visible)::before,
+.morsButton:where(:enabled, a[href], label:has(input:enabled)):is(:hover, :focus-visible)::after,
 .morsSlide:hover::before {
   opacity: 1;
 }
-.morsButton:enabled:active {
+.morsButton:where(:enabled, a[href], label:has(input:enabled)):active {
   background-color: #131420;
   box-shadow:
     inset 0 2px 7px #0007,
     0 0 8px #bbaaff36;
   transition-duration: 0.09s;
 }
-.morsButton:enabled:not(.compact, .quiet):active {
+.morsButton:where(:enabled, a[href], label:has(input:enabled)):not(.compact, .quiet):active {
   scale: 0.975;
 }
 .morsButton:disabled,
@@ -253,6 +273,7 @@
     transform: rotate(1turn);
   }
 }
+label.morsButton:has(input:focus-visible),
 :is(.morsButton, .morsSlide, .morsRange, .morsSwitch):focus-visible {
   outline: 2px solid var(--mors-accent);
   outline-offset: 2px;
@@ -455,7 +476,7 @@ select.morsField {
   flex-direction: column;
   align-items: stretch;
 }
-.morsLayout.panelBox {
+.panelBox {
   padding: 16px;
   background: var(--mors-pane);
   border: 1px solid var(--mors-line);
@@ -1054,4 +1075,15 @@ input.morsNumber::-webkit-outer-spin-button {
   stroke-linejoin: round;
   flex: none;
   vertical-align: middle;
+}
+
+/* Regular controls can wrap in narrow layouts. Compact toolbars keep their density. */
+.morsButton:not(.compact, .iconOnly) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  text-align: center;
+}
+:is(.morsField, .morsButton):not(.compact, .large) {
+  --mors-text: 1rem;
 }

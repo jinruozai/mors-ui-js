@@ -684,19 +684,7 @@ nav {
 }
 .surface,
 .glass {
-  --edge: conic-gradient(
-    from 205deg,
-    #a794fe,
-    #96eeff 12%,
-    #7881a663 22%,
-    #b8bde04d 31%,
-    #ffdece 43%,
-    #f7afde 51%,
-    #988bff 61%,
-    #697bb95e 74%,
-    #9cbfff 89%,
-    #a794fe
-  );
+  --edge: var(--mors-surface-edge);
   position: relative;
   justify-content: center;
   gap: 10px;
