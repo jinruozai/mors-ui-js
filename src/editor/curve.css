@@ -1,0 +1,106 @@
+.morsSpline {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+  padding: 14px;
+  box-sizing: border-box;
+  color: var(--mors-ink);
+  border-radius: 14px;
+  border: 1px solid var(--mors-line);
+  background: var(--mors-pane);
+  font: 13px var(--mors-font);
+}
+.morsSplineTools,
+.morsSplineFooter {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.morsSplineTools select.morsField {
+  min-width: 86px;
+  flex: 1;
+}
+.morsSplineFooter > span {
+  color: var(--mors-dim);
+  min-width: 64px;
+  font-variant-numeric: tabular-nums;
+}
+.morsSplineFooter > .morsVector {
+  flex: 1;
+  min-width: 126px;
+}
+.morsSplinePlot {
+  position: relative;
+  height: var(--mors-curve-height, 210px);
+  margin: 5px 10px;
+  border: 1px solid var(--mors-line);
+  border-radius: 6px;
+  touch-action: none;
+  user-select: none;
+  cursor: crosshair;
+  --grid-color: color-mix(in srgb, var(--mors-ink) 8%, transparent);
+  background:
+    linear-gradient(to top, var(--grid-color) 1px, transparent 1px) left bottom,
+    linear-gradient(to right, var(--grid-color) 1px, transparent 1px) left bottom,
+    var(--mors-well);
+}
+.morsSplinePlot svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  overflow: hidden;
+  pointer-events: none;
+}
+.morsSplineArea {
+  fill: var(--mors-accent);
+  opacity: 0.1;
+}
+.morsSplinePlot .morsBezier {
+  stroke: var(--mors-accent);
+  stroke-width: 2.5;
+}
+.morsSplinePlot .morsGuide {
+  stroke: var(--mors-dim);
+}
+.morsSplinePoint {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border: 0;
+  padding: 0;
+  background: transparent;
+  width: 24px;
+  height: 24px;
+  touch-action: none;
+  cursor: move;
+  color: var(--mors-accent);
+  border-radius: 50%;
+}
+.morsSplinePoint::after {
+  content: '';
+  display: block;
+  width: 10px;
+  height: 10px;
+  margin: auto;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  background: var(--mors-pane);
+  box-shadow: 0 2px 5px #0005;
+}
+.morsSplinePoint:not([data-part='point']) {
+  color: var(--mors-mixed);
+  z-index: 1;
+}
+.morsSplinePoint:not([data-part='point'])::after {
+  border-radius: 2px;
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+}
+.morsSplinePoint:is([aria-pressed='true'], :hover)::after {
+  background: currentColor;
+  box-shadow: 0 0 0 5px color-mix(in srgb, currentColor 19%, transparent);
+}
+.morsSplinePoint:focus-visible {
+  outline: 2px solid currentColor;
+}

@@ -1,3 +1,4 @@
+import { msg } from './locale.js'
 import { element, icon, size, svgNS } from '../core.js'
 import { button } from './controls.js'
 
@@ -28,7 +29,7 @@ export function tag(opt = {}) {
         tone: 'quiet',
         iconOnly: true,
         icon: 'close',
-        label: '移除 ' + opt.text,
+        label: msg('removeName') + opt.text,
         size: 'compact',
         onClick: () => opt.onRemove(el),
       }),
@@ -41,7 +42,7 @@ export function divider({ label = '', vertical = false } = {}) {
   el.setAttribute('aria-orientation', vertical ? 'vertical' : 'horizontal')
   return el
 }
-export function spinner({ label = 'Loading', size: s } = {}) {
+export function spinner({ label = msg('loading'), size: s } = {}) {
   const el = size(element('span', 'morsSpinner'), { label, size: s })
   el.setAttribute('role', 'status')
   return el
@@ -72,7 +73,7 @@ export function banner({ label, content, tone = 'info', onClose }) {
         icon: 'close',
         tone: 'quiet',
         size: 'compact',
-        label: '关闭',
+        label: msg('close'),
         onClick: () => {
           box.remove()
           onClose()
@@ -110,7 +111,7 @@ export function absolute(children = [], { height = 160, label } = {}) {
   }
   return el
 }
-export function breadcrumbs({ items, label = '路径', onChange }) {
+export function breadcrumbs({ items, label = msg('path'), onChange }) {
   const el = size(element('div', 'morsCrumbs'), { label })
   el.setAttribute('role', 'navigation')
   items.forEach((item, i) => {
@@ -127,7 +128,7 @@ export function breadcrumbs({ items, label = '路径', onChange }) {
   })
   return el
 }
-export function seriesChart({ series, label = '趋势', min, max, limit = 180 }) {
+export function seriesChart({ series, label = msg('trend'), min, max, limit = 180 }) {
   const svg = document.createElementNS(svgNS, 'svg')
   svg.classList.add('morsChart')
   svg.setAttribute('role', 'img')

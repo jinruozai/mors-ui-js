@@ -107,6 +107,7 @@ function makeCards() {
     'anchorPicker',
     'gradientInput',
     'curveInput',
+    'curveEditor',
     'propertyField',
     ...catalog.filter((c) => c.group === '资源与数据').map((c) => c.id),
   ]

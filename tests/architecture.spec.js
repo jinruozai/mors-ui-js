@@ -61,7 +61,7 @@ test('architectural example binds tree, elevation, edits, history and selection 
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
   await page.goto('/examples/architecture.html')
-  const west = page.getByRole('button', { name: '选中西厢' })
+  const west = page.getByRole('button', { name: '选中 西厢' })
   await west.click({ modifiers: ['ControlOrMeta'] })
   await expect(page.locator('output')).toContainText('已选 2')
   await expect(page.locator('[role=treeitem][aria-selected=true]')).toHaveCount(2)
@@ -73,7 +73,7 @@ test('architectural example binds tree, elevation, edits, history and selection 
   await expect(page.getByText('撤销')).toBeDisabled()
   await x.fill('7')
   await x.press('Enter')
-  await expect(page.getByRole('button', { name: '选中春和堂' })).toContainText('7 × 4.25')
+  await expect(page.getByRole('button', { name: '选中 春和堂' })).toContainText('7 × 4.25')
   await page.getByText('撤销').click()
   await expect(west).toContainText('5.2 × 3.1')
   await page.keyboard.press('Control+Shift+z')

@@ -36,7 +36,7 @@ const drawings = new Map(
   model.map((t) => {
     const g = svg(stage, 'g', {
       role: 'button',
-      'aria-label': '选中' + t.name,
+
       tabindex: 0,
       'data-viewport-control': '',
     })
@@ -151,12 +151,9 @@ function draw(t) {
   )
   line('M' + (-w * 0.67 - 8) + ' ' + (-h - r - 6) + 'l8 6h' + w * 1.34 + 'l8 -6', t.roof, 6)
   if (t.lamps) for (const side of [-1, 1]) svg(g, 'use', { href: '#lamp', x: side * (w + 12), y: -h })
-  svg(
-    g,
-    'text',
-    { x: 0, y: 51, 'text-anchor': 'middle', fill: active ? '#d2caff' : '#a8a9be' },
-    t.name + ' · ' + t.size[0] + ' × ' + t.size[1] + ' m',
-  )
+  const caption = t.name + ' · ' + t.size[0] + ' × ' + t.size[1] + ' m'
+  g.setAttribute('aria-label', '选中 ' + caption)
+  svg(g, 'text', { x: 0, y: 51, 'text-anchor': 'middle', fill: active ? '#d2caff' : '#a8a9be' }, caption)
 }
 function render(preview = []) {
   const rows = model.map((t) => preview.find((p) => p.id === t.id) ?? t)
@@ -176,6 +173,7 @@ function side(title) {
     heading = node('div')
   heading.className = 'heading'
   heading.textContent = title
+  el.setAttribute('aria-label', title)
   el.append(heading)
   return el
 }
@@ -310,7 +308,10 @@ const panel = (key, icon, label) =>
     iconOnly: true,
     size: 'compact',
     tone: 'quiet',
-    onClick: () => bench.toggle(key),
+    onClick: (e) => {
+      e.currentTarget.focus({ preventScroll: true })
+      bench.toggle(key)
+    },
   })
 actions.append(panel('left', 'leftPanel', '层级'), undo, redo, panel('right', 'rightPanel', '属性栏'))
 $('header').append(actions)

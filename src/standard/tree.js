@@ -1,3 +1,4 @@
+import { msg } from './locale.js'
 import { element, icon } from '../core.js'
 
 import { windowed, selection } from './collection.js'
@@ -7,7 +8,7 @@ export function tree(options = {}) {
   const uid = 'mors-tree-' + ++virtualTreeId + '-'
   const root = element('div', 'morsTree')
   root.setAttribute('role', 'tree')
-  root.setAttribute('aria-label', options.label || 'Tree')
+  root.setAttribute('aria-label', options.label || msg('tree'))
   if (options.size) root.classList.add(options.size)
   const expanded = new Set(options.expanded || [])
   let records = new Map(),
@@ -20,7 +21,7 @@ export function tree(options = {}) {
     folded = new Set()
   const empty = element('div', 'morsEmpty')
   empty.setAttribute('role', 'presentation')
-  empty.textContent = options.empty ?? 'No items'
+  empty.textContent = options.empty ?? msg('empty')
   const rows = new WeakMap()
   const model = selection(options.multi)
   model.set(options.selected ?? (selected != null ? [selected] : []))
@@ -151,7 +152,6 @@ export function tree(options = {}) {
     const { item } = r
     const node = (r.node = element('div', 'morsTreeNode'))
     node.setAttribute('role', 'treeitem')
-    node.setAttribute('aria-label', item.label)
     node.dataset.id = item.id
     node.tabIndex = -1
     rows.set(node, r)
@@ -168,6 +168,8 @@ export function tree(options = {}) {
     if (glyph) line.append(typeof glyph === 'string' ? icon(glyph) : glyph)
     line.append(title)
     const action = options.renderAction?.(item)
+    if (action || options.renderLabel || (options.renderIcon && typeof glyph !== 'string'))
+      node.setAttribute('aria-label', item.label)
     if (action) {
       const slot = element('span', 'morsTreeAction')
       slot.append(action)

@@ -1,0 +1,120 @@
+.morsDock {
+  position: relative;
+  isolation: isolate;
+  height: var(--mors-dock-height, 380px);
+  min-width: 0;
+  overflow: hidden;
+  color: var(--mors-ink);
+  font: 13px/1.5 var(--mors-font);
+}
+.morsDock > .morsSplit,
+.morsDock > .morsPane {
+  height: 100%;
+}
+.morsPane,
+.morsDockWindow {
+  display: grid;
+  position: relative;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  background: var(--mors-pane);
+  border: 1px solid var(--mors-line);
+  border-radius: 12px;
+  overflow: hidden;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+.morsPane > .morsTabs {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  padding: 6px;
+}
+.morsPane > .morsTabs > .segment {
+  max-width: calc(100% - 36px);
+  scrollbar-width: thin;
+}
+.morsPane > .morsTabs > .morsTabBody,
+.morsDockBody {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 8px;
+  scrollbar-width: thin;
+  min-height: 0;
+}
+.morsPane > .morsTabs > .morsTabBody {
+  margin-top: 6px;
+  border-top: 1px solid var(--mors-line);
+}
+.morsPane > .morsButton {
+  position: absolute;
+  top: 9px;
+  right: 5px;
+}
+.morsPane[data-drop]::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  z-index: 1;
+  border: 2px solid var(--mors-accent);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--mors-accent) 20%, transparent);
+  pointer-events: none;
+}
+.morsPane[data-drop='top']::after {
+  bottom: 50%;
+}
+.morsPane[data-drop='bottom']::after {
+  top: 50%;
+}
+.morsPane[data-drop='left']::after {
+  right: 50%;
+}
+.morsPane[data-drop='right']::after {
+  left: 50%;
+}
+.morsDockWindow {
+  position: absolute;
+  grid-template-rows: auto minmax(0, 1fr);
+  box-shadow:
+    0 12px 38px #02041188,
+    0 0 0 1px var(--mors-line);
+}
+.morsDockWindow:focus-within {
+  border-color: var(--mors-accent);
+}
+.morsDockTitle {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  padding: 5px;
+  background: var(--mors-raised);
+  border-bottom: 1px solid var(--mors-line);
+}
+.morsDockTitle > .morsButton:first-child {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  justify-content: flex-start;
+  cursor: grab;
+  touch-action: none;
+  color: var(--mors-ink);
+}
+.morsDockTitle > .morsButton:first-child:active {
+  cursor: grabbing;
+}
+.morsDockWindow > .morsButton {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  touch-action: none;
+  cursor: nwse-resize;
+  background: var(--mors-raised);
+}
+.morsDockBody {
+  padding-bottom: 30px;
+}
+@media (forced-colors: active) {
+  .morsPane[data-drop]::after {
+    border: 3px dashed Highlight;
+  }
+}

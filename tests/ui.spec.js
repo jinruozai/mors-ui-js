@@ -146,7 +146,7 @@ test('all component pages mount, examples parse, and small screens fit', async (
     for (const id of await page.locator('#catalog a').evaluateAll((nodes) => nodes.map((n) => n.hash)))
       hashes.add(id)
   }
-  expect(hashes.size).toBe(94)
+  expect(hashes.size).toBe(95)
   const code = []
   await page.setViewportSize({ width: 375, height: 810 })
   for (const hash of hashes) {
@@ -212,10 +212,10 @@ test('studio separates documented components, variants and full examples', async
   await open(page, '/examples/studio.html')
   const cards = page.locator('[data-component]:visible')
   for (const [area, count] of [
-    ['all', 94],
+    ['all', 95],
     ['standard', 57],
     ['game', 5],
-    ['editor', 32],
+    ['editor', 33],
   ]) {
     await page.locator('.areas [data-area=' + area + ']').click()
     await expect(cards).toHaveCount(count)
@@ -232,7 +232,7 @@ test('studio separates documented components, variants and full examples', async
   await page.locator('#findKit').fill('unlisted')
   await expect(page.locator('#noKit')).toBeVisible()
   await page.locator('#clearSearch').click()
-  await expect(cards).toHaveCount(32)
+  await expect(cards).toHaveCount(33)
   await page.locator('.views a').last().click()
   await expect(page.locator('#editor')).toBeVisible()
   await expect(page.locator('.cell:visible')).toHaveCount(0)
@@ -246,7 +246,7 @@ test('studio separates documented components, variants and full examples', async
   await page.locator('#projectMenu button').click()
   await page.getByRole('menuitem', { name: '返回组件库' }).click()
   await expect(page).toHaveURL(/#editor-components$/)
-  await expect(cards).toHaveCount(32)
+  await expect(cards).toHaveCount(33)
 })
 
 test('game HUD and embedded examples fit narrow screens and preserve state', async ({ page }) => {

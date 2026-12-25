@@ -370,6 +370,19 @@ export const sections = [
         () => editor.gradientInput({ alpha: true, onCommit: console.log }),
       ],
       [
+        'curveEditor',
+        '多点曲线',
+        '选点切换下一段的形状。双击空白插点，拖动菱形调切线，按 Alt 暂停吸附。',
+        () =>
+          editor.curveEditor({
+            value: [
+              { x: 0, y: 0.2, segment: 'bezier', out: [0.23, 0] },
+              { x: 0.56, y: 0.68, segment: 'bezier', in: [-0.16, -0.24], out: [0.12, 0.18] },
+              { x: 1, y: 0.85 },
+            ],
+          }),
+      ],
+      [
         'curveInput',
         '缓动曲线',
         '拖动控制点，或使用预设调整三次贝塞尔曲线。',
@@ -1371,7 +1384,7 @@ export const sections = [
       [
         'dockLayout',
         '停靠布局',
-        '拖动页签跨栏停靠，或用箭头移至另一栏。getLayout 和 setLayout 用于保存与还原。',
+        '将页签拖到边缘分栏、中央合并，或通过右上角菜单浮动。拖动浮窗标题到标签栏可停靠。',
         () =>
           editor.dockLayout({
             panes: [

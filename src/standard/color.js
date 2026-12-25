@@ -1,3 +1,4 @@
+import { msg } from './locale.js'
 import { element, bounded, dragSession, cancelDrag } from '../core.js'
 import { button, input, numberInput, segment } from './controls.js'
 import { bindNative, editSession } from './edit.js'
@@ -45,7 +46,7 @@ function parse(value, scale, previous) {
 
 export function colorInput(opt = {}) {
   const {
-    label = '颜色',
+    label = msg('color'),
     alpha = false,
     valueKind = 'hex',
     valueScale = 255,
@@ -156,7 +157,7 @@ export function colorInput(opt = {}) {
       dot = element('i')
     sv.tabIndex = 0
     sv.setAttribute('role', 'group')
-    sv.setAttribute('aria-label', '饱和度与明度，使用左右和上下方向键调整')
+    sv.setAttribute('aria-label', msg('spectrum'))
     sv.append(dot)
     sv.onpointerdown = (e) => {
       if (e.button || !e.isPrimary) return
@@ -206,35 +207,35 @@ export function colorInput(opt = {}) {
       )
       return Object.assign(node, control)
     }
-    const hue = track('h', '色相', 360),
-      opacity = alpha ? track('a', '透明度', 255) : null
+    const hue = track('h', msg('hue'), 360),
+      opacity = alpha ? track('a', msg('opacity'), 255) : null
     const row = element('div', 'morsPaletteValues'),
       favorites = element('div', 'morsFavorites')
     const preview = element('span', 'morsPaint'),
-      text = hexField('十六进制颜色')
+      text = hexField(msg('hex'))
     const mode = segment({
-      label: '颜色模式',
+      label: msg('colorMode'),
       options: ['HEX', 'RGB', 'HSL'],
       value: 'HEX',
       onChange: showMode,
     })
     const action = (label, icon, onClick) =>
       button({ label, title: label, icon, iconOnly: true, tone: 'quiet', size: 'compact', onClick })
-    const add = action('收藏颜色', 'add', () => {
+    const add = action(msg('favorite'), 'add', () => {
       const color = hex()
       if (saved.includes(color)) return
       saved.push(color)
       save()
     })
     let sampling
-    const pipette = action('屏幕取色', 'pipette', async () => {
+    const pipette = action(msg('sample'), 'pipette', async () => {
       if (sampling) return
       sampling = new AbortController()
       try {
         const { sRGBHex } = await new window.EyeDropper().open({ signal: sampling.signal })
         if (!sampling.signal.aborted) apply({ ...parse(sRGBHex, 255, state), a: state.a })
       } catch (e) {
-        if (e.name !== 'AbortError') pipette.title = '无法使用屏幕取色'
+        if (e.name !== 'AbortError') pipette.title = msg('sampleError')
       } finally {
         sampling = null
       }
@@ -248,13 +249,13 @@ export function colorInput(opt = {}) {
       favorites.hidden = !saved.length
       if (!saved.length) return
       const title = element('div')
-      title.textContent = 'FAVORITES'
+      title.textContent = msg('favorites')
       favorites.append(title)
       for (const color of saved) {
         const item = element('button', 'morsPaint')
         item.type = 'button'
         item.setAttribute('aria-label', color)
-        item.title = color + ' · 右键或 Delete 移除'
+        item.title = color + msg('removeTip')
         item.style.setProperty('--paint', color)
         item.onclick = () => apply(parse(color, 255, state))
         const remove = (e) => {

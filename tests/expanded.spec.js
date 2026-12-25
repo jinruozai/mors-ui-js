@@ -129,7 +129,10 @@ test('grid batches typed paste, preserves input rows and releases offscreen edit
   await body.evaluate((el) => {
     const clipboardData = new DataTransfer()
     clipboardData.setData('text/plain', '9\t<img>\t35\n8\tMoon\tbad')
-    el.dispatchEvent(new ClipboardEvent('paste', { clipboardData }))
+    // Firefox constructs a fresh, empty clipboard for synthetic ClipboardEvent.
+    const paste = new Event('paste', { bubbles: true, cancelable: true })
+    Object.defineProperty(paste, 'clipboardData', { value: clipboardData })
+    el.dispatchEvent(paste)
   })
   expect(await grid.evaluate((el) => el.getRows().slice(0, 2))).toEqual([
     { id: 0, name: '<img>', hp: 35 },

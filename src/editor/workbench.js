@@ -1,4 +1,5 @@
 import { element, bounded } from '../core.js'
+import { msg } from '../standard/locale.js'
 import { resizeHandle } from '../standard/resize.js'
 
 // The main viewport owns the remaining space. Requested sizes survive a smaller window.
@@ -105,7 +106,7 @@ export function workbench({
     node.classList.add('morsWorkbenchPanel')
     node.dataset.side = k
     const grip = resizeHandle({
-      label: labels[k] ?? k,
+      label: labels[k] ?? msg(k + 'Panel'),
       vertical: k === 'bottom',
       read: () => actual[k],
       snapshot: () => requested[k],

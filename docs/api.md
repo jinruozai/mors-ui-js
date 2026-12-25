@@ -256,5 +256,75 @@ document.body.append(form)
 - `propertyField` 按 `kind` 分派控件。复合字段可用 `array / dict / struct / flags / curve / gradient / anchor / path / filePath / code / resource`，领域控件可以使用 `custom` 和 `render`。未指定 `path` 时按点号拆分 `key`，含点号的原始键传 `path: [key]`。
 - `fileBrowser` 复用 `collectionBrowser`，使用 `entries`、`setEntries`、`setFilter` 和 `onOpen` 接入项目。`resourceField` 支持路径拖入和 `accept` 过滤。`filePathInput` 的 `preview` 可返回 `{ node, dispose }`，换图时释放前一份资源，永久卸载时调用 `destroy()`。
 - `dataGrid` 双击、Enter 或 F2 编辑，Esc 取消，按 Shift 扩选。复制和粘贴用制表符及换行分隔。列可配置 `readOnly` 和 `parse`，解析返回 undefined 会跳过该格。一次粘贴触发一次 `onCommit(rows, edits)`，每项包含 `row, key, previous, value`。卸载时调用 `destroy()`。
-- `dockLayout` 用 `getLayout()` 和 `setLayout(snapshot)` 保存、恢复双区布局。面板 ID 需唯一且匹配。`changeReview` 只把勾选的变更交给 `onApply`。
+- `dockLayout` 用 `getLayout()` 和 `setLayout(snapshot)` 保存、恢复分区树与浮窗布局。面板 ID 需唯一且匹配。`changeReview` 只把勾选的变更交给 `onApply`。
 - [旧版入口对照](./coverage.md)列出 59 个用途对应的公开接口。[数据编辑器](../examples/sheet.js)演示组合控件和应用历史如何协作。
+
+## 多点曲线与停靠布局
+
+[曲线工作台](../examples/design.html) 用同一份点数据驱动剖线和立面。换成三维视口时，宿主继续接收这些点，自行计算曲面和采样精度。
+
+```js
+import { curveEditor, curvePath, dockLayout } from 'mors-ui-js/editor'
+import 'mors-ui-js/style.css'
+
+const preview = document.createElement('pre')
+const points = [
+  { x: 0, y: 0.8, segment: 'bezier', out: [0.2, -0.3] },
+  { x: 0.6, y: 0.3, in: [-0.2, 0], segment: 'line' },
+  { x: 1, y: 0.45 },
+]
+function draw(value) {
+  preview.textContent = curvePath(value, (x, y) => [x * 100, (1 - y) * 100])
+}
+const curve = curveEditor({ value: points, grid: 0.05, snap: true, onChange: draw })
+draw(points)
+const dock = dockLayout({
+  panes: [
+    { id: 'profile', label: '剖面', content: curve },
+    { id: 'preview', label: '预览', side: 1, content: preview },
+  ],
+})
+document.body.append(dock)
+```
+
+### 曲线
+
+- 只需编辑固定起止点的缓动函数时使用 `curveInput`。任意多点路径使用 `curveEditor`，检查器里的字段类型为 `kind: 'curveEditor'`。
+- 至少两个点，顺序就是路径顺序，允许折返。每个点的 `segment` 控制通向下一点的线段，可取 `line`（默认）、`step`（先横后竖）、`bezier`。相对向量 `out`、`in` 分别从起点、终点指向三次贝塞尔控制柄。缺省控制柄沿水平方向取两点横向间距的三分之一。
+- `xMin/xMax/yMin/yMax` 默认范围为 0 至 1，Y 轴向上，锚点和控制柄都需要位于范围内。圆点选锚点，菱形选切线，坐标栏显示当前选中位置的绝对值。两侧均为贝塞尔段时，`linked` 允许拖动一侧并镜像另一侧。边界处限制柄长。
+- 加号或 Insert 在当前段中点分割，选中末点时分割最后一段。双击画布在当前段自由插入。Delete 或垃圾桶按钮删除选中点。方向键按 `step` 微调，Shift 加速十倍。开启 `snap` 时以最小值为原点，按 `grid` 吸附，Alt 临时关闭。直接输入坐标可精确定位。
+- `getSelection()` 读取点下标，`selectPoint(index)` 切换到该点。`getOptions()` 读取吸附和联动开关。`onChange` 更新预览，Esc 取消时回传初值，`onCommit` 适合写历史。`curvePath(points, map?)` 返回 SVG 路径数据。
+- `--mors-curve-height` 控制绘图区高度。切换选区可调用 `setValue`，永久移除时调用 `destroy()`。
+
+### 停靠
+
+- `workbench` 保留固定的主视口与边栏。`dockLayout` 支持递归分区。拖标签到目标区边缘拆分，拖到中央合并。同组拖动标签可排序。右上角菜单支持键盘操作、排序、合并、拆分和浮动。
+- 浮窗位于当前 Dock 容器内，至少保留一个停靠面板。拖动标题栏移动，拖到标签栏停靠，右下角调整宽高。聚焦标题或缩放柄后可用方向键，Shift 加速。Esc 取消拖动。浮窗上的停靠菜单可指定目标组。
+- `move(id, targetId, where)` 通过目标组内任一面板 ID 寻址。`where` 取 `left/right/top/bottom/center`，默认居中合并。`floatPane(id, { x, y, width, height })` 使用相对工作区的像素坐标。通过 `--mors-dock-height` 设置工作区高度。
+- `getLayout()` 和 `onChange` 现在输出树形 `DockState`。分支的 `axis` 为 `x` 或 `y`，`ratio` 是前区百分比，范围 12 到 88。叶子的 `tabs` 按顺序保存面板 ID。浮窗从底到顶排序。内容节点由宿主持有，布局只存 ID 和位置。
+- 旧的 `side`、`vertical`、`move(id, 0 | 1)` 仍可用。构造参数 `layout` 与 `setLayout()` 同时接受新格式与旧双栏 `DockPair`。直接读取旧 `groups` 的调用方需改为遍历 `root`。恢复前检查面板 ID 完整且不重复，非法快照会抛错并保留当前布局。销毁 Dock 后，宿主仍负责释放自己传入的内容节点。
+
+```js
+dock.setLayout({
+  root: {
+    axis: 'x',
+    ratio: 38,
+    first: { tabs: ['profile'], active: 'profile' },
+    second: { tabs: ['preview'], active: 'preview' },
+  },
+  floating: [],
+})
+```
+
+## 主题与语言
+
+```js
+import { setTheme, setLocale, getLocale } from 'mors-ui-js/standard'
+setTheme(document.documentElement, 'jade', { '--mors-accent': '#91eed4' })
+setLocale('en-US', { snap: 'Snap to grid' })
+console.log(getLocale())
+```
+
+主题支持 `violet`（默认暮紫）、`jade`（松青）和 `contrast`（高对比）。也可直接设置 `data-mors-theme`。局部容器可以独立换肤。使用 `setTheme` 时传入的变量覆盖会在下次调用时清理，原有内联值会恢复。常用变量见 [theme.css](../src/standard/theme.css)。锚定浮层继承最近的局部主题，`confirmAction({ anchor, ... })` 可使用触发按钮的主题并在关闭后恢复焦点。
+
+语言按当前模块实例统一配置，默认中文。`en` 和 `en-*` 使用英文，其余回退中文。第二个参数可覆盖 `MessageKey` 中的文案。创建组件前设置语言。切换语言时保存宿主数据，取消编辑并释放旧视图，按新语言重新挂载。示例保留了布局、曲线、当前点、联动和吸附设置。业务标题及数值单位由宿主翻译。

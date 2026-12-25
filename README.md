@@ -22,6 +22,8 @@ npm run dev
 
 [建筑立面示例](http://127.0.0.1:4173/examples/architecture.html) 把场景树、检查器、视口和工作区接在同一份文档上。按住 ⌘ 或 Ctrl 单击西厢和正厅，修改 X，再试试撤销。可查看[宿主代码](examples/architecture.js)和[库的职责边界](docs/architecture.md)。
 
+[曲线工作台](http://127.0.0.1:4173/examples/design.html) 可以拖动屋面控制点、更换轮廓、浮动面板、切换主题和中英文。查看[工作台截图](./docs/design.png)和[曲线与布局接入](docs/api.md#多点曲线与停靠布局)。
+
 ## 组件画廊
 
 [基础 UI 组件](http://127.0.0.1:4173/examples/studio.html)按标准、游戏和编辑器分类。卡片右上角的函数名直达用法和示例代码。切换到[组合预览](http://127.0.0.1:4173/examples/studio.html#editor)，可以体验完整界面，再切回原来的分类。
@@ -75,7 +77,7 @@ volume.setValue(80) // 外部同步，不重复触发回调
 | --------------------- | ----------------------------------------------------------------------------- | ------------------------------------- |
 | `mors-ui-js/standard` | 57 个标准组件，覆盖输入、复合字段、树、列表、表格、布局、浮层和反馈           | [类型声明](./src/standard/index.d.ts) |
 | `mors-ui-js/game`     | 5 个游戏组件，包括透镜标签、摇杆、技能冷却、状态条、滑动确认                  | [类型声明](./src/game/index.d.ts)     |
-| `mors-ui-js/editor`   | 32 个编辑器组件，覆盖场景、文件、属性、日志、动画、节点图、数据网格和停靠布局 | [类型声明](./src/editor/index.d.ts)   |
+| `mors-ui-js/editor`   | 33 个编辑器组件，覆盖场景、文件、属性、日志、动画、节点图、数据网格和停靠布局 | [类型声明](./src/editor/index.d.ts)   |
 
 根入口导出标准组件和 `standard`、`game`、`editor` 三个命名空间。整套样式用 `mors-ui-js/style.css`。分开加载时，先加载 `standard.css`，再按需加载 `game.css` 或 `editor.css`。所有组件都可通过 CSS 自定义属性调整视觉参数。
 
@@ -123,9 +125,9 @@ document.body.append(stack([filter, scene]))
 
 | 本地页面                                                                                                                                                                                         | 适合查看                                                                                                                                                                                                                                                              |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [文档](http://127.0.0.1:4173/)                                                                                                                                                                   | 94 个可交互的组件示例、代码复制和参数类型                                                                                                                                                                                                                             |
+| [文档](http://127.0.0.1:4173/)                                                                                                                                                                   | 95 个可交互的组件示例、代码复制和参数类型                                                                                                                                                                                                                             |
 | [声音设置](http://127.0.0.1:4173/examples/settings.html)                                                                                                                                         | 独立使用标准控件，处理草稿、取消和应用                                                                                                                                                                                                                                |
-| [基础 UI 组件](http://127.0.0.1:4173/examples/studio.html)                                                                                                                                       | 94 个组件，按[标准](http://127.0.0.1:4173/examples/studio.html#standard)、[游戏](http://127.0.0.1:4173/examples/studio.html#game)和[编辑器](http://127.0.0.1:4173/examples/studio.html#editor-components)筛选。样式变体与扩展示例单列，点击卡片右上角的函数名打开用法 |
+| [基础 UI 组件](http://127.0.0.1:4173/examples/studio.html)                                                                                                                                       | 95 个组件，按[标准](http://127.0.0.1:4173/examples/studio.html#standard)、[游戏](http://127.0.0.1:4173/examples/studio.html#game)和[编辑器](http://127.0.0.1:4173/examples/studio.html#editor-components)筛选。样式变体与扩展示例单列，点击卡片右上角的函数名打开用法 |
 | [组合预览](http://127.0.0.1:4173/examples/studio.html#editor)                                                                                                                                    | Mors 编辑器、[星屿巡游](http://127.0.0.1:4173/examples/studio.html#expedition)和[声音设置](http://127.0.0.1:4173/examples/studio.html#settings)。点击左上角 MORS 菜单可切换预览或返回组件库                                                                           |
 | [场景编辑](http://127.0.0.1:4173/examples/studio.html#editor) · [动画时间轴](http://127.0.0.1:4173/examples/studio.html#animation) · [状态机](http://127.0.0.1:4173/examples/studio.html#states) | 示例工程中的撤销、关键帧编辑与状态转换                                                                                                                                                                                                                                |
 
@@ -166,14 +168,14 @@ document.body.append(view)
 
 - 控件保留柔和的玻璃边缘与短时反馈。通过 `--mors-accent`、`--mors-pane`、`--mors-s` 等变量调整主题。支持 `prefers-reduced-motion`。
 - 树默认在展开时创建子行。长列表和树可开启 `virtual: true`，配合固定的 `rowHeight` 使用。树还支持多选、异步加载和拖放。
-- 运行环境为现代浏览器，使用原生 DOM、Pointer Events、CSS `:has()` 和 `color-mix()`。引擎集成需要可用的 Web 视图。当前自动化测试覆盖 Chromium。
+- 运行环境为现代浏览器，使用原生 DOM、Pointer Events、CSS `:has()` 和 `color-mix()`。引擎集成需要可用的 Web 视图。整套浏览器测试运行于 Chromium、Firefox 和 WebKit。曲线工作台、设置与建筑立面示例包含 axe-core 自动扫描。
 - 文件树展示应用传入的数据。项目读写、资源解析、播放时钟和持久化由宿主负责。完整画廊中的特效和工程操作也包含示例专用代码。对外 API 以独立模块导出和类型声明为准。
 
 ## 开发
 
 ```sh
 npm ci
-npx playwright install chromium
+npx playwright install chromium firefox webkit
 npm test
 npm pack --dry-run
 ```

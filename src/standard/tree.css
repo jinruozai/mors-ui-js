@@ -50,7 +50,7 @@
   height: var(--unit);
   display: grid;
   place-items: center;
-  color: #a0a2bf;
+  color: var(--mors-dim);
 }
 .morsTwist .morsIcon {
   width: 14px;

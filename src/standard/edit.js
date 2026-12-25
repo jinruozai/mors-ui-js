@@ -143,7 +143,9 @@ export function bindNative(field, opt, read, paint) {
   field.addEventListener(
     'input',
     () => {
-      if (discarded && pointer) {
+      // Firefox can dispatch one more native input after pointerup. A new pointer,
+      // focus or keyboard gesture explicitly re-arms the slider.
+      if (discarded && field.type === 'range') {
         paint(initial)
         return
       }

@@ -1,3 +1,4 @@
+import { msg } from '../standard/locale.js'
 import { element, icon } from '../core.js'
 import { button, tree, toolbar } from '../standard/index.js'
 
@@ -5,7 +6,7 @@ import { button, tree, toolbar } from '../standard/index.js'
 export function fileTree(opt) {
   return tree({
     size: 'compact',
-    label: 'Files',
+    label: msg('files'),
     renderIcon: (item) => item.icon ?? (item.children ? 'folder' : 'file'),
     ...opt,
   })
@@ -17,7 +18,7 @@ export function sceneTree(opt) {
   }
   const el = tree({
     size: 'compact',
-    label: 'Scene',
+    label: msg('scene'),
     renderIcon: (item) => item.icon ?? (item.children ? 'layers' : 'cube'),
     renderAction(item) {
       if (item.selectable === false || item.hideAction) return null
@@ -40,7 +41,8 @@ export function sceneTree(opt) {
   })
   function paint(action, label, shown) {
     action.dataset.shown = String(shown)
-    const text = opt.visibilityLabel?.(label, shown) ?? (shown ? 'Hide ' : 'Show ') + label
+    const text =
+      opt.visibilityLabel?.(label, shown) ?? (shown ? msg('hideName') : msg('showName')) + label
     action.setAttribute('aria-label', text)
     action.title = text
     action.replaceChildren(icon(shown ? 'eye' : 'eyeOff'))
@@ -63,8 +65,8 @@ export function sceneTree(opt) {
 export function consolePanel({
   limit = 500,
   levels = ['info', 'warn', 'error'],
-  clearLabel = 'Clear',
-  label = 'Output',
+  clearLabel = msg('clear'),
+  label = msg('output'),
   host,
   output,
   filters,

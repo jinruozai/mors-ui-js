@@ -1,3 +1,4 @@
+import { msg } from '../standard/locale.js'
 import { graphCanvas } from './graph.js'
 import { portsFor } from './graph-parts.js'
 
@@ -8,8 +9,13 @@ function compile(data, mode) {
     ports: portsFor({
       ...n,
       ports: n.ports ?? [
-        { id: 'in', direction: 'in', label: '输入', side: mode === 'behavior' ? 'top' : 'left' },
-        { id: 'out', direction: 'out', label: '输出', side: mode === 'behavior' ? 'bottom' : 'right' },
+        { id: 'in', direction: 'in', label: msg('in'), side: mode === 'behavior' ? 'top' : 'left' },
+        {
+          id: 'out',
+          direction: 'out',
+          label: msg('out'),
+          side: mode === 'behavior' ? 'bottom' : 'right',
+        },
       ],
     }),
   }))

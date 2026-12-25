@@ -1,3 +1,4 @@
+import { msg } from './locale.js'
 import { resizeHandle } from './resize.js'
 import { element, layout, bounded } from '../core.js'
 import { button } from './controls.js'
@@ -148,7 +149,7 @@ export function tabs({
         iconOnly: true,
         icon: 'close',
         tone: 'quiet',
-        label: '关闭 ' + item.label,
+        label: msg('closeName') + item.label,
         disabled: tab.disabled,
         onClick: () => close(item.value),
       })
@@ -209,7 +210,7 @@ export function tabs({
     addButton = button({
       size: 'compact',
       icon: 'add',
-      label: '添加标签',
+      label: msg('addTab'),
       iconOnly: true,
       disabled,
       tone: 'quiet',
@@ -247,7 +248,7 @@ export function tabs({
 export function split(
   first,
   second,
-  { label = 'Resize', vertical = false, value = 50, min = 12, max = 88, onChange, onCommit } = {},
+  { label = msg('resize'), vertical = false, value = 50, min = 12, max = 88, onChange, onCommit } = {},
 ) {
   const el = element('div', 'morsSplit' + (vertical ? ' vertical' : ''))
   const initial = bounded(value, min, max)
@@ -283,7 +284,7 @@ export function split(
     destroy: grip.cancelEdit,
   })
 }
-export function dialog({ label, content, actions = [], closeLabel = 'Close', onClose }) {
+export function dialog({ label, content, actions = [], closeLabel = msg('close'), onClose }) {
   const el = element('dialog', 'morsDialog')
   el.setAttribute('aria-label', label)
   const title = element('strong')
@@ -303,7 +304,7 @@ export function dialog({ label, content, actions = [], closeLabel = 'Close', onC
 }
 
 // Only the explicit accept action confirms. Escape and the title bar close cancel.
-export function confirmAction({ message, accept, cancel, destructive = false }) {
+export function confirmAction({ message, accept, cancel, destructive = false, anchor }) {
   return new Promise((resolve) => {
     const back = button({ label: cancel, tone: 'secondary', onClick: () => el.close() })
     back.autofocus = true
@@ -322,8 +323,10 @@ export function confirmAction({ message, accept, cancel, destructive = false }) 
         resolve(value === 'confirm')
       },
     })
-    document.body.append(el)
+    const host = anchor?.closest('dialog[open],[data-mors-root],[data-mors-theme]')
+    ;(host && host !== document.documentElement ? host : document.body).append(el)
     try {
+      anchor?.focus({ preventScroll: true })
       el.showModal()
     } catch (error) {
       el.remove()

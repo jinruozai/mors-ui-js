@@ -23,10 +23,10 @@ export function popover({
   el.append(content)
   const owner = anchor.closest('dialog[open],.morsFloat')
   const parent =
-    (el.showPopover && anchor.closest('dialog[open],.morsFloat,[data-mors-root]')) ||
+    (el.showPopover && anchor.closest('dialog[open],.morsFloat,[data-mors-root],[data-mors-theme]')) ||
     owner ||
     document.body
-  parent.append(el)
+  ;(parent === document.documentElement ? document.body : parent).append(el)
   layers.push(el)
   let frame = 0
   function place() {

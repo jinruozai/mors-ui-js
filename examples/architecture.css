@@ -23,7 +23,8 @@ footer {
   background: var(--mors-pane);
   border-block: 1px solid var(--mors-line);
 }
-header strong {
+header h1 {
+  margin: 0;
   font-size: 17px;
   letter-spacing: 0.12em;
 }

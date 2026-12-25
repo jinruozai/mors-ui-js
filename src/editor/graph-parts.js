@@ -1,3 +1,4 @@
+import { msg } from '../standard/locale.js'
 import { element, svgNS, bounded, dragSession } from '../core.js'
 import { button } from '../standard/controls.js'
 
@@ -83,8 +84,8 @@ export function graphPort({
 
 export function portsFor(node) {
   const ports = node.ports ?? [
-    { id: 'in', direction: 'in', label: '输入' },
-    { id: 'out', direction: 'out', label: '输出' },
+    { id: 'in', direction: 'in', label: msg('in') },
+    { id: 'out', direction: 'out', label: msg('out') },
   ]
   const sides = ports.map((p) => p.side ?? (p.direction === 'out' ? 'right' : 'left'))
   const counts = {},
@@ -170,7 +171,7 @@ export function graphSelection({ value = [] } = {}) {
 }
 
 // One raster layer for the document, one movable outline for the camera.
-export function graphMinimap({ label = '导航图', onNavigate } = {}) {
+export function graphMinimap({ label = msg('map'), onNavigate } = {}) {
   const el = element('div', 'morsGraphMap'),
     canvas = element('canvas'),
     windowRect = element('i')

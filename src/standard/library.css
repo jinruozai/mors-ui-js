@@ -77,7 +77,7 @@
 }
 .morsKbd {
   color: var(--mors-dim);
-  background: #161723;
+  background: var(--mors-raised);
   box-shadow:
     inset 0 0 0 1px var(--mors-line),
     inset 0 -3px #bbbbff0e;
@@ -206,7 +206,6 @@
 /* The edge lives on the border box so it stays put when a long panel scrolls. */
 .morsDialog,
 .morsFloat {
-  --mors-pane: #171725;
   border: 1px solid transparent;
   background:
     radial-gradient(ellipse at 32% 0, #b0a7eb1c, transparent 66%) padding-box,
@@ -304,7 +303,7 @@
 }
 .morsMenu .morsButton.current {
   background: #bdb4ff1a;
-  color: #f6f3ff;
+  color: var(--mors-ink);
 }
 .morsMenu .morsKbd,
 .morsMenu .morsIcon:last-child,
@@ -317,7 +316,7 @@
 }
 .morsChoiceMenu > .morsIcon:last-child {
   width: 16px;
-  color: #c0bce0;
+  color: var(--mors-dim);
 }
 dialog.morsDrawer {
   position: fixed;
@@ -414,7 +413,7 @@ dialog.morsDrawer[data-side='left'] {
 .morsTable th {
   position: sticky;
   top: 0;
-  background: #1a1b26;
+  background: var(--mors-raised);
   font-weight: 500;
   color: var(--mors-dim);
 }

@@ -1,3 +1,4 @@
+import { msg } from '../standard/locale.js'
 import { element, icon, bounded } from '../core.js'
 import { graphCanvas } from './graph.js'
 import { stateNode } from './graph-parts.js'
@@ -14,7 +15,7 @@ export function stateGraph(opt) {
     bar
   let layout = new Map()
   const canvas = graphCanvas({
-    label: opt.label || '状态图',
+    label: opt.label || msg('states'),
     controls: opt.controls,
     minimap: opt.minimap,
     readOnly: opt.readOnly,

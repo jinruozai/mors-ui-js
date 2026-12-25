@@ -176,3 +176,20 @@ editor
     ],
   })
   .destroy()
+standard.setTheme(document.body, 'jade', { '--mors-curve-height': '200px' })
+standard.setLocale('en', { snap: 'Snap to guides' })
+const profile = editor.curveEditor({
+  value: [
+    { x: 0, y: 0, segment: 'bezier', out: [0.2, 0.1] },
+    { x: 1, y: 1 },
+  ],
+  snap: true,
+  onEdit: (event) => console.log(event.phase),
+})
+profile.selectPoint(1)
+editor.curvePath(profile.getValue(), (x, y) => [x * 100, 100 - y * 100])
+const savedDock: editor.DockState = dock.getLayout()
+dock.move('tree', 'props', 'bottom')
+dock.floatPane('props', { x: 5 })
+dock.setLayout(savedDock)
+editor.propertyField({ label: 'Profile', kind: 'curveEditor', value: profile.getValue() })

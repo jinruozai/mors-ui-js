@@ -1,3 +1,4 @@
+import { msg } from '../standard/locale.js'
 import { element, dragSession, bounded } from '../core.js'
 import { button } from '../standard/controls.js'
 import { toolbar } from '../standard/composition.js'
@@ -11,7 +12,7 @@ export function zoomAt(camera, zoom, x, y) {
 export function viewport({
   content,
   host = element('div'),
-  label = '场景视口',
+  label = msg('viewport'),
   minZoom = 0.5,
   maxZoom = 3,
   controls = true,
@@ -60,16 +61,16 @@ export function viewport({
         size: 'compact',
         onClick: () => zoomBy(factor),
       })
-    less = tool('缩小场景', 'minus', 1 / 1.2)
-    more = tool('放大场景', 'add', 1.2)
+    less = tool(msg('sceneOut'), 'minus', 1 / 1.2)
+    more = tool(msg('sceneIn'), 'add', 1.2)
     readout = button({
       label: '100%',
-      title: '重置视图',
+      title: msg('resetView'),
       tone: 'quiet',
       size: 'compact',
       onClick: reset,
     })
-    bar = toolbar([less, readout, more], { label: '视口缩放', gap: 0 })
+    bar = toolbar([less, readout, more], { label: msg('viewZoom'), gap: 0 })
     bar.classList.add('morsViewportTools')
     ;(controls === true ? host : controls).append(bar)
   }

@@ -1,3 +1,4 @@
+import { msg } from '../standard/locale.js'
 import { element, size, icon } from '../core.js'
 export function slide(opt = {}) {
   const el = size(element('button', 'morsSlide' + (opt.tone === 'danger' ? ' danger' : '')), opt)
@@ -5,7 +6,7 @@ export function slide(opt = {}) {
   const orb = element('span', 'morsOrb'),
     prompt = element('span', 'morsPrompt'),
     trail = element('span', 'morsTrail')
-  const idle = opt.label || '滑动确认'
+  const idle = opt.label || msg('slide')
   prompt.textContent = idle
   orb.append(icon(opt.icon || 'right'))
   el.append(trail, prompt, orb)
@@ -29,7 +30,7 @@ export function slide(opt = {}) {
     settled = true
     el.classList.add('complete')
     el.style.setProperty('--pos', 1)
-    prompt.textContent = opt.done || '已确认'
+    prompt.textContent = opt.done || msg('done')
     orb.replaceChildren(icon('check'))
     setTimeout(reset, 1100)
     opt.onConfirm?.(el)

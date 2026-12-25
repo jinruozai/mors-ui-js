@@ -1,3 +1,4 @@
+import { msg } from './locale.js'
 import { element, icon } from '../core.js'
 import { button, input } from './controls.js'
 import { dialog } from './composition.js'
@@ -50,8 +51,8 @@ export function menu({
   items,
   onSelect,
   search = false,
-  placeholder = '搜索',
-  empty = '没有匹配项',
+  placeholder = msg('search'),
+  empty = msg('noMatches'),
   ...opt
 }) {
   const body = element('div', 'morsMenu'),
@@ -100,6 +101,9 @@ export function menu({
         const pos = buttons.push(b) - 1
         if (item.checked) checked = pos
         b.addEventListener('pointerenter', () => highlight(pos, false))
+        b.addEventListener('focus', () => {
+          if (active !== pos) highlight(pos, false)
+        })
       }
       list.append(b)
     }
@@ -120,7 +124,7 @@ export function menu({
       highlight(i, !field)
     } else if (e.key === 'Enter') {
       e.preventDefault()
-      buttons[active]?.click()
+      ;(buttons.includes(e.target) ? e.target : buttons[active])?.click()
     } else if (e.key === 'Tab') box.close()
   })
   paint()
@@ -196,7 +200,7 @@ export function choiceMenu(opt) {
     const current = items.find((item) => Object.is(item.value, v))
     b.replaceChildren()
     if (current?.icon) b.append(icon(current.icon))
-    b.append(current?.label ?? opt.placeholder ?? '选择', icon('down'))
+    b.append(current?.label ?? opt.placeholder ?? msg('choose'), icon('down'))
   }
   setValue(value)
   return Object.assign(b, {

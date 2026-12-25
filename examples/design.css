@@ -1,0 +1,120 @@
+body {
+  margin: auto;
+  max-width: 1620px;
+  background: var(--mors-well);
+  color: var(--mors-ink);
+  font: 14px/1.6 var(--mors-font);
+  padding: 0 20px 18px;
+}
+header,
+nav,
+h1,
+.legend,
+.stats {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+header,
+.legend {
+  justify-content: space-between;
+}
+header {
+  padding: 18px 0;
+}
+nav select.morsField {
+  width: auto;
+}
+h1 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+h1 svg {
+  height: 32px;
+  fill: none;
+  stroke: var(--mors-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+main {
+  --mors-dock-height: max(670px, calc(100dvh - 92px));
+  --mors-curve-height: clamp(180px, 29vh, 360px);
+}
+.preview {
+  height: 100%;
+  min-height: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.stage {
+  width: 100%;
+  flex: auto;
+  height: 0;
+  min-height: 235px;
+  background: radial-gradient(ellipse at 55% 55%, #353c58, #171c31 83%);
+  border-radius: 9px;
+}
+.legend {
+  color: var(--mors-dim);
+  font-variant-numeric: tabular-nums;
+}
+.legend strong {
+  font-size: 15px;
+  color: var(--mors-ink);
+}
+.stats {
+  gap: 18px;
+  flex-wrap: nowrap;
+}
+.stats b {
+  color: var(--mors-accent);
+  font-weight: 550;
+}
+.notes {
+  color: var(--mors-dim);
+  font-size: 14px;
+  line-height: 1.75;
+  padding: 0 7px;
+}
+.notes p {
+  margin: 6px 0 12px;
+}
+.notes b {
+  color: var(--mors-ink);
+}
+.tools {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+.tools .morsTree {
+  height: auto;
+}
+@media (max-width: 760px) {
+  body {
+    padding: 0 9px 12px;
+  }
+  header {
+    padding: 10px 0;
+  }
+  h1 {
+    font-size: 16px;
+  }
+  main {
+    --mors-dock-height: 900px;
+    --mors-curve-height: 180px;
+  }
+  .legend {
+    font-size: 12px;
+  }
+  .preview {
+    min-height: 249px;
+  }
+  .stage {
+    min-height: 174px;
+  }
+}

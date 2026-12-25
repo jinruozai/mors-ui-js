@@ -1,0 +1,101 @@
+:root,
+[data-mors-theme] {
+  --mors-control-edge: initial;
+  --mors-well: #0d0e16;
+  --mors-raised: #1b1c29;
+  --mors-field: #101118;
+  --mors-axis-x: #ff9fab;
+  --mors-axis-y: #80e5cc;
+  --mors-axis-z: #8ecbff;
+  --mors-axis-w: #e1b9ff;
+  --mors-mixed: #edc37e;
+  --mors-error: #ff9cae;
+  --mors-accent: #b5a7ff;
+  --mors-ink: #f2f1fa;
+  --mors-dim: #b4b4c6;
+  --mors-line: #cbccee25;
+  --mors-pane: #12131c;
+  --mors-s: 30px;
+  --mors-m: 40px;
+  --mors-l: 48px;
+  --mors-font: Inter, -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+  --mors-surface-edge: conic-gradient(
+    from 205deg,
+    #a794fe,
+    #96eeff 12%,
+    #7881a663 22%,
+    #b8bde04d 31%,
+    #ffdece 43%,
+    #f7afde 51%,
+    #988bff 61%,
+    #697bb95e 74%,
+    #9cbfff 89%,
+    #a794fe
+  );
+  --mors-rim: conic-gradient(
+    from 206deg,
+    #a498ed,
+    #93dcf8 15%,
+    #a0aedd50 29%,
+    #d0e5ff46 36%,
+    #ffe0c6 48%,
+    #edadd3 60%,
+    #9b97ec 74%,
+    #bac8ff57 88%,
+    #a498ed
+  );
+  --mors-blue: color-mix(in srgb, var(--mors-accent) 50%, #9cdeff);
+  --mors-focus: inset 0 0 12px #ada5ff12, 0 0 14px #9185ff25;
+  --mors-ease: cubic-bezier(0.2, 0.8, 0.25, 1);
+  --mors-feedback:
+    color 0.18s, background-color 0.22s, border-color 0.2s, box-shadow 0.22s, opacity 0.2s;
+}
+@media (pointer: coarse) {
+  :root,
+  [data-mors-theme] {
+    --mors-m: 44px;
+    --mors-l: 52px;
+  }
+}
+
+[data-mors-theme='jade'] {
+  --mors-accent: #78e3c3;
+  --mors-ink: #ecfbf7;
+  --mors-dim: #b0ccc7;
+  --mors-line: #99e5d438;
+  --mors-pane: #102326;
+  --mors-raised: #1c3538;
+  --mors-well: #08181c;
+  --mors-field: #0b1b1f;
+  --mors-rim: linear-gradient(130deg, #88ffe9, #53b4d766 30%, #95ccee55 70%, #beeaa9);
+  --mors-surface-edge: var(--mors-rim);
+  --mors-focus: 0 0 14px #80efda29;
+}
+[data-mors-theme='contrast'] {
+  --mors-control-edge: var(--mors-line);
+  --mors-accent: #ffe45b;
+  --mors-ink: #fff;
+  --mors-dim: #f0f0f0;
+  --mors-line: #a4a4a4;
+  --mors-pane: #090909;
+  --mors-raised: #181818;
+  --mors-well: #000;
+  --mors-field: #000;
+  --mors-mixed: #80eeff;
+  --mors-focus: 0 0 0 2px var(--mors-accent);
+  --mors-rim: linear-gradient(white, white);
+  --mors-surface-edge: var(--mors-rim);
+}
+[data-mors-theme] {
+  color-scheme: dark;
+}
+
+@media (forced-colors: active) {
+  :root,
+  [data-mors-theme] {
+    --mors-line: CanvasText;
+    --mors-accent: Highlight;
+    --mors-ink: CanvasText;
+    --mors-dim: CanvasText;
+  }
+}

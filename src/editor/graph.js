@@ -1,3 +1,4 @@
+import { msg } from '../standard/locale.js'
 import { zoomAt } from './viewport.js'
 import { element, svgNS, bounded, dragSession } from '../core.js'
 import { button } from '../standard/controls.js'
@@ -123,7 +124,7 @@ export function graphCanvas(opt = {}) {
   wires.setAttribute('class', 'morsGraphWires')
   root.tabIndex = 0
   root.setAttribute('role', 'group')
-  root.setAttribute('aria-label', opt.label || '节点画布')
+  root.setAttribute('aria-label', opt.label || msg('graph'))
   if (opt.height) root.style.height = opt.height + 'px'
   const selection = opt.selection ?? graphSelection()
   world.append(wires, layer, selection)
@@ -192,14 +193,14 @@ export function graphCanvas(opt = {}) {
       button({ label, icon, onClick, tone: 'quiet', size: 'compact', iconOnly: true })
     const bar = toolbar(
       [
-        action('缩小', 'minus', () => zoomBy(0.8)),
+        action(msg('zoomOut'), 'minus', () => zoomBy(0.8)),
         zoomText,
-        action('放大', 'add', () => zoomBy(1.25)),
-        action('适应画布', 'fit', fit),
+        action(msg('zoomIn'), 'add', () => zoomBy(1.25)),
+        action(msg('fit'), 'fit', fit),
         button({
           icon: 'map',
           iconOnly: true,
-          label: '小地图',
+          label: msg('mini'),
           tone: 'quiet',
           size: 'compact',
           pressed: !!opt.minimap,
@@ -209,7 +210,7 @@ export function graphCanvas(opt = {}) {
           },
         }),
       ],
-      { label: '画布视图', gap: 1 },
+      { label: msg('canvas'), gap: 1 },
     )
     bar.classList.add('morsGraphTools')
     root.append(bar)

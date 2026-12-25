@@ -1,3 +1,4 @@
+import { msg } from './locale.js'
 import { axisOptions, bindNative, editSession, updateVector } from './edit.js'
 import {
   icon,
@@ -155,7 +156,7 @@ function slider(opt = {}) {
   const numeric = numberInput({
     size: 'compact',
     inline: !opt.boxed,
-    label: (opt.label || '数值') + ' · 数值',
+    label: (opt.label || msg('number')) + msg('numericSuffix'),
     dragLabel: label,
     disabled: opt.disabled,
     value: control.valueAsNumber,
@@ -372,7 +373,7 @@ function bindNumber(field, opt = {}) {
   }
   if (host !== field) field.classList.remove('morsField', 'compact', 'large')
   field.step = 'any'
-  host.title = opt.hint || opt.title || '左右拖动调节 · Shift ×10 · Ctrl / ⌘ ×0.1 · 单击输入 · Esc 取消'
+  host.title = opt.hint || opt.title || msg('scrub')
   let initial = read(),
     stop = null,
     discard = false
@@ -593,7 +594,7 @@ function numberInput(opt = {}) {
   const field = input({
     type: 'number',
     scrub: false,
-    label: opt.label || opt.axis || '数值',
+    label: opt.label || opt.axis || msg('number'),
     min: opt.min,
     max: opt.max,
     value: opt.value ?? 0,
@@ -647,7 +648,7 @@ function vectorInput(opt = {}) {
       const mixed = !!flags[i]
       if (control.hasAttribute('data-mixed') === mixed) return
       control.toggleAttribute('data-mixed', mixed)
-      if (mixed) inputs[i].setAttribute('aria-description', '多值')
+      if (mixed) inputs[i].setAttribute('aria-description', msg('mixed'))
       else inputs[i].removeAttribute('aria-description')
     })
   }
@@ -665,7 +666,7 @@ function vectorInput(opt = {}) {
   if (opt.linked !== undefined)
     row.append(
       button({
-        label: '等比联动',
+        label: msg('link'),
         icon: 'link',
         iconOnly: true,
         pressed: linked,
@@ -699,7 +700,7 @@ function rangeSlider(opt = {}) {
     fill = element('div', 'morsBand')
   const numbers = values.map((value, i) =>
     numberInput({
-      label: (opt.label || '范围') + (i ? '上限' : '下限'),
+      label: (opt.label || msg('range')) + (i ? msg('upper') : msg('lower')),
       size: 'compact',
       inline: true,
       min,
@@ -719,7 +720,7 @@ function rangeSlider(opt = {}) {
   const knobs = values.map((v, i) => {
     const knob = size(element('button', 'morsKnob'), {
       disabled: opt.disabled,
-      label: (opt.label || '范围') + (i ? '上限' : '下限'),
+      label: (opt.label || msg('range')) + (i ? msg('upper') : msg('lower')),
     })
     knob.type = 'button'
     knob.setAttribute('role', 'slider')
@@ -813,8 +814,8 @@ function rangeSlider(opt = {}) {
 function tagInput(opt = {}) {
   const tags = [...new Set(opt.value || [])],
     box = size(element('div', 'morsField morsTags'), opt)
-  const field = size(element('input'), { label: opt.label || '添加标签', disabled: opt.disabled })
-  field.placeholder = opt.placeholder || '添加标签'
+  const field = size(element('input'), { label: opt.label || msg('addTag'), disabled: opt.disabled })
+  field.placeholder = opt.placeholder || msg('addTag')
   field.maxLength = opt.maxLength || 32
   const list = element('span', 'morsChips')
   box.append(list, field)
@@ -825,7 +826,7 @@ function tagInput(opt = {}) {
         chip.append(
           text,
           button({
-            label: '移除 ' + text,
+            label: msg('removeName') + text,
             icon: 'close',
             iconOnly: true,
             tone: 'quiet',
@@ -887,7 +888,7 @@ function tagInput(opt = {}) {
 }
 function combobox(opt = {}) {
   const host = size(element('div', 'morsField morsCombo'), opt),
-    field = size(element('input'), { label: opt.label || '搜索选项', disabled: opt.disabled })
+    field = size(element('input'), { label: opt.label || msg('options'), disabled: opt.disabled })
   const normalize = (options) =>
     options.map((item) => (typeof item === 'string' ? { label: item, value: item } : item))
   let entries = normalize(opt.options || [])
@@ -914,7 +915,7 @@ function combobox(opt = {}) {
   }
   host.getValue = () => current?.value
   field.value = current?.label || ''
-  field.placeholder = opt.placeholder || '搜索选项'
+  field.placeholder = opt.placeholder || msg('options')
   field.autocomplete = 'off'
   list.id = 'mors-options-' + ++groupID
   list.setAttribute('role', 'listbox')
@@ -963,7 +964,7 @@ function combobox(opt = {}) {
         return el
       }),
     )
-    if (!items.length) list.textContent = opt.empty || '没有匹配项'
+    if (!items.length) list.textContent = opt.empty || msg('noMatches')
     if (!scope) {
       list.hidden = false
       scope = popover({

@@ -1,3 +1,5 @@
+import { curveEditor } from './curve.js'
+import { msg } from '../standard/locale.js'
 import { readPath, patch, resolve, sameValue } from './selection-edit.js'
 import { resourceField, filePathInput, codeInput } from './workspace.js'
 import { curveInput, gradientInput, anchorPicker } from './fields.js'
@@ -26,6 +28,7 @@ const factories = {
   filePath: filePathInput,
   code: codeInput,
   curve: curveInput,
+  curveEditor,
   gradient: gradientInput,
   anchor: anchorPicker,
   slider,
@@ -48,7 +51,7 @@ export function propertyField({ kind, label, render, ...opt }) {
     row.append(title, control)
   }
   row.classList.add('morsProperty')
-  if (['array', 'dict', 'struct', 'code', 'curve', 'gradient'].includes(kind))
+  if (['array', 'dict', 'struct', 'code', 'curve', 'curveEditor', 'gradient'].includes(kind))
     row.classList.add('wideProperty')
   if (typeof control.setValue !== 'function')
     throw new TypeError('Property control requires setValue: ' + label)
@@ -122,7 +125,7 @@ export function propertyForm({
         const wrap = element('div', 'morsPropertyWrap'),
           error = element('small'),
           hint = element('span')
-        hint.textContent = '多值'
+        hint.textContent = msg('mixed')
         hint.className = 'morsMixed'
         error.setAttribute('role', 'alert')
         const vector = spec.kind === 'vector'
@@ -140,8 +143,7 @@ export function propertyForm({
           for (const target of committed) {
             const base = read(target)
             const value = resolve(spec, base, next, control, event, first)
-            const message =
-              value === undefined ? '所选对象的字段结构不一致，请分别编辑' : validate?.(value, committed)
+            const message = value === undefined ? msg('mismatch') : validate?.(value, committed)
             if (message) {
               feedback(message)
               return
@@ -240,7 +242,7 @@ export function propertyForm({
           if (initial !== undefined)
             row.append(
               button({
-                label: '重置 ' + spec.label,
+                label: msg('resetName') + spec.label,
                 disabled: spec.disabled,
                 icon: 'reload',
                 iconOnly: true,

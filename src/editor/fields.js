@@ -1,9 +1,20 @@
+import { msg } from '../standard/locale.js'
 import { element, size, layout, cancelDrag, dragSession, svgNS, bounded, scaleFor } from '../core.js'
 import { button, numberInput } from '../standard/controls.js'
 import { colorInput } from '../standard/color.js'
 
 function anchorPicker(opt = {}) {
-  const labels = ['左上', '顶部居中', '右上', '左侧居中', '中心', '右侧居中', '左下', '底部居中', '右下']
+  const labels = [
+    msg('topLeft'),
+    msg('top'),
+    msg('topRight'),
+    msg('left'),
+    msg('center'),
+    msg('right'),
+    msg('bottomLeft'),
+    msg('bottom'),
+    msg('bottomRight'),
+  ]
   let selected = opt.value ?? 4
   const buttons = labels.map((label, i) => {
     const b = size(element('button'), { label, title: label, disabled: opt.disabled })
@@ -27,7 +38,7 @@ function anchorPicker(opt = {}) {
     })
     return b
   })
-  const el = layout('morsAnchors', buttons, { label: opt.label || '锚点' })
+  const el = layout('morsAnchors', buttons, { label: opt.label || msg('anchor') })
   return Object.assign(el, {
     getValue: () => selected,
     setValue(index) {
@@ -44,10 +55,10 @@ function curveInput(opt = {}) {
     dy = yMax - yMin
   if (!(dx > 0 && dy > 0)) throw new RangeError('Invalid curve range')
   const presets = opt.presets || {
-    线性: [0, 0, 1, 1],
-    缓入: [0.42, 0, 1, 1],
-    缓出: [0, 0, 0.58, 1],
-    平滑: [0.42, 0, 0.58, 1],
+    [msg('linear')]: [0, 0, 1, 1],
+    [msg('easeIn')]: [0.42, 0, 1, 1],
+    [msg('easeOut')]: [0, 0, 0.58, 1],
+    [msg('smooth')]: [0.42, 0, 0.58, 1],
   }
   let c = [...(opt.value || [0.36, 0.04, 0.65, 0.96])]
   const graph = element('div', 'morsGraph'),
@@ -63,7 +74,7 @@ function curveInput(opt = {}) {
   })
   const handles = [0, 2].map((j, i) => {
     const node = size(element('button', 'morsKnob morsPoint'), {
-      label: '控制点 ' + (i + 1),
+      label: msg('controlPoint') + (i + 1),
       disabled: opt.disabled,
     })
     node.type = 'button'
@@ -126,7 +137,7 @@ function curveInput(opt = {}) {
       handle.style.left = x + '%'
       handle.style.top = y + '%'
       handle.title = c.slice(i * 2, i * 2 + 2).join(', ')
-      handle.setAttribute('aria-label', '控制点 ' + (i + 1) + ' · ' + handle.title)
+      handle.setAttribute('aria-label', msg('controlPoint') + (i + 1) + ' · ' + handle.title)
       return x + ',' + y
     })
     const start = [(-100 * xMin) / dx, (100 * yMax) / dy].join(','),
@@ -150,7 +161,7 @@ function curveInput(opt = {}) {
   graph.append(svg, ...handles)
   paint()
   const control = layout('morsCurve', [graph, layout('stack', choices, { gap: 1 })], {
-    label: opt.label || '缓动曲线',
+    label: opt.label || msg('easing'),
     gap: 18,
   })
   const cancelEdit = () => handles.forEach(cancelDrag)
@@ -185,7 +196,7 @@ function gradientInput(opt = {}) {
   let active = stops[Math.floor(stops.length / 2)]
   const track = element('div', 'morsGradient'),
     picker = colorInput({
-      label: '色标颜色',
+      label: msg('stopColor'),
       alpha,
       disabled: opt.disabled,
       onChange(color) {
@@ -196,11 +207,11 @@ function gradientInput(opt = {}) {
       onCancel: opt.onCancel,
     })
   const settings = { tone: 'quiet', size: 'compact', iconOnly: true, disabled: opt.disabled }
-  const del = button({ ...settings, icon: 'remove', label: '删除色标', onClick: remove })
+  const del = button({ ...settings, icon: 'remove', label: msg('deleteStop'), onClick: remove })
   const plus = button({
     ...settings,
     icon: 'add',
-    label: '添加色标',
+    label: msg('addStop'),
     onClick: () => {
       const edges = [0, ...stops.map((s) => s.pos), 1]
       const gaps = edges.slice(1).map((p, i) => p - edges[i]),
@@ -209,7 +220,7 @@ function gradientInput(opt = {}) {
     },
   })
   const position = numberInput({
-    label: '色标位置',
+    label: msg('stopPosition'),
     min: 0,
     max: 100,
     suffix: '%',
@@ -333,7 +344,10 @@ function gradientInput(opt = {}) {
   })
   stops.forEach(mount)
   paint()
-  const el = layout('stack morsGradientInput', [track, row], { label: opt.label || '渐变', gap: 26 })
+  const el = layout('stack morsGradientInput', [track, row], {
+    label: opt.label || msg('gradient'),
+    gap: 26,
+  })
   return Object.assign(el, {
     cancelEdit() {
       for (const s of stops) cancelDrag(s.node)

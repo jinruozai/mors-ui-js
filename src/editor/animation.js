@@ -1,3 +1,4 @@
+import { msg } from '../standard/locale.js'
 import { button } from '../standard/controls.js'
 import { element, dragSession, bounded } from '../core.js'
 
@@ -59,7 +60,7 @@ export function timeline({
   tracks,
   value = 0,
   step = 0.01,
-  label = 'Timeline',
+  label = msg('timeline'),
   onChange,
   onKeyChange,
 }) {

@@ -6,7 +6,7 @@
   padding: 12px 18px 12px 12px;
   color: var(--mors-dim);
   font: 13px var(--mors-font);
-  background: #0d0e18;
+  background: var(--mors-well);
   border: 1px solid var(--mors-line);
   border-radius: 12px;
 }

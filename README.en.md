@@ -63,11 +63,13 @@ The root exports the standard controls plus `standard`, `game` and `editor` name
 
 See [the Mors editor](./examples/studio.js) for a shared selection model. Drag a number or axis horizontally, hold Shift for coarse adjustment, Ctrl or Command for precision, or press Escape to cancel. Programmatic `setValue` updates are silent. Trees support keyboard navigation, search, multi-selection, lazy branches and drag-and-drop. Use `virtual: true` for fixed-height rows in large trees and lists.
 
-This is a modern browser library. The host supplies file access, persistence and the playback clock. The [component gallery](http://127.0.0.1:4173/examples/studio.html) shows 94 components grouped by Standard (57), Game (5) and Editor (32), followed by styling and extension examples. The [Mors editor](http://127.0.0.1:4173/examples/studio.html#editor) combines the scene viewport, item table, timeline and state graph in a single [fixed workspace](./examples/workbench.js). The MORS menu in the top left returns to the gallery and also opens the [game UI](http://127.0.0.1:4173/examples/studio.html#expedition) and [sound settings](http://127.0.0.1:4173/examples/studio.html#settings).
+Try the [profile studio](http://127.0.0.1:4173/examples/design.html) to edit Bézier paths, split or float panels, and switch palettes and language. Dock snapshots now use a split tree with floating bounds. Both legacy and new snapshots can be loaded.
+
+This is a modern browser library. The host supplies file access, persistence and the playback clock. The [component gallery](http://127.0.0.1:4173/examples/studio.html) shows 95 components grouped by Standard (57), Game (5) and Editor (33), followed by styling and extension examples. The [Mors editor](http://127.0.0.1:4173/examples/studio.html#editor) combines the scene viewport, item table, timeline and state graph in a single [fixed workspace](./examples/workbench.js). The MORS menu in the top left returns to the gallery and also opens the [game UI](http://127.0.0.1:4173/examples/studio.html#expedition) and [sound settings](http://127.0.0.1:4173/examples/studio.html#settings).
 
 The [run controls](./examples/run-bar.js) in the 36px header preview the project or current clip using sample animation data. You can pause, restart, stop, use arrow keys in game input mode, switch cameras and run in a separate window. The language selector covers the header, project menu, main panel titles and search hints.
 
-Run `npm ci`, `npx playwright install chromium` and `npm test` for type checking and browser tests.
+Run `npm ci`, `npx playwright install chromium firefox webkit` and `npm test` for type checking and browser tests.
 
 ### Node editors
 

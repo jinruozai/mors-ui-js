@@ -1,6 +1,7 @@
-import { element, icon, bounded } from '../core.js'
+import { msg } from '../standard/locale.js'
+import { element, icon } from '../core.js'
 import { button, input, textarea, segment, row, stack } from '../standard/controls.js'
-import { split, tabs, toolbar } from '../standard/composition.js'
+import { toolbar } from '../standard/composition.js'
 import { badge, image } from '../standard/display.js'
 import { list, windowed } from '../standard/collection.js'
 import { pathInput } from '../standard/forms.js'
@@ -20,9 +21,9 @@ export function collectionBrowser(opt) {
     query = '',
     selected = opt.selected ?? []
   const empty = element('div', 'morsBrowserEmpty')
-  empty.textContent = opt.empty || '没有匹配项'
+  empty.textContent = opt.empty || msg('noMatches')
   const items = list({
-    label: opt.label || '资源',
+    label: opt.label || msg('resource'),
     items: [],
     multi: opt.multi,
     draggable: opt.draggable !== false,
@@ -57,18 +58,18 @@ export function collectionBrowser(opt) {
     empty.hidden = !!visible.length
   }
   const search = input({
-    label: '搜索资源',
+    label: msg('searchAssets'),
     size: 'compact',
     type: 'search',
-    placeholder: '搜索资源',
+    placeholder: msg('searchAssets'),
     onChange: setFilter,
   })
   const views = segment({
-    label: '视图',
+    label: msg('view'),
     value: mode,
     options: [
-      { label: '列表', value: 'list' },
-      { label: '网格', value: 'grid' },
+      { label: msg('list'), value: 'list' },
+      { label: msg('grid'), value: 'grid' },
     ],
     onChange: (v) => {
       mode = v
@@ -77,7 +78,7 @@ export function collectionBrowser(opt) {
     },
   })
   const sort = button({
-    label: '按大小排序',
+    label: msg('sortSize'),
     icon: 'down',
     size: 'compact',
     iconOnly: true,
@@ -88,7 +89,8 @@ export function collectionBrowser(opt) {
       paint()
     },
   })
-  if (opt.toolbar !== false) el.append(toolbar([search, views, sort], { label: '浏览工具', gap: 4 }))
+  if (opt.toolbar !== false)
+    el.append(toolbar([search, views, sort], { label: msg('browseTools'), gap: 4 }))
   items.ondblclick = (e) => {
     const line = e.target.closest('[data-index]')
     if (line && !visible[+line.dataset.index]?.disabled) opt.onOpen?.(visible[+line.dataset.index])
@@ -148,7 +150,7 @@ export function fileBrowser(opt) {
 export function resourceField({
   items,
   value,
-  label = '选择资源',
+  label = msg('selectAsset'),
   onChange,
   onCommit,
   renderPreview,
@@ -247,7 +249,7 @@ export function codeInput(opt = {}) {
       paint()
       opt.onChange?.(value, control, event)
     },
-    label: opt.label || '代码',
+    label: opt.label || msg('code'),
     value: opt.value,
     rows: opt.rows ?? 5,
     disabled: opt.disabled,
@@ -312,7 +314,7 @@ export function dataGrid({
   onChange,
   onCommit,
   onSelectionChange,
-  label = '数据网格',
+  label = msg('dataGrid'),
 }) {
   const el = element('div', 'morsDataGrid'),
     header = element('div'),
@@ -502,123 +504,10 @@ export function dataGrid({
   return Object.assign(el, { select, setRows, getRows: () => rows.slice(), destroy: win.destroy })
 }
 
-export function dockLayout({ panes, value = 40, vertical = false, onChange }) {
-  const el = element('div', 'morsDock')
-  let state = { groups: [[], []], active: [], ratio: bounded(value, 12, 88) }
-  const byId = new Map(panes.map((p) => [p.id, p]))
-  if (byId.size !== panes.length) throw new TypeError('Duplicate pane ID')
-  panes.forEach((p) => {
-    const side = p.side === 1 ? 1 : 0
-    state.groups[side].push(p.id)
-    state.active[side] ??= p.id
-  })
-  function snapshot() {
-    return structuredClone(state)
-  }
-  function publish() {
-    onChange?.(snapshot())
-  }
-  function move(id, side) {
-    if (!byId.has(id) || ![0, 1].includes(side)) return
-    state.groups = state.groups.map((group) => group.filter((key) => key !== id))
-    state.groups[side].push(id)
-    state.active[side] = id
-    paint()
-    publish()
-  }
-  function pane(side) {
-    const group = state.groups[side]
-    if (!group.includes(state.active[side])) state.active[side] = group[0]
-    const area = element('div', 'morsPane')
-    const transfer = button({
-      size: 'compact',
-      tone: 'quiet',
-      iconOnly: true,
-      icon: 'right',
-      label: side ? '移至左栏' : '移至右栏',
-      disabled: !group.length,
-      onClick: () => move(state.active[side], 1 - side),
-    })
-    const strip = tabs({
-      size: 'compact',
-      items: group.map((id) => ({
-        value: id,
-        label: byId.get(id).label,
-        content: byId.get(id).content,
-      })),
-      value: state.active[side],
-      onChange: (id) => {
-        state.active[side] = id
-        publish()
-      },
-      onReorder: (ids) => {
-        state.groups[side] = ids
-        publish()
-      },
-    })
-    area.ondragstart = (e) => {
-      const tab = e.target.closest('[data-tab]')
-      if (tab?.parentElement === strip.firstElementChild)
-        e.dataTransfer.setData('application/x-mors-pane', state.groups[side][+tab.dataset.tab])
-    }
-    area.ondragover = (e) => {
-      if (e.dataTransfer.types.includes('application/x-mors-pane')) e.preventDefault()
-    }
-    area.ondrop = (e) => {
-      const id = e.dataTransfer.getData('application/x-mors-pane')
-      if (id && !state.groups[side].includes(id)) move(id, side)
-    }
-    if (side) transfer.style.transform = 'rotate(180deg)'
-    area.append(strip, transfer)
-    return area
-  }
-  function cancelEdit() {
-    el.firstElementChild?.cancelEdit()
-  }
-  function paint() {
-    cancelEdit()
-    el.replaceChildren(
-      split(pane(0), pane(1), {
-        value: state.ratio,
-        vertical,
-        onChange: (v) => {
-          state.ratio = v
-        },
-        onCommit: publish,
-      }),
-    )
-  }
-  paint()
-  return Object.assign(el, {
-    move,
-    getLayout: snapshot,
-    cancelEdit,
-    destroy: cancelEdit,
-    setLayout(next) {
-      if (!Array.isArray(next?.groups) || !next.groups.every(Array.isArray))
-        throw new TypeError('Invalid dock layout')
-      const ids = next.groups.flat()
-      if (
-        !Array.isArray(next.active) ||
-        !Number.isFinite(next.ratio) ||
-        next.ratio < 12 ||
-        next.ratio > 88 ||
-        next.groups.length !== 2 ||
-        new Set(ids).size !== byId.size ||
-        ids.length !== byId.size ||
-        ids.some((id) => !byId.has(id))
-      )
-        throw new TypeError('Invalid dock layout')
-      cancelEdit()
-      state = structuredClone(next)
-      paint()
-    },
-  })
-}
 export function changeReview({ changes, onApply }) {
   const checked = new Set()
   const apply = button({
-    label: '应用',
+    label: msg('apply'),
     tone: 'primary',
     size: 'compact',
     disabled: true,

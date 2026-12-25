@@ -9,7 +9,7 @@
   border-radius: 12px;
   overflow: hidden;
   contain: layout paint;
-  background-color: #0f101c;
+  background-color: var(--mors-well);
   background-image: radial-gradient(circle, #373851 0.85px, transparent 1.1px);
   touch-action: none;
   user-select: none;
@@ -38,7 +38,7 @@
   box-sizing: border-box;
   pointer-events: auto;
   font: 13px/1.35 var(--mors-font);
-  color: #d9d9eb;
+  color: var(--mors-ink);
 }
 .morsGraphNodes > .morsGraphNode {
   position: absolute;
@@ -60,7 +60,7 @@
   cursor: grab;
   border: 0;
   border-radius: 12px;
-  background: #1d1e2e;
+  background: var(--mors-raised);
   color: inherit;
   font: inherit;
   touch-action: none;
@@ -211,7 +211,7 @@
   opacity: 0.9;
 }
 .morsGraphNode.selected:not(.active) > .morsStateNode {
-  background: #242434;
+  background: var(--mors-raised);
 }
 .morsGraphPort:enabled:is(:hover, :focus-visible, .target):before {
   transform: scale(1.35);

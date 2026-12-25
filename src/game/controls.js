@@ -1,3 +1,4 @@
+import { msg } from '../standard/locale.js'
 import { element, dragSession, icon, bounded, svgNS } from '../core.js'
 import { button } from '../standard/controls.js'
 
@@ -44,7 +45,7 @@ export function lensTabs({ label, items, value = items[0]?.value, onChange }) {
   return Object.assign(el, { setValue, getValue: () => value })
 }
 
-export function joystick({ label = 'Joystick', onChange, deadZone = 0.04 } = {}) {
+export function joystick({ label = msg('joystick'), onChange, deadZone = 0.04 } = {}) {
   const el = element('div', 'morsStick'),
     thumb = element('span')
   el.tabIndex = 0

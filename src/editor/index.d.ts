@@ -1,5 +1,6 @@
 import type {
   Child,
+  Edit,
   Editable,
   PathOptions,
   ArrayOptions,
@@ -76,6 +77,7 @@ export type PropertySpec = {
   | ({ kind: 'dict' } & NonNullable<Parameters<typeof dictInput<PropertyValue>>[0]>)
   | ({ kind: 'code' } & NonNullable<Parameters<typeof codeInput>[0]>)
   | ({ kind: 'curve' } & NonNullable<Parameters<typeof curveInput>[0]>)
+  | ({ kind: 'curveEditor' } & CurveEditorOptions)
   | ({ kind: 'gradient' } & NonNullable<Parameters<typeof gradientInput>[0]>)
   | ({ kind: 'anchor' } & NonNullable<Parameters<typeof anchorPicker>[0]>)
   | ({ kind: 'number'; dragMode?: 'absolute' | 'relative' } & NumericOptions)
@@ -270,23 +272,32 @@ export function dataGrid<T extends object>(opt: {
   select(row: number, col: number, extend?: boolean): void
   destroy(): void
 }
-export interface DockState {
+export interface DockPair {
   groups: [string[], string[]]
   active: (string | undefined)[]
   ratio: number
 }
+export type DockGroup = { tabs: string[]; active: string }
+export type DockNode = DockGroup | { axis: 'x' | 'y'; ratio: number; first: DockNode; second: DockNode }
+export type DockBounds = { x: number; y: number; width: number; height: number }
+export interface DockState {
+  root: DockNode
+  floating: (DockBounds & { id: string })[]
+}
 export function dockLayout(opt: {
   panes: { id: string; label: string; side?: 0 | 1; content: Child }[]
+  label?: string
   vertical?: boolean
   value?: number
+  layout?: DockState | DockPair
   onChange?: (value: DockState) => void
-}): HTMLDivElement & {
-  cancelEdit(): void
-  destroy(): void
-  move(id: string, side: 0 | 1): void
-  getLayout(): DockState
-  setLayout(layout: DockState): void
-}
+}): HTMLDivElement &
+  Editable & {
+    move(id: string, to: string | 0 | 1, where?: 'left' | 'right' | 'top' | 'bottom' | 'center'): void
+    floatPane(id: string, bounds?: Partial<DockBounds>): void
+    getLayout(): DockState
+    setLayout(layout: DockState | DockPair): void
+  }
 export function changeReview<T extends { label: string; before: unknown; after: unknown }>(opt: {
   changes: T[]
   onApply?: (changes: T[]) => void
@@ -361,3 +372,34 @@ export function viewport(options: {
   reset(): void
   destroy(): void
 }
+
+export type CurvePoint = {
+  x: number
+  y: number
+  segment?: 'line' | 'bezier' | 'step'
+  in?: [number, number]
+  out?: [number, number]
+}
+export interface CurveEditorOptions extends Continuous<CurvePoint[]> {
+  xMin?: number
+  xMax?: number
+  yMin?: number
+  yMax?: number
+  step?: number
+  grid?: number
+  snap?: boolean
+  linked?: boolean
+  onEdit?: (event: Edit<CurvePoint[]>) => void
+  onCancel?: () => void
+}
+export function curveEditor(options?: CurveEditorOptions): HTMLDivElement &
+  Editable &
+  ValueControl<CurvePoint[]> & {
+    getOptions(): { snap: boolean; linked: boolean }
+    getSelection(): number
+    selectPoint(index: number): void
+  }
+export function curvePath(
+  points: readonly CurvePoint[],
+  map?: (x: number, y: number) => [number, number],
+): string

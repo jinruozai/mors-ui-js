@@ -1,3 +1,4 @@
+import { msg } from './locale.js'
 import { element, size, layout, icon } from '../core.js'
 import { input, button, toggle, numberInput } from './controls.js'
 
@@ -35,12 +36,12 @@ export function fileInput(opt = {}) {
   picker.accept = opt.accept || ''
   picker.multiple = !!opt.multiple
   picker.disabled = !!opt.disabled
-  picker.setAttribute('aria-label', opt.label || '选择文件')
+  picker.setAttribute('aria-label', opt.label || msg('file'))
   el.append(icon('folder'), out, picker)
   let selected = []
   function setValue(files) {
     selected = Array.from(files).slice(0, opt.multiple ? undefined : 1)
-    out.textContent = selected.map((f) => f.name).join(' · ') || opt.prompt || '选择或拖入文件'
+    out.textContent = selected.map((f) => f.name).join(' · ') || opt.prompt || msg('dropFile')
     picker.value = ''
   }
   function choose(files) {
@@ -83,7 +84,12 @@ export function fileInput(opt = {}) {
   return Object.assign(el, { getValue: () => selected.slice(), setValue })
 }
 export function pathInput(opt = {}) {
-  const field = input({ ...opt, type: 'text', size: opt.size || 'compact', label: opt.label || '路径' })
+  const field = input({
+    ...opt,
+    type: 'text',
+    size: opt.size || 'compact',
+    label: opt.label || msg('path'),
+  })
   // A pending picker belongs to the value and selection that opened it.
   let revision = 0,
     disposed = false
@@ -102,7 +108,7 @@ export function pathInput(opt = {}) {
     opt.onCommit?.(v, field)
   }
   const browse = button({
-    label: '浏览',
+    label: msg('browse'),
     icon: 'folder',
     iconOnly: true,
     size: 'compact',
@@ -175,7 +181,7 @@ export function arrayEditor(opt = {}) {
   const add = button({
     size: 'compact',
     tone: 'quiet',
-    label: opt.addLabel || '添加',
+    label: opt.addLabel || msg('add'),
     icon: 'add',
     onClick: () => insert(opt.createItem?.() ?? ''),
   })
@@ -193,7 +199,7 @@ export function arrayEditor(opt = {}) {
       item.children[1].disabled = opt.disabled || i === 0
       item.children[2].disabled = opt.disabled || i === entries.length - 1
       if (!opt.renderItem) {
-        const label = (opt.label || '元素') + ' ' + (i + 1)
+        const label = (opt.label || msg('item')) + ' ' + (i + 1)
         const control = item.firstElementChild
         if (control.matches('input')) control.setAttribute('aria-label', label)
         else control.querySelector(':scope > input')?.setAttribute('aria-label', label)
@@ -250,12 +256,12 @@ export function arrayEditor(opt = {}) {
       notify([k, ...(Array.isArray(sub) ? sub : [])], event)
     }
     const control =
-      opt.renderItem?.(v, write, i) ?? fieldFor(v, write, (opt.label || '元素') + ' ' + (i + 1))
+      opt.renderItem?.(v, write, i) ?? fieldFor(v, write, (opt.label || msg('item')) + ' ' + (i + 1))
     item.append(control)
     for (const [glyph, title, action] of [
-      ['up', '上移', () => move(index(), index() - 1)],
-      ['down', '下移', () => move(index(), index() + 1)],
-      ['remove', '删除', () => remove(index())],
+      ['up', msg('up'), () => move(index(), index() - 1)],
+      ['down', msg('down'), () => move(index(), index() + 1)],
+      ['remove', msg('delete'), () => remove(index())],
     ])
       item.append(
         button({
@@ -321,7 +327,7 @@ export function dictInput(opt = {}) {
       return [key, opt.createValue?.() ?? '']
     },
     renderItem([key, value], write) {
-      const name = input({ value: key, size: 'compact', label: '键名' })
+      const name = input({ value: key, size: 'compact', label: msg('key') })
       name.onchange = () => {
         const next = name.value.trim()
         if (!next || entries.getValue().some(([k]) => k === next && k !== key)) {
