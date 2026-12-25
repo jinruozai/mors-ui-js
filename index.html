@@ -193,21 +193,24 @@
       </div>
     </header>
     <div class="shell">
-      <aside>
-        <label class="search"
-          ><span id="loupe"></span
-          ><input id="find" type="search" placeholder="搜索组件" aria-label="搜索组件" /><kbd
-            >/</kbd
-          ></label
-        >
+      <aside id="library" aria-label="组件目录">
+        <div class="catalogTools">
+          <label class="search"
+            ><span id="loupe"></span
+            ><input id="find" type="search" placeholder="搜索组件" aria-label="搜索组件" /><kbd
+              >/</kbd
+            ></label
+          >
+        </div>
         <div id="catalog"></div>
       </aside>
       <main>
         <div class="crumb">
-          <button id="drawer" aria-label="组件目录">☰</button><span id="area"></span><span> / </span
-          ><span id="section"></span>
+          <button id="drawer" aria-label="组件目录" aria-controls="library" aria-expanded="false">
+            ☰</button
+          ><span id="area"></span><span> / </span><span id="section"></span>
         </div>
-        <h1><span id="title"></span> <code id="name"></code></h1>
+        <h1 tabindex="-1"><span id="title"></span> <code id="name"></code></h1>
         <p id="intro"></p>
         <section class="show">
           <div class="bar">

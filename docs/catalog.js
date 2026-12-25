@@ -421,7 +421,7 @@ export const sections = [
       [
         'workbench',
         '固定工作区',
-        '拖动分隔条改变左右栏和底部高度，双击恢复。窄屏侧栏可通过按钮展开。',
+        '拖动分隔条调整面板，双击恢复。空间不足时优先保留属性栏，点按钮可临时打开收起的面板。',
         () => {
           const panel = (text) => {
             const area = ui.stack([ui.text({ text, size: 'compact' })])
@@ -440,6 +440,7 @@ export const sections = [
             main,
             left: panel('层级'),
             right: panel('属性'),
+            preferredSide: 'right',
             bottom: panel('输出'),
             sizes: { left: 62, right: 62, bottom: 50 },
             minimum: { left: 40, right: 40, bottom: 32, mainWidth: 84, mainHeight: 66 },

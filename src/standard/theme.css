@@ -1,3 +1,9 @@
+:root {
+  --mors-safe-left: env(safe-area-inset-left, 0px);
+  --mors-safe-right: env(safe-area-inset-right, 0px);
+  --mors-safe-top: env(safe-area-inset-top, 0px);
+  --mors-safe-bottom: env(safe-area-inset-bottom, 0px);
+}
 :root,
 [data-mors-theme] {
   --mors-control-edge: initial;

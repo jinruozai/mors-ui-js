@@ -243,8 +243,8 @@
   inset: auto;
   margin: 0;
   padding: 6px;
-  max-width: calc(100vw - 16px);
-  max-height: min(390px, 100dvh - 16px);
+  max-width: var(--float-width);
+  max-height: min(390px, var(--float-height));
   overflow: auto;
   z-index: 10020;
   border-radius: 16px;
@@ -259,7 +259,7 @@
   font-size: 12px;
   padding: 6px 10px;
   border-radius: 8px;
-  max-width: min(260px, 90vw);
+  max-width: min(260px, var(--float-width));
 }
 .morsToasts {
   position: fixed;

@@ -297,6 +297,11 @@ const bench = scope.own(
     left,
     right,
     sizes: { left: 218, right: 332 },
+    onLayoutChange() {
+      for (const [key, trigger] of Object.entries(switches)) {
+        trigger.setAttribute('aria-pressed', String(!bench.isCollapsed(key)))
+      }
+    },
     labels: { left: '层级宽度', right: '属性宽度' },
   }),
 )
@@ -313,7 +318,11 @@ const panel = (key, icon, label) =>
       bench.toggle(key)
     },
   })
-actions.append(panel('left', 'leftPanel', '层级'), undo, redo, panel('right', 'rightPanel', '属性栏'))
+const switches = {
+  left: panel('left', 'leftPanel', '层级'),
+  right: panel('right', 'rightPanel', '属性栏'),
+}
+actions.append(switches.left, undo, redo, switches.right)
 $('header').append(actions)
 $('main').append(bench)
 document.addEventListener(

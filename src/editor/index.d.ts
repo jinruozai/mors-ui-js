@@ -340,6 +340,7 @@ export function workbench(options: {
   bottom?: HTMLElement
   sizes?: Partial<WorkbenchLayout['sizes']>
   minimum?: Partial<Record<WorkbenchEdge | 'mainWidth' | 'mainHeight', number>>
+  preferredSide?: 'left' | 'right'
   collapsed?: WorkbenchEdge[]
   labels?: Partial<Record<WorkbenchEdge, string>>
   onLayoutChange?: (layout: WorkbenchLayout) => void

@@ -122,7 +122,17 @@ aside {
   flex-direction: column;
   min-height: 0;
 }
+.catalogTools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.catalogTools > button {
+  display: none;
+}
 .search {
+  min-width: 0;
+  flex: 1;
   gap: 9px;
   border-radius: 10px;
   background: #161720;
@@ -482,6 +492,9 @@ pre code {
   }
   .open aside {
     display: flex;
+  }
+  .catalogTools > button {
+    display: inline-flex;
   }
   #drawer {
     display: block;

@@ -28,6 +28,7 @@ export function popover({
     document.body
   ;(parent === document.documentElement ? document.body : parent).append(el)
   layers.push(el)
+  const viewport = window.visualViewport
   let frame = 0
   function place() {
     frame = 0
@@ -35,19 +36,32 @@ export function popover({
       close(false)
       return
     }
+    // All coordinates are CSS pixels relative to the layout viewport, even during pinch zoom.
     const box = anchor.getBoundingClientRect()
+    const rtl = getComputedStyle(anchor).direction === 'rtl'
+    const style = getComputedStyle(el)
+    const inset = (edge) => Math.max(8, parseFloat(style.getPropertyValue('--mors-safe-' + edge)) || 0)
+    const x0 = viewport?.offsetLeft ?? 0,
+      y0 = viewport?.offsetTop ?? 0
+    const left = x0 + inset('left'),
+      top = y0 + inset('top')
+    const right = x0 + (viewport?.width ?? innerWidth) - inset('right')
+    const bottom = y0 + (viewport?.height ?? innerHeight) - inset('bottom')
+    el.style.setProperty('--float-width', Math.max(0, right - left) + 'px')
+    el.style.setProperty('--float-height', Math.max(0, bottom - top) + 'px')
+    const dir = rtl ? 'rtl' : 'ltr'
+    if (el.dir !== dir) el.dir = dir
     if (matchWidth) el.style.width = box.width + 'px'
     const w = el.offsetWidth,
       h = el.offsetHeight
+    const end = (align === 'end') !== rtl
     const x =
-      point?.x ??
-      (align === 'end' ? box.right - w : align === 'center' ? box.left + (box.width - w) / 2 : box.left)
-    const bottom = point?.y ?? box.bottom + 6,
+      point?.x ?? (align === 'center' ? box.left + (box.width - w) / 2 : end ? box.right - w : box.left)
+    const below = point?.y ?? box.bottom + 6,
       above = (point?.y ?? box.top) - h - 6
-    const y =
-      (side === 'top' && above >= 8) || (bottom + h > innerHeight - 8 && above >= 8) ? above : bottom
-    el.style.left = bounded(x, 8, Math.max(8, innerWidth - w - 8)) + 'px'
-    el.style.top = bounded(y, 8, Math.max(8, innerHeight - h - 8)) + 'px'
+    const y = (side === 'top' || below + h > bottom) && above >= top ? above : below
+    el.style.left = bounded(x, left, Math.max(left, right - w)) + 'px'
+    el.style.top = bounded(y, top, Math.max(top, bottom - h)) + 'px'
   }
   function schedule() {
     if (!signal.aborted && !frame) frame = requestAnimationFrame(place)
@@ -67,6 +81,8 @@ export function popover({
   observer.observe(anchor)
   observer.observe(el)
   window.addEventListener('resize', schedule, { signal })
+  viewport?.addEventListener('resize', schedule, { signal })
+  viewport?.addEventListener('scroll', schedule, { signal, passive: true })
   document.addEventListener(
     'scroll',
     (e) => {

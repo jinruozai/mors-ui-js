@@ -69,7 +69,7 @@ button.morsPaint:disabled {
   box-shadow: 0 6px 22px #0005;
 }
 .morsFloat.morsPaletteFloat[role='dialog'] {
-  max-height: calc(100dvh - 16px);
+  max-height: var(--float-height);
 }
 .morsPalette,
 .morsPalette * {

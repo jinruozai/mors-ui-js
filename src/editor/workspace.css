@@ -5,11 +5,26 @@
   font: 13px/1.45 var(--mors-font);
   color: var(--mors-ink);
 }
+.morsBrowser {
+  container: mors-browser / inline-size;
+  contain-intrinsic-inline-size: 320px;
+}
+@container mors-browser (max-width: 16rem) {
+  .morsBrowser .morsToolbar {
+    flex-wrap: wrap;
+  }
+  .morsBrowser .morsToolbar input {
+    flex-basis: 100%;
+  }
+  .morsBrowser .morsToolbar > :last-child {
+    margin-inline-start: auto;
+  }
+}
 .morsBrowser .morsToolbar {
   margin-bottom: 8px;
 }
 .morsBrowser .morsToolbar input {
-  flex: 1;
+  flex-grow: 1;
   width: 60px;
 }
 .morsBrowser .morsList {
@@ -315,15 +330,21 @@
   z-index: 4;
   background: #08091480;
 }
-.morsWorkbench.compactWorkbench > .morsWorkbenchPanel:is([data-side='left'], [data-side='right']) {
-  grid-area: 1/2/3/3;
+.morsWorkbench > .morsWorkbenchPanel[data-overlay] {
+  grid-area: 1/1/-1/-1;
+  box-sizing: border-box;
   width: min(88%, 328px);
   margin: 0;
   z-index: 5;
   box-shadow: 0 0 40px #04040c90;
 }
-.compactWorkbench > .morsWorkbenchPanel[data-side='right'] {
+.morsWorkbench > .morsWorkbenchPanel[data-overlay][data-side='right'] {
   justify-self: end;
+}
+.morsWorkbench > .morsWorkbenchPanel[data-overlay][data-side='bottom'] {
+  align-self: end;
+  width: 100%;
+  height: min(88%, var(--work-sheet));
 }
 .morsWorkbench > [hidden] {
   display: none;

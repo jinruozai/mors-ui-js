@@ -150,6 +150,8 @@ document.querySelector('#settings').append(gain)
 | `editor.graphSelection`、`editor.graphMinimap`                   | 矩形命中与选区增量更新、画布导航与视口指示                                                                                                                                            |
 | `editor.blendTree`、`editor.shaderGraph`、`editor.behaviorTree`  | 共享无环图校验，内置端口类型或父节点约束。通过 `getEdges` 读取，通过 `onEdgesChange` 订阅连线变更                                                                                     |
 
+检查器按容器宽度自动换行。向量、文件路径等复合字段优先独占一行，窄栏里的重置按钮和多值提示留在标题旁。资源网格按可用宽度换列，搜索区可单独换行。宿主只需要给容器分配宽度。
+
 属性组可设置 `subtitle` 副标题或 `collapsible: false` 无折叠标题布局，字段的 `search` 可补充搜索别名。渐变、曲线、锚点的返回值见上方复合控件表。
 
 ### 固定工作区
@@ -168,6 +170,7 @@ const layout = workbench({
   right: panel('检查器'),
   bottom: panel('输出'),
   sizes: { left: 240, right: 300, bottom: 180 },
+  preferredSide: 'right',
   labels: { left: '层级宽度', right: '检查器宽度', bottom: '输出高度' },
 })
 layout.style.height = '75vh'
@@ -175,7 +178,9 @@ document.body.append(layout)
 ```
 
 - `main` 必填。其余三个区域可省略。父容器应有可用高度。尺寸单位为像素，`minimum` 可指定各栏最小尺寸以及 `mainWidth`、`mainHeight`。
-- 调用 `toggle('right')` 或 `setCollapsed('right', true)` 控制显示。拖动、方向键或 Shift 加方向键调整分隔条，双击恢复初始尺寸。通过 `getLayout()` 和 `setLayout(snapshot)` 存取桌面布局。窄屏时左右栏临时覆盖主视图，使用 `isCollapsed(key)` 查询实际状态。
+- 调用 `toggle('right')` 或 `setCollapsed('right', true)` 控制显示。拖动、方向键或 Shift 加方向键调整分隔条，双击恢复初始尺寸。通过 `getLayout()` 和 `setLayout(snapshot)` 存取桌面布局。使用 `isCollapsed(key)` 查询实际状态，面板开关可在 `onLayoutChange` 中据此更新 `aria-pressed`。
+- 工作台按容器宽度保留主区和能放下的侧栏。只能常驻一侧时优先 `preferredSide`（默认 `'right'`，也可设为 `'left'`）。首选侧宽度不足时尝试另一侧。高度不足时底栏独立切换为临时面板。最小尺寸由 `minimum` 定义，单位为 CSS 像素。
+- 请在面板外保留开关。临时面板一次显示一个，按 Esc 或点击遮罩关闭。工作台自动调整布局时沿用同一个节点，优先保留正在编辑的面板。临时展开不会改写桌面折叠偏好。
 - `viewport` 接受 `content` 内容层和可选的 `host`。拖动平移，滚轮围绕光标缩放。为需要自己处理拖动的子节点添加 `data-viewport-control`。使用 `controls: false` 关闭工具栏，或传入容器将工具栏放到外部。
 - 视口使用 `getViewport()`、`setViewport({x,y,zoom})`、`zoomBy(factor,x,y)` 和 `reset()`。偏移和缩放锚点以视口中心为原点。卸载时分别调用 `scene.destroy()` 和 `layout.destroy()`。
 
@@ -191,7 +196,7 @@ document.body.append(layout)
 - `button` 的 `on`、`off` 各传一组 `{label, icon, title}`，用 `pressed` 设初值。自定义内容可传 `content`，图标按钮仍需可读的标签。
 - `numberInput({ value: 0.72, percent: true })` 显示 72%，读取、提交和编辑事件保持比率单位。整数可用 `radix: 'hex'` 或 `'bin'`。向量的 `layout: 'column'` 适合窄栏。
 - `choiceMenu` 保留选项的原始类型。它和 `combobox` 都能用 `setOptions` 更新选项。自由输入字符串可用 `combobox({ freeText: true, options: [] })`。
-- `menu`、`quickPick` 和 `popover` 需要已挂载的 `anchor`。使用 `close(false)` 关闭并保留当前焦点。卸载时调用 `contextMenu` 和 `tooltip` 返回的解绑函数。
+- `menu`、`quickPick` 和 `popover` 需要已挂载的 `anchor`。使用 `close(false)` 关闭并保留当前焦点。浮层的 `align` 按锚点文字方向解释 `start` 和 `end`。可见视口缩放或移动时会重新定位，边缘至少留 8px。根节点的 `--mors-safe-top`、`--mors-safe-right`、`--mors-safe-bottom`、`--mors-safe-left` 默认使用系统安全区，宿主可用非负 `px` 值覆盖。卸载时调用 `contextMenu` 和 `tooltip` 返回的解绑函数。
 - `tabs` 支持延迟创建、`closable`、`onClose`、`onAdd`、`onContextMenu` 和 `onReorder`。启用 `onReorder` 后可拖动排序，`onClose` 返回 false 可以阻止关闭。标签值必须唯一。左右键、Home 和 End 自动跳过禁用项，Delete 关闭当前可关闭的标签。切换时取消旧内容的活动编辑，保留其节点。关闭或销毁时调用工厂返回节点的 `destroy()`，直接传入的节点由调用方释放。
 - `arrayInput` 复用 `arrayEditor`。可传 `itemKey: item => item.id`，然后使用 `moveByKey(id, index)`、`removeByKey(id)`。数组、字典和结构体的 `onChange(value, path)` 提供当前值和本次操作的字段路径。
 

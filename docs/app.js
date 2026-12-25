@@ -197,6 +197,36 @@ function render() {
   highlight(imports + "\nimport 'mors-ui-js/style.css'\n\n" + source)
   $('#copy').textContent = '复制代码'
 }
+// The catalog and its detail keep their nodes as the available space changes.
+const narrow = matchMedia('(max-width: 760px)')
+const drawer = $('#drawer')
+const library = $('#library')
+function dismissCatalog() {
+  showCatalog(false)
+  drawer.focus({ preventScroll: true })
+}
+$('.catalogTools').append(
+  ui.button({
+    label: '关闭目录',
+    icon: 'close',
+    iconOnly: true,
+    tone: 'quiet',
+    onClick: dismissCatalog,
+  }),
+)
+function showCatalog(open, search = false) {
+  const expanded = narrow.matches && open
+  document.body.classList.toggle('open', expanded)
+  drawer.setAttribute('aria-expanded', String(expanded))
+  $('main').inert = expanded
+  if (search) $('#find').focus()
+  else if (expanded) ($('#catalog [aria-current]') ?? $('#find')).focus()
+}
+narrow.addEventListener('change', () => {
+  const active = library.contains(document.activeElement)
+  showCatalog(false)
+  if (narrow.matches && active) drawer.focus({ preventScroll: true })
+})
 function menu() {
   const list = $('#catalog'),
     query = $('#find').value.trim().toLowerCase()
@@ -217,10 +247,13 @@ function menu() {
       tag.textContent = id
       link.append(label, tag)
       if (current.id === id) link.setAttribute('aria-current', 'page')
-      link.onclick = () => {
-        document.body.classList.remove('open')
-        $('#find').value = ''
-        if (current.id === id) menu()
+      link.onclick = (event) => {
+        showCatalog(false)
+        if (narrow.matches) $('h1').focus({ preventScroll: true })
+        if (current.id === id) {
+          event.preventDefault()
+          if (!narrow.matches) link.focus()
+        }
       }
       list.append(link)
     }
@@ -234,14 +267,14 @@ function route() {
     .forEach((link) =>
       link.setAttribute('aria-current', link.dataset.area === current.area ? 'page' : 'false'),
     )
-  document.body.classList.remove('open')
+  showCatalog(false)
   $('#find').value = ''
   menu()
   render()
   $('#catalog [aria-current]')?.scrollIntoView({ block: 'nearest' })
   window.scrollTo(0, 0)
 }
-$('#drawer').onclick = () => document.body.classList.toggle('open')
+drawer.onclick = () => showCatalog(true)
 $('#loupe').append(ui.icon('search'))
 $('#find').oninput = menu
 $('#reset').append(ui.icon('reload'))
@@ -260,11 +293,14 @@ $('#copy').onclick = async () => {
   }
 }
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') document.body.classList.remove('open')
-  if (e.key === '/' && !e.target.closest('input,textarea,select')) {
+  if (e.defaultPrevented || e.isComposing) return
+  if (e.key === 'Escape' && document.body.classList.contains('open')) {
     e.preventDefault()
-    document.body.classList.add('open')
-    $('#find').focus()
+    dismissCatalog()
+  }
+  if (e.key === '/' && !e.target.closest('input,textarea,select,[contenteditable],dialog,.morsFloat')) {
+    e.preventDefault()
+    showCatalog(true, true)
   }
   if (e.key === 'Enter' && e.target === $('#find')) $('#catalog a')?.click()
 })
@@ -272,5 +308,7 @@ window.addEventListener('hashchange', route)
 route()
 
 document.querySelector('.shell').addEventListener('click', (e) => {
-  if (e.target === e.currentTarget) document.body.classList.remove('open')
+  if (e.target === e.currentTarget && document.body.classList.contains('open')) {
+    dismissCatalog()
+  }
 })

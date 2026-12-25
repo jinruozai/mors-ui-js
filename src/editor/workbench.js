@@ -10,6 +10,7 @@ export function workbench({
   bottom,
   sizes = {},
   minimum = {},
+  preferredSide = 'right',
   collapsed = [],
   labels = {},
   onLayoutChange,
@@ -25,23 +26,36 @@ export function workbench({
     actual = {},
     closed = new Set(collapsed)
   const edges = Object.keys(panels).filter((k) => panels[k])
+  const sides = edges.filter((k) => k !== 'bottom')
+  const priority = sides[0] === preferredSide ? sides : [...sides].reverse()
   const gutter = 6
+  const fullWidth = sides.reduce((sum, k) => sum + min[k] + gutter, min.mainWidth)
   let width = 0,
     height = 0,
-    compact = false,
+    capacity = null,
+    short = true,
     overlay = null,
     opener = null
   root.append(main, veil)
   main.classList.add('morsWorkbenchMain')
+  // Dock capacity depends only on the container. Temporary drawers never rewrite user preferences.
+  function floating(k) {
+    if (overlay === k && closed.has(k)) return true
+    if (k === 'bottom') return short
+    return capacity !== 'both' && capacity !== k
+  }
+  function docked(k) {
+    return !!panels[k] && !floating(k) && !closed.has(k)
+  }
   function visible(k) {
-    return !!panels[k] && (compact && k !== 'bottom' ? overlay === k : !closed.has(k))
+    return overlay === k || docked(k)
   }
   function limits(k) {
     const other = k === 'left' ? 'right' : 'left'
     const max =
       k === 'bottom'
         ? height - min.mainHeight - gutter
-        : width - min.mainWidth - gutter - (visible(other) ? actual[other] + gutter : 0)
+        : width - min.mainWidth - gutter - (docked(other) ? actual[other] + gutter : 0)
     return [Math.min(min[k], Math.max(0, max)), Math.max(0, max)]
   }
   function getLayout() {
@@ -51,15 +65,9 @@ export function workbench({
     onLayoutChange?.(getLayout())
   }
   function draw() {
-    const narrow =
-      width < min.mainWidth + edges.reduce((n, k) => (k === 'bottom' ? n : n + min[k] + gutter), 0)
-    if (narrow !== compact) {
-      compact = narrow
-      overlay = opener = null
-    }
-    root.classList.toggle('compactWorkbench', compact)
+    root.classList.toggle('compactWorkbench', sides.some(floating))
     veil.hidden = !overlay
-    const both = visible('left') && visible('right')
+    const both = docked('left') && docked('right')
     actual.left = bounded(
       requested.left,
       min.left,
@@ -71,29 +79,36 @@ export function workbench({
       Math.max(min.right, width - min.mainWidth - gutter - (both ? actual.left + gutter : 0)),
     )
     actual.bottom = bounded(requested.bottom, ...limits('bottom'))
+    if (overlay === 'bottom')
+      root.style.setProperty('--work-sheet', Math.max(requested.bottom, min.bottom) + 'px')
     for (const k of edges) {
-      const open = visible(k),
-        floating = compact && k !== 'bottom'
+      const open = visible(k)
       panels[k].hidden = !open
+      panels[k].toggleAttribute('data-overlay', overlay === k)
       const grip = handles[k]
-      grip.hidden = !open || floating
+      grip.hidden = !open || floating(k)
       if (!grip.hidden) grip.sync()
       root.style.setProperty('--work-' + k, grip.hidden ? '0px' : actual[k] + gutter + 'px')
     }
   }
   function setCollapsed(k, hide) {
     if (!panels[k]) return
-    const floating = compact && k !== 'bottom'
-    if (floating) {
+    const drawer = floating(k)
+    if (!drawer && !hide) overlay = opener = null
+    if (drawer) {
       if (hide && k !== overlay) return
       if (!overlay || !panels[overlay].contains(document.activeElement)) opener = document.activeElement
       overlay = hide ? null : k
     } else if (hide) closed.add(k)
     else closed.delete(k)
     draw()
-    if (floating) {
+    if (drawer) {
       if (hide) {
         if (opener?.isConnected) opener.focus({ preventScroll: true })
+        if (document.activeElement === document.body || panels[k].contains(document.activeElement)) {
+          if (!main.hasAttribute('tabindex')) main.tabIndex = -1
+          main.focus({ preventScroll: true })
+        }
         opener = null
       } else {
         if (!panels[k].hasAttribute('tabindex')) panels[k].tabIndex = -1
@@ -132,11 +147,23 @@ export function workbench({
     const w = root.clientWidth,
       h = root.clientHeight
     if (!w || !h || (width === w && height === h)) return
+    const next =
+      w >= fullWidth ? 'both' : (priority.find((k) => w >= min.mainWidth + min[k] + gutter) ?? null)
+    const low = !!bottom && h < min.mainHeight + min.bottom + gutter
+    const changed = !width || capacity !== next || short !== low
+    if (changed) cancelEdit()
     width = w
     height = h
-    const was = compact
+    capacity = next
+    short = low
+    if (changed) {
+      // Keep focus, scroll position and the same DOM instance across a change of presentation.
+      const focused = edges.find((k) => panels[k].contains(document.activeElement))
+      if (overlay && !floating(overlay)) overlay = opener = null
+      if (focused && floating(focused)) overlay = focused
+    }
     draw()
-    if (was !== compact) notify()
+    if (changed) notify()
   }
   const observer = new ResizeObserver(measure)
   observer.observe(root)

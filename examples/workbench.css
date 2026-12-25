@@ -26,7 +26,8 @@ body.editing .grid {
   display: flex;
   flex-direction: column;
   gap: 0;
-  padding: 0 6px 6px;
+  padding: var(--mors-safe-top) calc(6px + var(--mors-safe-right)) calc(6px + var(--mors-safe-bottom))
+    calc(6px + var(--mors-safe-left));
   font-size: 13px;
   color: #d2d3e6;
 }
@@ -372,7 +373,7 @@ body.editing .grid {
   --panel-bar-height: 39px;
 }
 /* Keep the panel switches reachable while a compact sidebar is open. */
-#editor .compactWorkbench > :is(.explorer, #rightArea, .morsWorkbenchVeil) {
+#editor .morsWorkbench > :is(.explorer[data-overlay], #rightArea[data-overlay], .morsWorkbenchVeil) {
   margin-top: calc(var(--panel-bar-height) + 1px);
 }
 #editor :is(#explorerTabs, #inspectorTabs, .mainBar, #bottomBar) {

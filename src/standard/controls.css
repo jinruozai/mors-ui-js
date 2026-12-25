@@ -800,12 +800,12 @@ textarea.morsField {
 .morsVector.morsColumn > .morsButton {
   justify-self: end;
 }
-.morsVector.morsFour {
-  container: mors-four / inline-size;
+.morsVector:not(.morsColumn) {
+  container: mors-vector / inline-size;
   contain-intrinsic-inline-size: 320px;
 }
-@container mors-four (max-width: 270px) {
-  .morsVector > .morsNumber {
+@container mors-vector (max-width: 270px) {
+  .morsVector.morsFour > .morsNumber {
     grid-column: span 2;
   }
   .morsVector.morsFour > .morsNumber:nth-child(2) {
@@ -817,8 +817,18 @@ textarea.morsField {
     border-start-start-radius: var(--mors-radius);
     border-end-start-radius: var(--mors-radius);
   }
-  .morsVector > .morsButton {
+  .morsVector.morsFour > .morsButton {
     grid-area: 1 / 5 / 3 / 6;
+  }
+}
+@container mors-vector (max-width: 192px) {
+  .morsVector:not(.morsColumn, .morsFour):has(> .morsNumber:nth-child(3)) > .morsNumber {
+    grid-column: 1 / 4;
+    border-radius: var(--mors-radius);
+    --mors-join: var(--mors-line);
+  }
+  .morsVector:not(.morsColumn, .morsFour):has(> .morsNumber:nth-child(3)) > .morsButton {
+    grid-area: 1 / 4 / 4 / 5;
   }
 }
 
@@ -929,7 +939,7 @@ textarea.morsField {
   color: var(--mors-dim);
 }
 .morsFloat.morsComboSurface {
-  max-height: min(200px, 100dvh - 16px);
+  max-height: min(200px, var(--float-height));
   overscroll-behavior: contain;
   padding: 5px;
   color: var(--mors-dim);

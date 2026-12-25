@@ -125,6 +125,7 @@ const work = editor.workbench({
   main: stage,
   left: scene,
   right: panel,
+  preferredSide: 'left',
   bottom: graph,
   sizes: { left: 240 },
 })

@@ -24,11 +24,10 @@ const open = async (page, path = '/') => {
   await page.waitForLoadState('load')
 }
 async function drag(page, locator, delta, cancel = false) {
-  await locator.scrollIntoViewIfNeeded()
+  await locator.hover()
   const box = await locator.boundingBox(),
     x = box.x + box.width / 2,
     y = box.y + box.height / 2
-  await page.mouse.move(x, y)
   await page.mouse.down()
   await page.mouse.move(x + delta, y, { steps: 6 })
   await page.evaluate(() => new Promise(requestAnimationFrame))
@@ -126,6 +125,7 @@ test('game controls and editor gestures', async ({ page }) => {
   const k = page.locator('.morsTrack button').nth(1)
   const before = await k.getAttribute('aria-label')
   await drag(page, k, 36, true)
+  await expect(k).toHaveAttribute('aria-pressed', 'true')
   await expect(k).toHaveAttribute('aria-label', before)
   await drag(page, k, 36)
   await expect(k).not.toHaveAttribute('aria-label', before)
