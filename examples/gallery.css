@@ -285,9 +285,6 @@
   button:last-child:not(.iconOnly) {
   align-self: center;
 }
-.librarySample .morsProperty {
-  grid-template-columns: minmax(45px, 0.45fr) minmax(0, 1fr);
-}
 @media (max-width: 1000px) {
   .page > header {
     gap: 8px;

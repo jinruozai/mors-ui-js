@@ -12,6 +12,8 @@ import 'mors-ui-js/style.css'
 
 ## 标准控件
 
+文本框、文本域、选择框、开关、复选框、单选组、分段选择与标签输入提供 `getValue()` 和静默的 `setValue(next)`。离散选择可以在 `onCommit` 中写入最终值。直接绑定裸数字输入框时使用 `scrub: false`，按需交给 `bindNumber` 接管。
+
 [标准 API](../src/standard/index.d.ts) · [游戏 API](../src/game/index.d.ts) · [编辑器 API](../src/editor/index.d.ts)
 
 | 目的                   | 创建函数                          | 主要参数                                                                              |
@@ -88,6 +90,8 @@ document.querySelector('#settings').append(gain)
 
 ## 复合控件
 
+`vectorInput` 的 `setMixed([true, false, true])` 在 X 和 Z 轴下方显示多值标记，同时为读屏提供提示。调用 `setMixed([])` 清除标记。两种操作都保留原值且不触发修改回调。属性表自动按轴计算多值状态。
+
 | 函数                   | 示例参数                                                                  | 操作和返回值                                                                                                                                                  |
 | ---------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `vectorInput`          | `{ value: [1, 1.5, 2], linked: true, step: .01, precision: 2 }`           | 默认轴名 X、Y、Z、W，可传 `labels` 和逐轴 `bounds`。省略 `linked` 隐藏联动开关。联动以编辑开始时的比例计算，起始轴为零时使用相同增量。回调接收数组和轴索引    |
@@ -102,7 +106,7 @@ document.querySelector('#settings').append(gain)
 
 ## 样式约定
 
-- 操作层级由 `tone` 指定。主要操作用 `primary`，普通操作用 `secondary`，工具栏和弱操作用 `quiet`，清空或删除用 `danger`。
+- `button` 默认使用弱亮边的 `secondary`。主操作用 `primary`，需要纯色背景和细边框的普通操作用 `plain`，无边框的工具按钮用 `quiet`，清空或删除用 `danger`。
 - `size` 独立设置密度。按钮与单行输入使用 `compact` 30px、`regular` 40px、`large` 48px。触屏把后两档调整为 44px 和 52px。滑杆轨道、图标和开关有各自的视觉尺寸。
 - 只显示图标时仍要提供 `label`。内置图标有 `star`、`check`、`right`、`add`、`close`、`search`、`reload`、`save`、`play`、`pause`、`remove`。其他图标可传页面内的 SVG symbol ID。
 - 在面板父级覆盖 `--mors-accent`、`--mors-pane`、`--mors-line`、`--mors-rim` 或 `--mors-s`、`--mors-m`、`--mors-l`。布局间距优先使用 4px 的倍数。
@@ -115,8 +119,9 @@ document.querySelector('#settings').append(gain)
 - `setItems(items)` 替换数据并保留仍存在的 ID。`setExpanded(ids)` 和 `getExpanded()` 管理展开状态。`refresh(id)` 重新生成单行的展示内容。层级变化请用 `setItems`。
 - `renderIcon(item)` 接受内置图标名称或节点。`renderLabel(item)` 可返回文本或节点。`renderAction(item)` 返回独立操作区。每次渲染都应返回新的节点。
 - ↑ ↓ 移动焦点，← 收起或回到父项，→ 展开或进入子项，Home / End 跳至首尾，Enter 或空格选中。焦点和选择分离。输入名称前缀可在可见行中查找。
-- `tabs` 的内容可以是节点或首次选中时调用的函数。`disclosure` 通过原生 details 折叠。`toolbar` 提供方向键切换。`split` 的值是第一块面板占用的百分比。`dialog` 返回原生对话框，插入文档后再调用 `showModal()`。
-- `colorInput` 支持原生 RGB 取色、`alpha` 透明度、`favorites` 收藏色与 `onFavoritesChange`。`valueKind` 可取 `hex`、`argb`、`vector`。卸载正在显示选项浮层的 `combobox` 时调用 `destroy()` 关闭浮层并移除控件。
+- `tabs` 的内容可以是节点或首次选中时调用的函数。`disclosure` 通过原生 details 折叠。`toolbar` 提供方向键切换。`split` 的值是第一块面板占用的百分比，双击分隔条恢复初始比例。`dialog` 返回原生对话框，插入文档后再调用 `showModal()`。
+- `colorInput` 默认显示色块和可编辑色值，`inline: true` 直接嵌入取色面板。HEX、RGB、HSL 只改变编辑方式。`valueKind` 决定输出格式，`hex` 使用 #RRGGBB 或 #RRGGBBAA，`argb` 为无符号整数，`vector` 按 `valueScale` 输出 RGB 或 RGBA。传入 `alpha: true` 开启透明度。支持屏幕取色的浏览器会显示吸管。
+- `favorites` 初始化收藏色，点击加号收藏，右键或 Delete 移除。`onFavoritesChange` 返回更新后的颜色列表，持久化由宿主负责。卸载 `colorInput` 或 `combobox` 前调用 `destroy()` 关闭浮层。
 
 ## 游戏
 
@@ -182,7 +187,7 @@ document.body.append(layout)
 - `numberInput({ value: 0.72, percent: true })` 显示 72%，读取、提交和编辑事件保持比率单位。整数可用 `radix: 'hex'` 或 `'bin'`。向量的 `layout: 'column'` 适合窄栏。
 - `choiceMenu` 保留选项的原始类型。它和 `combobox` 都能用 `setOptions` 更新选项。自由输入字符串可用 `combobox({ freeText: true, options: [] })`。
 - `menu`、`quickPick` 和 `popover` 需要已挂载的 `anchor`。使用 `close(false)` 关闭并保留当前焦点。卸载时调用 `contextMenu` 和 `tooltip` 返回的解绑函数。
-- `tabs` 支持延迟创建、`closable`、`onClose`、`onAdd`、`onContextMenu` 和 `onReorder`。启用 `onReorder` 后可拖动排序，`onClose` 返回 false 可以阻止关闭。
+- `tabs` 支持延迟创建、`closable`、`onClose`、`onAdd`、`onContextMenu` 和 `onReorder`。启用 `onReorder` 后可拖动排序，`onClose` 返回 false 可以阻止关闭。标签值必须唯一。左右键、Home 和 End 自动跳过禁用项，Delete 关闭当前可关闭的标签。切换时取消旧内容的活动编辑，保留其节点。关闭或销毁时调用工厂返回节点的 `destroy()`，直接传入的节点由调用方释放。
 - `arrayInput` 复用 `arrayEditor`。可传 `itemKey: item => item.id`，然后使用 `moveByKey(id, index)`、`removeByKey(id)`。数组、字典和结构体的 `onChange(value, path)` 提供当前值和本次操作的字段路径。
 
 ## 大型树和列表
@@ -244,8 +249,9 @@ document.body.append(form)
 - 数值、滑杆和向量字段默认使用 `dragMode: 'absolute'`。配置 `'relative'` 后，拖动数值框或它的拖动标签，将第一个目标的实际增量分别应用到所有目标，逐个限制范围。直接输入、方向键与原生滑杆轨道仍设绝对值。
 - `onEdit` 的 `source` 为 `input`、`step`、`drag` 或 `range`。原有只处理数值拖动的监听器可按 `source === 'drag'` 过滤。向量还包含 `index` 和当前 `linked`。
 - 表单的 `onChange(key, value, first, targets)` 最后一个参数是完整预览快照。预览取消时可用同一回调恢复画面。提交变化时 `onMutation({ key, path, value, previous, targets })` 提供完整前后快照。请保持快照只读。
-- `setTargets([])` 暂停交互。切换目标或销毁会取消正在进行的编辑。外部同步用 `setValue(patch)` 浅合并顶层属性，其他属性的拖动继续。自定义字段可以提供 `setValue`、`cancelEdit` 和 `destroy`。
-- 数组、结构与字典的内置叶子输入按子路径编辑。集合增删、重排、改键和自定义整体写入按完整字段替换。需要在结构不同的对象间编辑时，优先显式指定叶子 `path`。
+- `setTargets([])` 暂停交互。切换目标或销毁会取消正在进行的编辑。外部同步用 `setValue(patch)` 浅合并顶层属性，其他属性的拖动继续。自定义字段须实现 `setValue`，涉及连续编辑或外部资源时还应提供 `cancelEdit` 和 `destroy`。
+- 数组、结构和字典的内置叶子按子路径编辑。集合增删、重排和改键会在各自的数据上重放。普通数组按位置对应，设置 `itemKey` 的数组要求键和顺序一致。无法定位目标时整次编辑回滚。自定义控件写入整个字段时，所有目标接收同一新值。
+- 显式传入 `targets` 或调用 `setTargets` 时只显示共同字段，缺省值可由字段 `value` 提供。不同轴数的向量不合并编辑。`setTargets([])` 清空选择。用 `visibleWhen: target => target.lit === true` 这类纯函数控制字段可见性，提交后对所有目标求值，全部满足才显示。搜索会临时展开命中组，清除搜索后恢复原有折叠状态。
 
 - `propertyField` 按 `kind` 分派控件。复合字段可用 `array / dict / struct / flags / curve / gradient / anchor / path / filePath / code / resource`，领域控件可以使用 `custom` 和 `render`。未指定 `path` 时按点号拆分 `key`，含点号的原始键传 `path: [key]`。
 - `fileBrowser` 复用 `collectionBrowser`，使用 `entries`、`setEntries`、`setFilter` 和 `onOpen` 接入项目。`resourceField` 支持路径拖入和 `accept` 过滤。`filePathInput` 的 `preview` 可返回 `{ node, dispose }`，换图时释放前一份资源，永久卸载时调用 `destroy()`。

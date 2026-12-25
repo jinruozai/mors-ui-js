@@ -777,17 +777,14 @@ nav {
   transition: transform 0.48s var(--spring);
 }
 .option,
-.progress,
-.fold .wide {
+.progress {
   background: none;
   box-shadow: none;
 }
 .option:before,
 .option:after,
 .progress:before,
-.progress:after,
-.fold .wide:before,
-.fold .wide:after {
+.progress:after {
   display: none;
 }
 .grid {
@@ -1022,22 +1019,9 @@ footer {
   border-radius: 10px;
   box-shadow: 0 0 7px white;
 }
-.choices {
-  display: grid;
-  gap: 8px;
-}
-.choices label {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
-  border-radius: 9px;
-}
 .field,
 .wide,
 .scroll,
-.fold,
 .progress {
   width: 248px;
   max-width: 100%;
@@ -1130,32 +1114,6 @@ footer {
 }
 .skill.busy .art {
   opacity: 0.2;
-}
-.fold {
-  display: block;
-}
-.fold .wide {
-  width: 100%;
-}
-#quest {
-  display: grid;
-  grid-template-rows: 1fr;
-  transition: grid-template-rows 0.24s var(--ease);
-}
-[aria-expanded='false'] + #quest {
-  grid-template-rows: 0fr;
-}
-#quest p {
-  overflow: hidden;
-  line-height: 48px;
-  font-size: 13px;
-  color: #b0aec6;
-  margin: 0 19px;
-  box-shadow: inset 0 1px #ffffff12;
-}
-#quest span {
-  float: right;
-  color: #bab1ff;
 }
 .scroll {
   justify-content: flex-start;
@@ -1324,7 +1282,6 @@ dialog p {
   .stage .panel,
   .stage .drop,
   .stage .scroll,
-  .stage .fold,
   .sliderRow,
   .stage .progress {
     max-width: 100%;
@@ -1434,12 +1391,6 @@ dialog p {
   top: 7%;
   height: 9%;
 }
-.choices label {
-  min-height: 28px;
-}
-.choices label.hot {
-  color: #fff;
-}
 .stage .surface.wide,
 .field,
 .panel {
@@ -1509,8 +1460,7 @@ dialog p {
 .stage .wide .down {
   transition: transform 0.18s ease;
 }
-.field input,
-.field textarea {
+.field input {
   font: inherit;
   border: 0;
   outline: 0;
@@ -1523,21 +1473,15 @@ dialog p {
   caret-color: var(--focus);
   border-radius: 0;
 }
-.field input::placeholder,
-.field textarea::placeholder {
+.field input::placeholder {
   color: #9798a7;
 }
 .field input:autofill {
   -webkit-text-fill-color: #fff;
   box-shadow: 0 0 0 50px var(--field-fill) inset;
 }
-.multiline {
-  padding: 8px;
-}
-.multiline textarea {
-  resize: none;
-  line-height: 1.55;
-  height: 96px;
+#travelNote {
+  width: min(252px, 100%);
 }
 .spin {
   width: 148px;
@@ -1556,8 +1500,7 @@ dialog p {
   border-left: 1px solid #ffffff14;
 }
 .spin .spinStep,
-.tree .branch,
-.tabPanel .subtab {
+.tree .branch {
   border-radius: 0;
   background: transparent;
   box-shadow: none;
@@ -1568,9 +1511,7 @@ dialog p {
 .spinStep:before,
 .spinStep:after,
 .branch:before,
-.branch:after,
-.subtab:before,
-.subtab:after {
+.branch:after {
   display: none;
 }
 .spinStep {
@@ -1578,8 +1519,7 @@ dialog p {
   height: 19px;
 }
 .spin .spinStep:hover,
-.tree .branch:hover,
-.tabPanel .subtab:hover {
+.tree .branch:hover {
   background-color: #ffffff0e;
 }
 .spinStep .sym {
@@ -1588,22 +1528,6 @@ dialog p {
 }
 .spinStep:last-child .sym {
   transform: rotate(90deg);
-}
-.colorField {
-  cursor: pointer;
-  gap: 12px;
-  padding-left: 12px;
-}
-.colorField > i {
-  content: '';
-  width: 44px;
-  height: 20px;
-  border-radius: 5px;
-  box-shadow: inset 0 0 0 1px #ffffff42;
-  background: var(--sample, #a395ff);
-}
-.colorField output {
-  font: 14px var(--mono);
 }
 .sliderRow {
   width: 248px;
@@ -1632,23 +1556,6 @@ dialog p {
 #detailPanel small {
   font-size: 13px;
   color: #bebacf;
-}
-.stage:has(.fold) {
-  align-items: flex-start;
-  padding-top: 26px;
-}
-.fold {
-  border-radius: 12px;
-}
-.fold .wide[aria-expanded='true'] .sym {
-  color: var(--focus);
-}
-.stage .fold .wide {
-  background: transparent;
-  border-color: transparent;
-}
-.stage .fold .wide:hover {
-  background: #ffffff08;
 }
 .stage .option {
   transition:
@@ -1705,72 +1612,15 @@ dialog p {
   width: 100%;
   color: #b0b1c4;
 }
-.tree .branch[aria-pressed='true'],
-.tabPanel .subtab[aria-selected='true'] {
+.tree .branch[aria-pressed='true'] {
   background-color: #aa99ff21;
   color: #e0daff;
-}
-.tabPanel [role='tablist'] {
-  display: flex;
-  border-bottom: 1px solid #ffffff12;
-}
-.tabPanel .subtab {
-  flex: 1;
-  padding: 4px 10px;
-  min-height: 32px;
-  font-size: 14px;
-  color: #adafc2;
-}
-.tabPanel .subtab[aria-selected='true'] {
-  box-shadow: inset 0 2px #bfb3ff;
-}
-.tabPanel [role='tabpanel'] {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  justify-content: center;
-  height: 82px;
-  animation: reveal 0.22s ease;
 }
 .panel button:focus-visible,
 .scroll .option:focus-visible,
 .popup .option:focus-visible,
 .spinStep:focus-visible {
   outline-offset: -2px;
-}
-.split {
-  display: grid;
-  height: 106px;
-  grid-template-columns: var(--left, 45%) 12px 1fr;
-}
-.split > span,
-#handle {
-  display: grid;
-  place-items: center;
-}
-.split .art {
-  width: 44px;
-  height: 44px;
-}
-#handle {
-  cursor: col-resize;
-  background: #ffffff07;
-  touch-action: none;
-}
-#handle:before {
-  content: '';
-  height: 24px;
-  width: 3px;
-  border-radius: 4px;
-  background: #8e8fa8;
-  transition: background-color 0.16s;
-}
-#handle:hover:before,
-#handle:focus-visible:before {
-  background: #d6caff;
-}
-#handle:focus-visible {
-  outline: 1px solid #baafff;
 }
 @media (pointer: coarse) {
   :root {
@@ -1782,12 +1632,6 @@ dialog p {
   .spinStep {
     height: 28px;
     width: 44px;
-  }
-  .split {
-    grid-template-columns: var(--left, 45%) 24px 1fr;
-  }
-  .choices label {
-    min-height: 34px;
   }
 }
 @media (max-width: 375px) {
@@ -1807,26 +1651,21 @@ dialog p {
   --hover-edge: #c4beff7d;
   --hover-glow: 0 0 15px #a797ff21;
 }
-.choices label,
 .tree summary,
 .stage .option,
 .tree .branch,
-.tabPanel .subtab,
 .spin .spinStep,
 .stage .wide,
 .field,
 .panel,
-.fold,
 .scroll,
 .progress,
 .meter,
-#handle,
 .sliderRow,
 .rich,
 .rich strong,
 .rich em,
 .progress output,
-.sliderRow output,
 .cell .caption h2 {
   transition:
     color 0.25s,
@@ -1834,28 +1673,15 @@ dialog p {
     box-shadow 0.3s,
     border-color 0.26s;
 }
-.choices label {
-  color: #cdcddb;
-  padding: 0 10px;
-}
-.choices label.hot {
-  color: #fff;
-  background-color: var(--hover-fill);
-}
-.choices label.hot input:not(:checked) + span {
-  background-color: #36344e;
-}
 .stage .option.hot,
 .tree .branch.hot,
-.tabPanel .subtab.hot,
 .spin .spinStep.hot {
   color: #fff;
   background-color: #aaa6ff26;
   transition-duration: 0.14s;
 }
 .stage .option.hot[aria-pressed='true'],
-.tree .branch.hot[aria-pressed='true'],
-.tabPanel .subtab.hot[aria-selected='true'] {
+.tree .branch.hot[aria-pressed='true'] {
   background-color: #a59aff42;
 }
 .stage .spinStep.hot .sym,
@@ -1881,12 +1707,8 @@ dialog p {
   color: #d2d2e6;
 }
 .field input::placeholder,
-.colorField > i,
-.sliderRow .morsRange,
 .scroll .art,
 .rich .art,
-.tabPanel .art,
-.split .art,
 .tile .art,
 .skill .art {
   transition:
@@ -1894,11 +1716,6 @@ dialog p {
     box-shadow 0.28s,
     filter 0.28s,
     transform 0.28s var(--ease);
-}
-.colorField:hover > i {
-  box-shadow:
-    inset 0 0 0 1px #fff6,
-    0 0 10px color-mix(in srgb, var(--sample, #a395ff) 40%, transparent);
 }
 .stage .progress.hot i {
   box-shadow:
@@ -1935,56 +1752,31 @@ dialog p {
 .tree summary {
   border-radius: 6px;
 }
-#handle:before {
-  transition:
-    background-color 0.22s,
-    box-shadow 0.22s,
-    height 0.28s var(--ease);
-}
-#handle:is(:hover, :focus-visible) {
-  background-color: #b1a7ff26;
-}
-#handle:is(:hover, :focus-visible):before {
-  height: 38px;
-  box-shadow: 0 0 8px #b5a6ff7a;
-}
 @media (hover: hover) {
   .cell:has(.stage :is(.hot, .field:hover, .panel:hover, .rich:hover, .sliderRow:hover)) {
     border-color: rgba(var(--mist), 0.32);
   }
   .cell:has(.stage:hover) .caption h2,
-  .sliderRow:hover .morsInline,
   .progress.hot output,
   .rich:hover strong,
   .rich:hover em {
     color: #fff;
   }
-  .sliderRow:hover .morsRange {
-    filter: drop-shadow(0 0 5px #9baaff80);
-  }
-  .sliderRow:hover .morsInline,
   .progress.hot output {
     color: #baf7ff;
   }
-  .sliderRow:hover .morsRange::-webkit-slider-runnable-track {
-    box-shadow: 0 0 0 1px #a1c3f378;
-  }
   .rich:hover .art,
-  .split > span:hover .art,
-  .tabPanel [role='tabpanel']:hover .art,
   .scroll .option.hot .art {
     filter: drop-shadow(0 0 8px #aaa8ffb0) brightness(1.18);
   }
   .rich:hover .art {
     transform: rotate(-6deg) scale(1.08);
   }
-  .sliderRow:hover,
   .rich:hover {
     color: #fff;
   }
   .panel:hover,
-  .scroll:hover,
-  .fold:hover {
+  .scroll:hover {
     box-shadow:
       inset 0 0 0 1px #a2a3ee66,
       var(--hover-glow);
@@ -1995,14 +1787,6 @@ dialog p {
   }
   .tree summary:hover::marker {
     color: #fff;
-  }
-  .split > span,
-  .tabPanel [role='tabpanel'] {
-    transition: background-color 0.22s;
-  }
-  .split > span:hover,
-  .tabPanel [role='tabpanel']:hover {
-    background-color: #a0a1ff13;
   }
 }
 
@@ -2023,8 +1807,7 @@ dialog p {
 .dockTitle,
 .inspectName,
 .searchBox,
-.levels,
-.prop {
+.levels {
   display: flex;
   align-items: center;
 }
@@ -2094,7 +1877,7 @@ dialog p {
   background-color: #1d2032;
   border-color: #ada6ee75;
 }
-:is(.editor, .partDemo) input:is([type='search'], [type='number']) {
+:is(.editor, .partDemo) input[type='search'] {
   padding: 0;
   width: 100%;
   min-width: 0;
@@ -2220,40 +2003,6 @@ dialog p {
 #properties {
   padding: 0 12px 10px;
 }
-#properties summary {
-  padding: 6px 8px;
-  background-color: #acaaf40d;
-  color: #d5d7eb;
-  font-size: 13px;
-}
-#properties summary small {
-  margin-left: 6px;
-}
-#properties summary:hover {
-  background-color: #b0a9ff22;
-}
-#properties details + details {
-  margin-top: 5px;
-}
-.prop {
-  min-height: 36px;
-  gap: 8px;
-  font-size: 13px;
-  padding: 2px 6px;
-  color: #b6bbd1;
-  border-radius: 7px;
-  transition:
-    background-color 0.2s,
-    color 0.2s;
-}
-.prop:hover {
-  background-color: #b6a5ff0c;
-  color: #fff;
-}
-.prop > span:first-child {
-  width: 30%;
-  flex: none;
-}
 .console .dockTitle {
   height: auto;
   min-height: 54px;
@@ -2346,7 +2095,7 @@ dialog p {
   .console .searchBox {
     width: 100%;
   }
-  .editor input:is([type='search'], [type='number']) {
+  .editor input[type='search'] {
     font-size: 16px;
   }
 }
@@ -2390,9 +2139,6 @@ dialog p {
   padding: 7px 12px;
 }
 @media (min-width: 971px) {
-  .inspector .prop {
-    min-height: 44px;
-  }
   .inspector #properties details + details {
     margin-top: 12px;
   }
@@ -2415,11 +2161,6 @@ dialog p {
   }
 }
 
-.prop.path {
-  display: flex;
-  width: 100%;
-  text-align: left;
-}
 .path .target {
   display: flex;
   align-items: center;
@@ -2540,37 +2281,6 @@ dialog p {
 :is(#motion, .motionPart) #mPlay:active {
   background: #9380e5;
 }
-:is(#motion, .motionPart) input,
-:is(#motion, .motionPart) select {
-  height: 30px;
-  min-width: 0;
-  max-width: 100%;
-  border: 1px solid #ddddff1f;
-  border-radius: 8px;
-  background-color: #0d0f1a;
-  color: #dcdcf3;
-  padding-block: 0;
-  padding-left: 8px;
-  outline: 0;
-  font: 13px var(--sans);
-  transition:
-    border-color 0.18s,
-    box-shadow 0.18s,
-    background-color 0.18s;
-}
-:is(#motion, .motionPart) input {
-  padding-right: 8px;
-}
-:is(#motion, .motionPart) :is(input, select):hover {
-  border-color: #b1b2f267;
-  background-color: #1c1e33;
-}
-:is(#motion, .motionPart) :is(input, select):focus {
-  border-color: #aaa6ee;
-  box-shadow:
-    inset 4px 2px 10px -6px #91beff3b,
-    0 0 12px #957cff28;
-}
 :is(#motion, .motionPart) #mSpeed {
   --arrow-gap: 4px;
   margin: 0 6px;
@@ -2578,7 +2288,6 @@ dialog p {
 }
 .clockDisplay,
 .screenBottom,
-.mMeta input,
 .clipItem small,
 .trackLabel small,
 .mFoot {
@@ -2774,15 +2483,6 @@ dialog p {
 .mRow label,
 .mRow > span:first-child {
   margin-right: auto;
-}
-:is(#motion, .motionPart) .mRow input {
-  font: 12px var(--mono);
-  width: 72px;
-  text-align: right;
-  appearance: textfield;
-}
-:is(#motion, .motionPart) input::-webkit-inner-spin-button {
-  appearance: none;
 }
 :is(#motion, .motionPart) .mRow .keyAdd {
   width: 28px;
@@ -3002,9 +2702,6 @@ dialog p {
   min-width: 0;
   max-width: 112px;
   margin-left: auto;
-}
-#mGraphProps .morsNumber input {
-  font: 12px var(--mono);
 }
 :is(#motion, .motionPart) #board .morsGraphTools button {
   height: 24px;
@@ -3365,9 +3062,6 @@ dialog p {
 :is(#motion, .motionPart) .clipItem[aria-pressed='true'] .sym {
   filter: drop-shadow(0 0 5px color-mix(in srgb, var(--tone) 40%, transparent));
 }
-:is(#motion, .motionPart) .mMeta input {
-  font-family: var(--mono);
-}
 :is(#motion, .motionPart) .screenTop select:focus {
   box-shadow:
     inset 0 0 0 1px #b1adf5,
@@ -3394,14 +3088,12 @@ dialog p {
     .field,
     .wide,
     .panel,
-    .picker,
     .flowDemo,
     .separation,
     .kitMenus,
     .sliderRow,
     .stripWrap,
     .scroll,
-    .fold,
     .progress
   ):not(.spin) {
   width: min(var(--control-width), 100%);
@@ -3419,14 +3111,10 @@ dialog p {
   min-height: var(--row);
   font-size: 15px;
 }
-:is(#motion, .motionPart) :is(input, select) {
-  height: var(--compact);
-}
 #motion,
 .editor {
   --field-fill: #0e101b;
 }
-:is(#motion, .motionPart) :is(input, select),
 .searchBox {
   background-color: var(--field-fill);
   border-color: var(--field-edge);
@@ -3435,51 +3123,36 @@ dialog p {
 .stage .field:focus-within,
 .stage .wide:is(:focus-visible, [aria-expanded='true']),
 .searchBox:focus-within,
-:is(#motion, .motionPart) :is(input, select):focus,
-.codeBox:focus-within,
-.hueRow label:focus-within {
+.codeBox:focus-within {
   border-color: #aca4eb;
   background-color: #191b2c;
   box-shadow: var(--focus-glow);
 }
 .stage .option[aria-pressed='true'],
-.stage .branch[aria-pressed='true'],
-.tabPanel .subtab[aria-selected='true'] {
+.stage .branch[aria-pressed='true'] {
   background-color: var(--active-fill);
   color: #f1ebff;
 }
-.tabPanel .subtab[aria-selected='true'] {
-  box-shadow:
-    inset 0 0 0 1px #b6abff42,
-    inset 0 0 14px #b5adff12;
-  border-radius: 7px;
-}
 .stage .panel,
-.stage .scroll,
-.stage .fold {
+.stage .scroll {
   transition: var(--tool-transition);
 }
-.stage :is(.scroll, .fold) {
+.stage :is(.scroll) {
   background-color: var(--field-fill);
   border-radius: var(--radius);
   border: 1px solid var(--field-edge);
   box-shadow: inset 0 1px 3px #0002;
 }
-.stage :is(.scroll, .fold):before,
-.stage :is(.scroll, .fold):after {
+.stage :is(.scroll):before,
+.stage :is(.scroll):after {
   display: none;
 }
-.stage :is(.scroll, .fold, .panel):hover {
+.stage :is(.scroll, .panel):hover {
   border-color: var(--soft-edge);
 }
-.stage .fold:focus-within,
 .stage .scroll:focus-within {
   border-color: #aea4f2;
   box-shadow: var(--focus-glow);
-}
-.stage .fold .wide {
-  border: 0;
-  box-shadow: none;
 }
 .stage .popup {
   border-radius: 12px;
@@ -3493,7 +3166,6 @@ dialog p {
 }
 .stage
   :is(
-    .colorField,
     .kitMenus button,
     .flowDemo button,
     .textureSize button,
@@ -3562,8 +3234,6 @@ dialog p {
 .textureDemo,
 .textureSize,
 .kitMenus,
-.hueRow,
-.hueRow label,
 .reward,
 .padDemo,
 .faders,
@@ -3580,8 +3250,6 @@ dialog p {
 .separation div,
 .linkDemo button,
 .textureDemo,
-.hueRow,
-.hueRow label,
 .reward,
 .flowDemo button,
 #assetList button {
@@ -3605,8 +3273,7 @@ dialog p {
 }
 .sampleText .sym,
 .linkDemo .sym,
-.separation .sym,
-.verticalSplit .sym {
+.separation .sym {
   width: 18px;
   height: 18px;
   color: #bfb3ff;
@@ -3666,7 +3333,6 @@ dialog p {
 }
 .textureDemo code,
 .separation output,
-.colorHex,
 .faders output {
   font: 13px var(--mono);
   color: #c7c6e0;
@@ -3870,42 +3536,6 @@ dialog p {
   width: 42px;
   height: 42px;
 }
-.split.verticalSplit {
-  height: 128px;
-  grid-template-columns: 1fr;
-  grid-template-rows: var(--top, 50%) 12px 1fr;
-}
-.split.verticalSplit span {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  color: #c7c8dd;
-  font-size: 14px;
-}
-#vHandle {
-  display: grid;
-  place-items: center;
-  background: #ffffff07;
-  cursor: row-resize;
-  touch-action: none;
-  transition: var(--tool-transition);
-}
-#vHandle:before {
-  content: '';
-  width: 32px;
-  height: 3px;
-  background: #8e8fa8;
-  border-radius: 3px;
-  transition: var(--tool-transition);
-}
-#vHandle:is(:hover, :focus-visible) {
-  background: #b1a7ff24;
-  outline-offset: -2px;
-}
-#vHandle:is(:hover, :focus-visible):before {
-  background: #d5c8ff;
-  box-shadow: 0 0 8px #b5a6ff7a;
-}
 
 .codeBox {
   height: 132px;
@@ -3961,150 +3591,30 @@ dialog p {
 .codeBox textarea::selection {
   background: #9581fe59;
 }
-.picker {
-  display: grid;
-  gap: 10px;
-}
-.spectrum {
-  height: 80px;
-  position: relative;
-  background:
-    linear-gradient(transparent, #000), linear-gradient(to right, #fff, transparent), var(--hue);
-  border-radius: 9px;
-  cursor: crosshair;
-  touch-action: none;
-  box-shadow: inset 0 0 0 1px #ffffff30;
-  transition: box-shadow 0.2s;
-}
-.spectrum:hover,
-.spectrum:focus-visible {
-  box-shadow:
-    inset 0 0 0 1px #ffffff6b,
-    0 0 15px #9696fa33;
-}
-.spectrum i {
-  position: absolute;
-  left: var(--sat);
-  top: var(--dark);
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  border: 2px solid #fff;
-  box-shadow: 0 1px 4px #0b0b1fa1;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-}
-.hueRow {
-  gap: 12px;
-}
-.hue {
-  min-width: 0;
-  flex: 1;
-  width: 0;
-  height: 14px;
-  appearance: none;
-  background: linear-gradient(90deg, #ff4949, #ff0, #0f0, #0ff, #00f, #f0f, #ff4949);
-  border-radius: 12px;
-  cursor: pointer;
-}
-.hue::-webkit-slider-thumb {
-  appearance: none;
-  width: 9px;
-  height: 20px;
-  border: 2px solid white;
-  background: #1b1d2d55;
-  box-shadow: 0 2px 5px #1715229c;
-  border-radius: 4px;
-}
-.hue::-moz-range-thumb {
-  width: 6px;
-  height: 16px;
-  background: transparent;
-  border: 2px solid white;
-}
-.hueRow label {
-  border: 1px solid var(--field-edge);
-  border-radius: 8px;
-  gap: 6px;
-  padding: 6px 8px;
-  background: var(--field-fill);
-  transition: var(--tool-transition);
-}
-.hueRow label:hover {
-  border-color: var(--soft-edge);
-}
-.hueRow i {
-  width: 16px;
-  height: 16px;
-  background: var(--sample);
-  box-shadow: inset 0 0 0 1px #ffffff3d;
-  border-radius: 5px;
-}
-.colorHex {
-  border: none;
-  outline: none;
-  background: none;
-  width: 7.2ch;
-  color: #ebeaff;
-}
-#palettePopup {
-  padding: 16px 12px;
-}
-.stage .wide.colorField {
-  gap: 12px;
-  padding-left: 12px;
-}
 .faders {
   gap: 22px;
 }
 .padDemo {
   gap: 24px;
 }
-#joy {
-  width: 116px;
+.padDemo > .morsVector {
+  width: 80px;
+}
+.demoPanes {
+  width: min(100%, 256px);
   height: 116px;
-  position: relative;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  cursor: grab;
-  touch-action: none;
-  background: radial-gradient(circle, #26263d, #141520 58%, #393255 70%, #161625);
-  box-shadow:
-    inset 0 0 0 1px #b6baff7d,
-    0 0 14px #a393ff19;
-  transition: box-shadow 0.23s;
 }
-#joy:active {
-  cursor: grabbing;
+.demoPanes > span {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  background: #afaaff0a;
+  border-radius: 10px;
 }
-#joy:is(:hover, :focus-visible, :active) {
-  box-shadow:
-    inset 0 0 0 1px #b7ceffbc,
-    inset 0 0 18px #a89afa33,
-    0 0 18px #a594ff33;
-}
-#joy i {
-  position: relative;
-  pointer-events: none;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 36% 26%, #fff, #bebbf2 40%, #6b67a1 85%);
-  box-shadow:
-    inset 0 0 0 1px #f4f4ffaa,
-    inset 0 -1px 6px #c99aff75,
-    0 0 18px #a69cff4a,
-    0 6px 12px #0809239e;
-}
-.axes {
-  position: absolute;
-  inset: 9px;
-  border: 1px solid #c2b9ff24;
-  border-radius: 50%;
-  background:
-    linear-gradient(#c2b9ff44, #c2b9ff44) center/100% 1px no-repeat,
-    linear-gradient(#c2b9ff44, #c2b9ff44) center/1px 100% no-repeat;
+.demoPanes .art {
+  width: 54px;
+  height: 54px;
 }
 #assetPicker {
   width: min(430px, 94vw);
@@ -4185,12 +3695,6 @@ dialog p {
     width: 44px;
     height: calc((var(--control-height) - 2px) / 2);
   }
-  .choices label {
-    min-height: 36px;
-  }
-  .split.verticalSplit {
-    grid-template-rows: var(--top, 50%) 20px 1fr;
-  }
   .textureSize button,
   .kitMenus .drop > button {
     min-height: 36px;
@@ -4248,22 +3752,16 @@ dialog p {
 .stage .wide:hover:not([aria-expanded='true']):not(:focus-visible) {
   border-color: var(--soft-edge);
 }
-.stage .wide.colorField > i {
-  flex: none;
-}
 :is(#motion, .motionPart) .mRow label {
   white-space: nowrap;
 }
-.stage .popup :is(.hue, .spectrum):focus-visible,
-.strip:focus-visible,
-#joy:focus-visible {
+.strip:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 3px;
 }
 @media (forced-colors: active) {
-  :is(.field, .searchBox, .hueRow label, .codeBox):focus-within,
-  .stage .wide:is(:focus-visible, [aria-expanded='true']),
-  :is(#motion, .motionPart) :is(input, select):focus {
+  :is(.field, .searchBox, .codeBox):focus-within,
+  .stage .wide:is(:focus-visible, [aria-expanded='true']) {
     outline: 2px solid Highlight;
   }
 }
@@ -4368,9 +3866,6 @@ dialog p {
   color: #babcd5;
   font-size: 13px;
 }
-.partDemo .prop {
-  padding: 0 4px;
-}
 .partDemo .searchBox {
   margin: 0;
 }
@@ -4380,16 +3875,6 @@ dialog p {
 .partDemo .levels .morsButton {
   font-size: 12px;
   padding-inline: 8px;
-}
-.partDemo .prop:focus-within {
-  background-color: #b2a2ff0c;
-}
-.partDemo .prop > span:first-child {
-  width: 26%;
-}
-.partDemo :is(.morsRange, input[type='checkbox']):focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
 }
 .partResult {
   padding: 10px;
@@ -4652,16 +4137,10 @@ body {
 .morsField.kitFind {
   height: 36px;
 }
-.morsField.field:not(.multiline),
+.morsField.field,
 .stage .wide.morsField {
   height: var(--control-height);
   border-radius: var(--radius);
-}
-.stage .morsField.multiline {
-  height: auto;
-}
-.stage .morsField.multiline textarea {
-  font: 16px/1.55 var(--sans);
 }
 .morsField.field small {
   font-size: 12px;
@@ -4669,27 +4148,8 @@ body {
 #slideExample {
   width: min(100%, 248px);
 }
-.morsField:is(.field, .wide, .searchBox):hover:not(:focus-within) {
-  box-shadow:
-    inset 0 1px 3px #dedfff0b,
-    0 0 10px #bbaaff0b;
-}
-.stage .morsField:focus-within,
-.stage .morsField[aria-expanded='true'],
-.morsField.searchBox:focus-within,
-:is(#motion, .motionPart) .morsField:focus {
-  border-color: #afa7e4;
-  box-shadow: var(--mors-focus);
-  background-color: #151622;
-}
-.stage .morsField:not(select):focus-within,
-.stage .morsField[aria-expanded='true'],
-.morsField.searchBox:focus-within,
-:is(#motion, .motionPart) .morsField:not(select):focus {
-  background-image: radial-gradient(ellipse at 28% -32%, #b7b3ff15, transparent 70%);
-}
 .stage .panel,
-.stage :is(.fold, .scroll),
+.stage .scroll,
 .morsLayout.segment,
 .kitMenus,
 .textureSize,
@@ -4705,7 +4165,7 @@ body {
     inset 0 1px 3px #e0e1ff14,
     0 10px 26px #03030aca;
 }
-.stage :is(.panel, .scroll, .fold):hover {
+.stage :is(.panel, .scroll):hover {
   border-color: #c6c4fe4c;
   box-shadow:
     inset 0 0 15px #b3afff08,
@@ -4757,14 +4217,8 @@ body {
 :is(#motion, .motionPart) .clipItem .sym {
   width: 18px;
 }
-:is(#motion, .motionPart) .morsField {
-  font-size: 13px;
-}
 .partDemo .levels {
   order: 0;
-}
-.partDemo .prop {
-  min-height: 34px;
 }
 .partDemo .sampleGroup {
   background: #101119;
@@ -4907,28 +4361,12 @@ body {
   width: 156px;
   padding-right: 0;
 }
-:is(#motion, .motionPart) .morsNumber {
+:is(#motion, .motionPart) .mRow > .morsNumber {
   width: 74px;
   flex: none;
 }
 :is(#motion, .motionPart) .mMeta .morsNumber {
   width: 75px;
-}
-:is(#motion, .motionPart) .morsNumber input[type='number'],
-:is(#motion, .motionPart) .morsNumber input[type='number']:focus {
-  background: none;
-  border: none;
-  box-shadow: none;
-  outline: none;
-  width: 0;
-  height: 100%;
-  padding: 0;
-  font: 12px var(--mono);
-  cursor: ew-resize;
-  text-align: center;
-}
-:is(#motion, .motionPart) .morsNumber.typing input[type='number'] {
-  cursor: text;
 }
 #labTypes .segment {
   flex-wrap: wrap;
@@ -4941,8 +4379,6 @@ body {
 @media (max-width: 480px) {
   :is(#motion, .motionPart) .mMeta .morsNumber {
     width: 60px;
-    padding-inline: 3px;
-    gap: 2px;
   }
   #labTypes .segment {
     display: grid;
@@ -4951,6 +4387,7 @@ body {
 }
 
 .stage .morsSample {
+  padding-block: 14px 6px;
   width: min(252px, 100%);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -4968,39 +4405,9 @@ body {
   font: inherit;
   color: #d5d4ee;
 }
-.morsDemoRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  color: var(--mors-dim);
-  font-size: 14px;
-  gap: 12px;
-}
-.morsDemoRow .morsNumber {
-  flex: 1;
-  max-width: 145px;
-}
-.morsSample .morsVector > .morsNumber.compact {
-  padding-right: 3px;
-  gap: 1px;
-}
-.morsSample .morsVector .morsAxis {
-  width: 18px;
-}
-.morsSample .morsVector input {
-  font: 12px var(--mono);
-}
+.morsSample > .stack,
 .morsSample .morsAnchors {
   justify-self: center;
-}
-.morsSample .morsCombo {
-  font-size: 14px;
-}
-.morsSample .morsColorTools .morsNumber {
-  width: 58px;
-}
-.morsSample .morsColorTools {
-  --btn-h: 30px;
 }
 .morsSample .morsTags {
   max-height: 96px;
@@ -5016,19 +4423,6 @@ body {
 
 .labPreview > .morsLayout.morsAnchors {
   width: 116px;
-}
-#configLab .morsVector .morsNumber {
-  padding-inline: 0 3px;
-  gap: 1px;
-}
-#configLab .morsVector .morsAxis {
-  width: 18px;
-}
-#configLab .morsVector input {
-  font: 12px var(--mono);
-}
-#configLab .morsColorTools .morsNumber {
-  width: 58px;
 }
 @media (max-width: 420px) {
   #labOptions > .morsLayout:has(> .morsVector) {
@@ -5056,42 +4450,6 @@ body {
   min-width: 100px;
 }
 
-/* Inspector rows use the standard compact controls. */
-.prop.morsChoice {
-  justify-content: flex-start;
-  gap: 8px;
-  min-height: 36px;
-  font-size: 13px;
-  color: #b6bbd1;
-}
-.prop.morsChoice:hover {
-  color: #fff;
-}
-.prop .morsVector {
-  flex: 1;
-}
-.prop .morsVector .morsNumber {
-  gap: 2px;
-  padding-inline: 0 3px;
-  font: 12px var(--mono);
-}
-.prop .morsVector .morsAxis {
-  width: 18px;
-}
-.prop .morsNumber.compact {
-  font: 12px var(--mono);
-}
-.prop.morsSlider .morsNumber {
-  width: 58px;
-  padding: 0 4px;
-  gap: 1px;
-}
-.prop.morsSlider .morsRange {
-  flex: 1;
-}
-.prop .morsSwitch {
-  flex: none;
-}
 #coords {
   display: flex;
   align-items: center;
@@ -5108,39 +4466,12 @@ body {
 #coords .morsInline:last-of-type {
   width: 48px;
 }
-#coords .morsInline:first-child {
-  --axis: #ffacb6;
-}
-#coords .morsInline:nth-child(2) {
-  --axis: #80e5cc;
-}
-#coords .morsInline:not(:last-of-type) input {
-  text-align: left;
-}
 #coords.hiddenObject .morsInline,
 #coords:not(.hiddenObject) small {
   display: none;
 }
 #coords small {
   padding: 5px;
-}
-.sliderRow.morsSlider {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 6px;
-  align-items: center;
-}
-.sliderRow.morsSlider .morsRange {
-  grid-column: 1/-1;
-  grid-row: 2;
-  width: 100%;
-}
-.sliderRow .morsNumber {
-  grid-column: 2;
-  grid-row: 1;
-}
-.faders .morsVertical .morsNumber {
-  height: 24px;
 }
 .switchRow.morsChoice {
   gap: 16px;
@@ -5159,25 +4490,6 @@ body {
   outline-offset: 5px;
 }
 
-.morsNumber.morsInline:has(.morsSuffix) input[type='number'] {
-  text-align: right;
-}
-.sliderRow .morsNumber.morsInline {
-  width: 6.6ch;
-  gap: 3px;
-}
-#joyAxes {
-  display: grid;
-  gap: 6px;
-}
-#joyAxes .morsNumber {
-  width: 80px;
-  --axis: #ffacb6;
-  font: 12px var(--mono);
-}
-#joyAxes .morsNumber + .morsNumber {
-  --axis: #80e5cc;
-}
 :is(#motion, .motionPart) .clockDisplay,
 :is(#motion, .motionPart) #frameCount {
   display: flex;
@@ -5196,12 +4508,6 @@ body {
 }
 :is(#motion, .motionPart) #frameCount .morsInline {
   width: 32px;
-}
-:is(#motion, .motionPart) .clockDisplay .morsInline:first-child input {
-  color: #d6ccff;
-}
-:is(#motion, .motionPart) .morsNumber.morsInline input[type='number'] {
-  font: inherit;
 }
 :is(#motion, .motionPart) .mRow .morsDragLabel:hover,
 :is(#motion, .motionPart) .mMeta .morsDragLabel:hover {
@@ -5227,24 +4533,6 @@ body {
 #labOptions .morsSlider {
   width: min(200px, 68%);
 }
-#labOptions .morsSlider .morsNumber {
-  width: 6.4ch;
-}
-#configLab .morsVector:has(> .morsNumber:nth-child(4)) {
-  display: grid;
-  grid-template-columns: 1fr 1fr auto;
-  gap: 4px;
-}
-#configLab .morsVector:has(> .morsNumber:nth-child(4)) > .morsNumber {
-  width: 100%;
-}
-#configLab .morsVector:has(> .morsNumber:nth-child(4)) > .morsNumber:nth-child(3) {
-  grid-column: 1;
-}
-#configLab .morsVector:has(> .morsNumber:nth-child(4)) > .morsButton {
-  grid-area: 1 / 3 / 3 / 4;
-}
-
 .hierarchy .art {
   width: 17px;
   height: 17px;

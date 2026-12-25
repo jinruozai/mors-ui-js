@@ -370,3 +370,143 @@ test('window blur cancels a captured edit and removes the global scrub cursor', 
     ]),
   ).toEqual([[2, 7], [], false])
 })
+
+test('selection changes mount only shared fields and preserve the filter and disclosure state', async ({
+  page,
+}) => {
+  await page.evaluate(() => {
+    window.form = ui.editor.propertyForm({
+      targets: [],
+      groups: [
+        {
+          label: 'Layout',
+          open: false,
+          fields: [
+            { kind: 'vector', key: 'size', label: 'Size' },
+            { kind: 'toggle', key: 'roof', label: 'Roof' },
+            { kind: 'number', key: 'pitch', label: 'Pitch', visibleWhen: (t) => t.roof },
+          ],
+        },
+      ],
+    })
+    document.body.append(form)
+  })
+  const group = page.locator('details')
+  await expect(group).toBeHidden()
+  await page.evaluate(() => {
+    form.setFilter('size')
+    form.setTargets([{ size: [1, 2], roof: true, pitch: 42 }])
+  })
+  await expect(page.locator('.morsVector input')).toHaveCount(2)
+  await expect(page.getByLabel('Pitch')).toBeHidden()
+  await page.evaluate(() => form.setFilter(''))
+  await expect(group).toHaveJSProperty('open', false)
+  await page.locator('summary').click()
+  await expect(page.getByLabel('Pitch')).toHaveValue('42')
+  await page.getByRole('switch').click()
+  await expect(page.getByLabel('Pitch')).toBeHidden()
+  await page.evaluate(() => form.setTargets([{ size: [7, 8, 9], roof: true }]))
+  await expect(page.getByLabel('Size Z')).toHaveValue('9')
+  await expect(page.getByLabel('Pitch')).toHaveCount(0)
+  await page.evaluate(() => form.setTargets([{ size: [1, 2] }, { size: [3, 4, 5], pitch: 6 }]))
+  await expect(group).toBeHidden()
+  await page.evaluate(() => {
+    form.destroy()
+    form.setTargets(initial)
+  })
+  await expect(group).toBeHidden()
+})
+
+test('array actions preserve each target including nested arrays and reject absent rows', async ({
+  page,
+}) => {
+  await page.evaluate(() => {
+    initial[0].size = [[1, 2], [3]]
+    initial[1].size = [[7, 8], [9]]
+    mount({ kind: 'array', createItem: () => [4] })
+    const a = form.querySelector('.morsCollection')
+    a.querySelector('.morsCollection').move(1, 0)
+    a.move(0, 1)
+    a.insert([4])
+    a.remove(0)
+  })
+  expect(await page.evaluate(() => historyLog.map((m) => m.targets.map((t) => t.size)))).toEqual([
+    [
+      [[2, 1], [3]],
+      [[8, 7], [9]],
+    ],
+    [
+      [[3], [2, 1]],
+      [[9], [8, 7]],
+    ],
+    [
+      [[3], [2, 1], [4]],
+      [[9], [8, 7], [4]],
+    ],
+    [
+      [[2, 1], [4]],
+      [[8, 7], [4]],
+    ],
+  ])
+  await page.evaluate(() => {
+    form.setTargets([{ size: [1, 2] }, { size: [3] }])
+    form.querySelector('.morsCollection').remove(1)
+  })
+  await expect(page.getByRole('alert')).toBeVisible()
+  expect(await page.evaluate(() => form.getTargets().map((t) => t.size))).toEqual([[1, 2], [3]])
+})
+
+test('dictionary rename and removal preserve each selected value', async ({ page }) => {
+  await page.evaluate(() => {
+    initial[0].size = { a: 1, b: 2 }
+    initial[1].size = { a: 7, b: 8 }
+    mount({ kind: 'dict' })
+  })
+  const key = page.getByLabel('键名').first()
+  await key.fill('c')
+  await key.blur()
+  await page.getByRole('button', { name: '删除' }).last().click()
+  expect(await page.evaluate(() => historyLog.map((m) => m.targets.map((t) => t.size)))).toEqual([
+    [
+      { c: 1, b: 2 },
+      { c: 7, b: 8 },
+    ],
+    [{ c: 1 }, { c: 7 }],
+  ])
+})
+test('a change callback can replace selection without committing to its successor', async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const f = ui.editor.propertyForm({
+      targets: [{ id: 1, on: false }],
+      groups: [{ label: 'Test', fields: [{ key: 'on', kind: 'toggle', label: 'Active' }] }],
+      onChange() {
+        f.setTargets([{ id: 2, on: false }])
+      },
+      onMutation: (e) => historyLog.push(e),
+    })
+    document.body.append(f)
+    f.querySelector('input').click()
+    return [f.getTargets(), historyLog]
+  })
+  expect(result).toEqual([[{ id: 2, on: false }], []])
+})
+
+test('no history for a restored nested value and no cross-key writes between mismatched arrays', async ({
+  page,
+}) => {
+  await page.evaluate(() => {
+    initial[0].size = [{ id: 'a', width: 3 }]
+    initial[1].size = [{ id: 'b', width: 4 }]
+    mount({ kind: 'array', itemKey: (v) => v.id })
+  })
+  const width = page.getByLabel('width', { exact: true })
+  await width.fill('5')
+  await width.press('Enter')
+  await expect(page.getByRole('alert')).toBeVisible()
+  expect(await page.evaluate(() => form.getTargets())).toEqual(await page.evaluate(() => initial))
+  await page.evaluate(() => form.setTargets([initial[0]]))
+  await width.fill('4')
+  await width.fill('3')
+  await width.press('Enter')
+  expect(await page.evaluate(() => historyLog)).toEqual([])
+})

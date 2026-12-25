@@ -202,7 +202,7 @@
             >组合预览</a
           >
         </nav>
-        <button class="morsButton quiet compact" id="openLab" title="组件参数" aria-label="组件参数">
+        <button data-tone="quiet" data-compact id="openLab" title="组件参数" aria-label="组件参数">
           <svg aria-hidden="true" class="sym" viewBox="0 0 24 24"><use href="#adjust" /></svg
           ><span>组件参数</span>
         </button>
@@ -271,27 +271,23 @@
       </div>
       <main class="grid">
         <div class="visuallyHidden" role="status" id="total"></div>
-        <section class="cell pink" data-component="button" data-set="基础">
+        <section class="cell pink" data-variant="standard" data-set="基础">
           <div class="caption">
             <span>01</span>
-            <h2>操作按钮</h2>
+            <h2>探索与收藏</h2>
             <small>Button</small>
           </div>
           <div class="stage">
             <div class="inline">
-              <button
-                type="button"
-                data-react
-                class="morsButton primary"
-                aria-label="开始探索"
-                id="explore"
-              >
+              <button type="button" data-react data-tone="primary" aria-label="开始探索" id="explore">
                 <svg aria-hidden="true" class="sym" viewBox="0 0 24 24"><use href="#sparkles" /></svg
                 >开始探索</button
               ><button
                 type="button"
                 data-react
-                class="morsButton secondary round like iconOnly"
+                data-tone="secondary"
+                class="round like"
+                data-icon-only
                 aria-label="收藏"
                 id="like"
                 aria-pressed="true"
@@ -303,13 +299,13 @@
         </section>
         <section
           class="cell"
-          data-component="toggle"
+          data-variant="standard"
           data-set="基础"
           data-search="紧凑开关 Toggle Compact"
         >
           <div class="caption">
             <span>02</span>
-            <h2>开关</h2>
+            <h2>弹簧开关动效</h2>
             <small>CheckButton</small>
           </div>
           <div class="stage">
@@ -324,10 +320,10 @@
             </div>
           </div>
         </section>
-        <section class="cell blue" data-component="lensTabs" data-set="容器">
+        <section class="cell blue" data-variant="game" data-set="容器">
           <div class="caption">
             <span>03</span>
-            <h2>透镜标签</h2>
+            <h2>游戏菜单动效</h2>
             <small>TabBar</small>
           </div>
           <div class="stage">
@@ -372,16 +368,16 @@
           </div>
           <div class="stage">
             <div class="actionGrid" role="group" aria-label="旅行笔记操作">
-              <button class="morsButton primary" id="saveNote" title="主按钮 · 导出旅行笔记">
+              <button data-tone="primary" id="saveNote" title="主按钮 · 导出旅行笔记">
                 <svg class="sym" aria-hidden="true" viewBox="0 0 24 24"><use href="#mSave" /></svg
                 >保存</button
-              ><button class="morsButton secondary" id="previewNote" title="默认按钮 · 预览旅行笔记">
+              ><button data-tone="secondary" id="previewNote" title="默认按钮 · 预览旅行笔记">
                 <svg class="sym" aria-hidden="true" viewBox="0 0 24 24"><use href="#eyeOpen" /></svg
                 >预览</button
-              ><button class="morsButton quiet" id="editNote" title="轻量按钮 · 编辑旅行笔记">
+              ><button data-tone="quiet" id="editNote" title="轻量按钮 · 编辑旅行笔记">
                 <svg class="sym" aria-hidden="true" viewBox="0 0 24 24"><use href="#chat" /></svg
                 >编辑</button
-              ><button class="morsButton danger" id="removeNote" title="危险按钮 · 清空旅行笔记">
+              ><button data-tone="danger" id="removeNote" title="危险按钮 · 清空旅行笔记">
                 <svg class="sym" aria-hidden="true" viewBox="0 0 24 24"><use href="#clear" /></svg>清空
               </button>
             </div>
@@ -416,10 +412,10 @@
           </div>
           <div class="stage">
             <div class="btnSizes" role="group" aria-label="设置操作按钮尺寸">
-              <button class="morsButton secondary compact" data-size="compact" aria-pressed="false">
+              <button data-tone="secondary" data-compact data-size="compact" aria-pressed="false">
                 小号</button
-              ><button class="morsButton secondary" data-size="regular" aria-pressed="true">标准</button
-              ><button class="morsButton secondary large" data-size="large" aria-pressed="false">
+              ><button data-tone="secondary" data-size="regular" aria-pressed="true">标准</button
+              ><button data-tone="secondary" data-large data-size="large" aria-pressed="false">
                 大号
               </button>
             </div>
@@ -434,10 +430,10 @@
           <div class="stage">
             <div class="stateExamples">
               <div class="inline">
-                <button id="loadExample" class="morsButton secondary">
+                <button id="loadExample" data-tone="secondary">
                   <svg class="sym" aria-hidden="true" viewBox="0 0 24 24"><use href="#reload" /></svg
                   ><span>加载资源</span></button
-                ><button id="unlockExample" class="morsButton quiet" disabled>
+                ><button id="unlockExample" data-tone="quiet" disabled>
                   <svg class="sym" aria-hidden="true" viewBox="0 0 24 24"><use href="#gem" /></svg
                   ><span>未解锁</span>
                 </button>
@@ -446,10 +442,10 @@
             </div>
           </div>
         </section>
-        <section class="cell" data-component="ability" data-set="数值">
+        <section class="cell" data-variant="game" data-set="数值">
           <div class="caption">
             <span>09</span>
-            <h2>纹理进度</h2>
+            <h2>星闪倒计时</h2>
             <small>TextureProgressBar</small>
           </div>
           <div class="stage">
@@ -461,10 +457,10 @@
             </button>
           </div>
         </section>
-        <section class="cell blue" data-component="progress" data-set="数值">
+        <section class="cell blue" data-variant="standard" data-set="数值">
           <div class="caption">
             <span>10</span>
-            <h2>进度条</h2>
+            <h2>自动加载动效</h2>
             <small>ProgressBar</small>
           </div>
           <div class="stage">
@@ -479,60 +475,6 @@
               <span class="progressTitle">资源加载 <output id="pct">68%</output></span
               ><span class="meter morsMeter"><i></i></span>
             </button>
-          </div>
-        </section>
-        <section class="cell" data-component="check" data-set="基础">
-          <div class="caption">
-            <span>11</span>
-            <h2>复选框</h2>
-            <small>CheckBox</small>
-          </div>
-          <div class="stage">
-            <div class="choices">
-              <label class="morsCheck"
-                ><input type="checkbox" name="checkbox" checked /><span
-                  ><svg aria-hidden="true" class="sym" viewBox="0 0 24 24">
-                    <use href="#check" /></svg></span
-                >界面音效</label
-              ><label class="morsCheck"
-                ><input type="checkbox" name="checkbox" /><span
-                  ><svg aria-hidden="true" class="sym" viewBox="0 0 24 24">
-                    <use href="#check" /></svg></span
-                >角色语音</label
-              ><label class="morsCheck"
-                ><input type="checkbox" name="checkbox" checked /><span
-                  ><svg aria-hidden="true" class="sym" viewBox="0 0 24 24">
-                    <use href="#check" /></svg></span
-                >背景音乐</label
-              >
-            </div>
-          </div>
-        </section>
-        <section class="cell blue" data-component="radioGroup" data-set="基础">
-          <div class="caption">
-            <span>12</span>
-            <h2>单选组</h2>
-            <small>ButtonGroup</small>
-          </div>
-          <div class="stage">
-            <div class="choices">
-              <label class="morsCheck"
-                ><input type="radio" name="radio" /><span
-                  ><svg aria-hidden="true" class="sym" viewBox="0 0 24 24">
-                    <use href="#check" /></svg></span
-                >剧情模式</label
-              ><label class="morsCheck"
-                ><input type="radio" name="radio" checked /><span
-                  ><svg aria-hidden="true" class="sym" viewBox="0 0 24 24">
-                    <use href="#check" /></svg></span
-                >冒险模式</label
-              ><label class="morsCheck"
-                ><input type="radio" name="radio" /><span
-                  ><svg aria-hidden="true" class="sym" viewBox="0 0 24 24">
-                    <use href="#check" /></svg></span
-                >挑战模式</label
-              >
-            </div>
           </div>
         </section>
         <section class="cell" data-variant="standard" data-set="数值">
@@ -568,7 +510,7 @@
             <small>NumberInput</small>
           </div>
           <div class="stage">
-            <div class="morsSample" id="scrubDemo">
+            <div class="morsSample">
               <small>左右拖动数字，单击输入<br /><kbd>Shift</kbd> 加速 · <kbd>Ctrl / ⌘</kbd> 微调</small>
             </div>
           </div>
@@ -589,12 +531,12 @@
             <h2>双端滑杆</h2>
             <small>RangeSlider</small>
           </div>
-          <div class="stage"><div class="morsSample" id="rangeDemo"></div></div>
+          <div class="stage"><div class="morsSample"></div></div>
         </section>
-        <section class="cell blue" data-component="input" data-set="输入">
+        <section class="cell blue" data-variant="standard" data-set="输入">
           <div class="caption">
             <span>17</span>
-            <h2>文本输入</h2>
+            <h2>角色名称</h2>
             <small>LineEdit</small>
           </div>
           <div class="stage">
@@ -688,7 +630,7 @@
             <h2>搜索选择</h2>
             <small>ComboBox</small>
           </div>
-          <div class="stage"><div class="morsSample" id="comboDemo"></div></div>
+          <div class="stage"><div class="morsSample"></div></div>
         </section>
         <section class="cell pink" data-component="tagInput" data-set="输入" data-search="标记">
           <div class="caption">
@@ -697,7 +639,7 @@
             <small>TagInput</small>
           </div>
           <div class="stage">
-            <div class="morsSample" id="tagDemo"><small>回车添加 · 退格移除</small></div>
+            <div class="morsSample"><small>回车添加 · 退格移除</small></div>
           </div>
         </section>
         <section class="cell" data-component="gradientInput" data-set="输入" data-search="颜色 色标">
@@ -707,68 +649,36 @@
             <small>GradientInput</small>
           </div>
           <div class="stage">
-            <div class="morsSample" id="gradientDemo">
+            <div class="morsSample">
               <small>单击色带添加色标 · 拖动调整位置</small>
             </div>
           </div>
         </section>
-        <section class="cell pink" data-component="colorInput" data-set="输入">
+        <section class="cell pink" data-variant="standard" data-set="输入">
           <div class="caption">
             <span>22</span>
-            <h2>拾色按钮</h2>
+            <h2>颜色输入联动</h2>
             <small>ColorPickerButton</small>
           </div>
-          <div class="stage">
-            <div class="drop">
-              <input id="color" type="hidden" value="#a395ff" /><button
-                class="morsField surface wide colorField"
-                id="paletteOpen"
-                aria-label="选择颜色"
-                aria-controls="palettePopup"
-                aria-expanded="false"
-                data-react
-              >
-                <i aria-hidden="true"></i><output id="hex">#A395FF</output
-                ><svg aria-hidden="true" class="sym down" viewBox="0 0 24 24"><use href="#arrow" /></svg>
-              </button>
-              <div class="surface popup" id="palettePopup" hidden>
-                <div class="picker">
-                  <div
-                    class="spectrum"
-                    tabindex="0"
-                    role="group"
-                    aria-label="饱和度和明度，方向键调整"
-                    title="左右调整饱和度，上下调整明度"
-                  >
-                    <i></i>
-                  </div>
-                  <div class="hueRow">
-                    <input type="range" min="0" max="359" class="hue" aria-label="色相" /><label
-                      ><i></i
-                      ><input
-                        class="colorHex"
-                        maxlength="7"
-                        aria-label="十六进制颜色"
-                        spellcheck="false"
-                    /></label>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+          <div class="stage" id="colorLink"></div>
         </section>
-        <section class="cell" data-component="textarea" data-set="输入">
+        <section class="cell" data-variant="standard" data-set="输入">
           <div class="caption">
             <span>23</span>
-            <h2>多行文本</h2>
+            <h2>旅行笔记</h2>
             <small>TextEdit</small>
           </div>
           <div class="stage">
-            <label class="morsField field multiline">
-              <textarea aria-label="旅行笔记" placeholder="写下旅行笔记…" maxlength="200">
+            <textarea
+              data-field
+              id="travelNote"
+              rows="4"
+              aria-label="旅行笔记"
+              placeholder="写下旅行笔记…"
+              maxlength="200"
+            >
 星海巡游
 下一站，浮空群岛。</textarea>
-            </label>
           </div>
         </section>
         <section class="cell blue" data-variant="standard" data-set="基础">
@@ -840,34 +750,6 @@
                 ><button type="button" data-react class="surface option" aria-label="重置颜色">
                   重置颜色
                 </button>
-              </div>
-            </div>
-          </div>
-        </section>
-        <section class="cell" data-component="disclosure" data-set="容器">
-          <div class="caption">
-            <span>27</span>
-            <h2>折叠面板</h2>
-            <small>FoldableContainer</small>
-          </div>
-          <div class="stage">
-            <div class="surface fold">
-              <button
-                type="button"
-                data-react
-                class="morsField surface wide"
-                aria-label="显示任务详情"
-                id="fold"
-                aria-expanded="true"
-                aria-controls="quest"
-              >
-                <svg aria-hidden="true" class="sym" viewBox="0 0 24 24"><use href="#sparkles" /></svg
-                >星海巡游<svg aria-hidden="true" class="sym down" viewBox="0 0 24 24">
-                  <use href="#arrow" />
-                </svg>
-              </button>
-              <div id="quest">
-                <p>在月影森林收集星尘　<span>3 / 5</span></p>
               </div>
             </div>
           </div>
@@ -958,59 +840,6 @@
           </div>
           <div class="stage"><div class="tree panel" id="mapTree"></div></div>
         </section>
-        <section class="cell blue" data-component="tabs" data-set="容器">
-          <div class="caption">
-            <span>30</span>
-            <h2>标签容器</h2>
-            <small>TabContainer</small>
-          </div>
-          <div class="stage">
-            <div class="panel tabPanel">
-              <div role="tablist" aria-label="资源">
-                <button
-                  type="button"
-                  data-react
-                  class="surface subtab"
-                  aria-label="材料"
-                  role="tab"
-                  aria-selected="true"
-                  tabindex="0"
-                >
-                  材料</button
-                ><button
-                  type="button"
-                  data-react
-                  class="surface subtab"
-                  aria-label="宝石"
-                  role="tab"
-                  aria-selected="false"
-                  tabindex="-1"
-                >
-                  宝石</button
-                ><button
-                  type="button"
-                  data-react
-                  class="surface subtab"
-                  aria-label="收藏"
-                  role="tab"
-                  aria-selected="false"
-                  tabindex="-1"
-                >
-                  收藏
-                </button>
-              </div>
-              <div role="tabpanel">
-                <svg class="art" aria-hidden="true" viewBox="0 0 64 64"><use href="#moon" /></svg>星月石
-              </div>
-              <div role="tabpanel" hidden>
-                <svg class="art" aria-hidden="true" viewBox="0 0 64 64"><use href="#gem" /></svg>星辉水晶
-              </div>
-              <div role="tabpanel" hidden>
-                <svg class="art" aria-hidden="true" viewBox="0 0 64 64"><use href="#planet" /></svg>星环
-              </div>
-            </div>
-          </div>
-        </section>
         <section class="cell pink" data-component="split" data-set="容器">
           <div class="caption">
             <span>31</span>
@@ -1018,40 +847,24 @@
             <small>HSplitContainer</small>
           </div>
           <div class="stage">
-            <div class="split panel">
+            <div class="demoPanes">
               <span
                 ><svg class="art" aria-hidden="true" viewBox="0 0 64 64"><use href="#planet" /></svg
               ></span>
-              <div
-                role="separator"
-                id="handle"
-                aria-label="调整左右宽度"
-                aria-valuemin="28"
-                aria-valuemax="72"
-                aria-valuenow="45"
-                aria-orientation="vertical"
-                tabindex="0"
-              ></div>
               <span
                 ><svg class="art" aria-hidden="true" viewBox="0 0 64 64"><use href="#moon" /></svg
               ></span>
             </div>
           </div>
         </section>
-        <section class="cell" data-component="dialog" data-set="弹窗">
+        <section class="cell" data-variant="standard" data-set="弹窗">
           <div class="caption">
             <span>32</span>
-            <h2>确认对话框</h2>
+            <h2>地图切换弹窗</h2>
             <small>ConfirmationDialog</small>
           </div>
           <div class="stage">
-            <button
-              type="button"
-              data-react
-              class="morsButton secondary"
-              aria-label="打开弹窗"
-              id="showDialog"
-            >
+            <button type="button" data-react data-tone="secondary" aria-label="打开弹窗" id="showDialog">
               <svg aria-hidden="true" class="sym" viewBox="0 0 24 24"><use href="#layers" /></svg
               >打开弹窗
             </button>
@@ -1064,13 +877,7 @@
             <small>AcceptDialog</small>
           </div>
           <div class="stage">
-            <button
-              type="button"
-              data-react
-              class="morsButton secondary"
-              aria-label="查看提示"
-              id="showInfo"
-            >
+            <button type="button" data-react data-tone="secondary" aria-label="查看提示" id="showInfo">
               <svg aria-hidden="true" class="sym" viewBox="0 0 24 24"><use href="#info" /></svg>查看提示
             </button>
           </div>
@@ -1086,7 +893,7 @@
               <button
                 type="button"
                 data-react
-                class="morsButton secondary"
+                data-tone="secondary"
                 aria-label="查看详情"
                 id="detail"
                 aria-expanded="false"
@@ -1190,28 +997,10 @@ func _process(dt):
         <section class="cell pink" data-variant="standard" data-set="输入">
           <div class="caption">
             <span>39</span>
-            <h2>拾色器</h2>
+            <h2>内嵌拾色器</h2>
             <small>ColorPicker</small>
           </div>
-          <div class="stage">
-            <div class="picker">
-              <div
-                class="spectrum"
-                tabindex="0"
-                role="group"
-                aria-label="饱和度和明度，方向键调整"
-                title="左右调整饱和度，上下调整明度"
-              >
-                <i></i>
-              </div>
-              <div class="hueRow">
-                <input type="range" min="0" max="359" class="hue" aria-label="色相" /><label
-                  ><i></i
-                  ><input class="colorHex" maxlength="7" aria-label="十六进制颜色" spellcheck="false"
-                /></label>
-              </div>
-            </div>
-          </div>
+          <div class="stage" id="colorInline"></div>
         </section>
         <section class="cell blue" data-variant="standard" data-set="数值">
           <div class="caption">
@@ -1228,13 +1017,7 @@ func _process(dt):
             <small>VirtualJoystick</small>
           </div>
           <div class="stage">
-            <div class="padDemo">
-              <div id="joy" role="group" tabindex="0" aria-label="虚拟摇杆，拖动或使用方向键">
-                <div class="axes"></div>
-                <i></i>
-              </div>
-              <div id="joyAxes"></div>
-            </div>
+            <div class="padDemo"></div>
           </div>
         </section>
         <section class="cell blue" data-variant="standard" data-set="容器">
@@ -1352,21 +1135,11 @@ func _process(dt):
             <small>VSplitContainer</small>
           </div>
           <div class="stage">
-            <div class="split panel verticalSplit">
+            <div class="demoPanes vertical">
               <span
                 ><svg aria-hidden="true" class="sym" viewBox="0 0 24 24"><use href="#layers" /></svg>
                 场景视图</span
               >
-              <div
-                role="separator"
-                id="vHandle"
-                aria-label="调整上下高度"
-                aria-valuemin="28"
-                aria-valuemax="72"
-                aria-valuenow="50"
-                aria-orientation="horizontal"
-                tabindex="0"
-              ></div>
               <span
                 ><svg aria-hidden="true" class="sym" viewBox="0 0 24 24"><use href="#terminal" /></svg>
                 输出台</span
@@ -1374,10 +1147,10 @@ func _process(dt):
             </div>
           </div>
         </section>
-        <section class="cell pink" data-component="panel" data-set="容器">
+        <section class="cell pink" data-variant="standard" data-set="容器">
           <div class="caption">
             <span>46</span>
-            <h2>面板容器</h2>
+            <h2>成就奖励卡</h2>
             <small>PanelContainer</small>
           </div>
           <div class="stage">
@@ -1445,7 +1218,7 @@ func _process(dt):
             <small>FileDialog</small>
           </div>
           <div class="stage">
-            <button id="pickFile" class="morsButton secondary" data-react>
+            <button id="pickFile" data-tone="secondary" data-react>
               <svg aria-hidden="true" class="sym" viewBox="0 0 24 24"><use href="#folder" /></svg
               >打开资源
             </button>
@@ -1468,7 +1241,9 @@ func _process(dt):
               <div class="toolRack">
                 <span data-control="history"></span><span data-control="grid"></span
                 ><button
-                  class="morsButton quiet compact iconOnly"
+                  data-tone="quiet"
+                  data-compact
+                  data-icon-only
                   id="resetSprite"
                   aria-label="重置对象属性"
                   title="重置对象属性"
@@ -1523,7 +1298,9 @@ func _process(dt):
                 <button
                   aria-label="向左移动"
                   title="向左移动 10 px"
-                  class="morsButton quiet compact iconOnly"
+                  data-tone="quiet"
+                  data-compact
+                  data-icon-only
                   data-offset="0"
                 >
                   <svg class="sym" aria-hidden="true" viewBox="0 0 24 24">
@@ -1532,7 +1309,9 @@ func _process(dt):
                 ><button
                   aria-label="向上移动"
                   title="向上移动 10 px"
-                  class="morsButton quiet compact iconOnly"
+                  data-tone="quiet"
+                  data-compact
+                  data-icon-only
                   data-offset="1"
                 >
                   <svg class="sym" aria-hidden="true" viewBox="0 0 24 24">
@@ -1541,7 +1320,9 @@ func _process(dt):
                 ><button
                   aria-label="向下移动"
                   title="向下移动 10 px"
-                  class="morsButton quiet compact iconOnly"
+                  data-tone="quiet"
+                  data-compact
+                  data-icon-only
                   data-offset="2"
                 >
                   <svg class="sym" aria-hidden="true" viewBox="0 0 24 24">
@@ -1550,7 +1331,9 @@ func _process(dt):
                 ><button
                   aria-label="向右移动"
                   title="向右移动 10 px"
-                  class="morsButton quiet compact iconOnly"
+                  data-tone="quiet"
+                  data-compact
+                  data-icon-only
                   data-offset="3"
                 >
                   <svg class="sym" aria-hidden="true" viewBox="0 0 24 24"><use href="#arrow" /></svg>
@@ -1564,7 +1347,7 @@ func _process(dt):
             ><svg class="art" viewBox="0 0 64 64" aria-hidden="true"><use href="#gem" /></svg
             ><b id="partName">Crystal</b></span
           ><span>与编辑器同步</span
-          ><button id="viewParts" class="morsButton compact secondary">
+          ><button id="viewParts" data-tone="secondary" data-compact>
             打开编辑器<svg class="sym" aria-hidden="true" viewBox="0 0 24 24"><use href="#arrow" /></svg>
           </button>
         </aside>
@@ -1609,7 +1392,7 @@ func _process(dt):
             <div class="partDemo">
               <div class="keySample">
                 <span id="keySampleName"></span
-                ><button class="morsButton compact quiet" id="openLane">
+                ><button data-tone="quiet" data-compact id="openLane">
                   <svg aria-hidden="true" class="sym" viewBox="0 0 24 24"><use href="#mFilm" /></svg
                   >时间轴
                 </button>
@@ -1630,7 +1413,7 @@ func _process(dt):
             <h2>缓动曲线</h2>
             <small>CurveInput</small>
           </div>
-          <div class="stage"><div class="morsSample" id="curveDemo"></div></div>
+          <div class="stage"><div class="morsSample"></div></div>
         </section>
         <section
           class="cell pink"
@@ -1643,14 +1426,19 @@ func _process(dt):
             <h2>布局锚点</h2>
             <small>AnchorPicker</small>
           </div>
-          <div class="stage"><div class="morsSample" id="anchorDemo"></div></div>
+          <div class="stage"><div class="morsSample"></div></div>
         </section>
         <div id="extras" hidden>
           <h2>样式与扩展示例</h2>
           <small></small>
         </div>
         <div id="noKit" hidden>
-          当前分类没有匹配的组件<button id="clearSearch" type="button" class="morsButton compact">
+          当前分类没有匹配的组件<button
+            id="clearSearch"
+            type="button"
+            data-tone="secondary"
+            data-compact
+          >
             清空搜索
           </button>
         </div>
@@ -2325,8 +2113,8 @@ func _process(dt):
           <h2 id="noteTitle">旅行笔记</h2>
           <p id="noteBody"></p>
           <div class="inline">
-            <button class="morsButton secondary" value="cancel">关闭</button
-            ><button class="morsButton danger" value="clear" id="confirmErase">确认清空</button>
+            <button data-tone="secondary" type="submit" value="cancel">关闭</button
+            ><button data-tone="danger" type="submit" value="clear" id="confirmErase">确认清空</button>
           </div>
         </form>
       </dialog>
@@ -2345,8 +2133,8 @@ func _process(dt):
           /></label>
           <div id="assetList" role="group" aria-label="示例项目文件"></div>
           <div class="inline">
-            <button class="morsButton secondary" type="button" id="closeAssets">取消</button
-            ><button class="morsButton primary" id="useAsset" type="submit">在编辑器打开</button>
+            <button data-tone="secondary" type="button" id="closeAssets">取消</button
+            ><button data-tone="primary" id="useAsset" type="submit">在编辑器打开</button>
           </div>
         </form>
       </dialog>
@@ -2355,7 +2143,7 @@ func _process(dt):
           <svg class="art" aria-hidden="true" viewBox="0 0 64 64"><use href="#gem" /></svg>
           <h2>探索完成</h2>
           <p>获得星辉水晶 × 3</p>
-          <button type="submit" data-react class="morsButton primary" aria-label="确定">确定</button>
+          <button type="submit" data-react data-tone="primary" aria-label="确定">确定</button>
         </form>
       </dialog>
       <dialog class="surface" id="modal">
@@ -2364,15 +2152,9 @@ func _process(dt):
           <h2>前往浮空群岛？</h2>
           <p>确认后将切换当前地图。</p>
           <div class="inline">
-            <button
-              type="submit"
-              data-react
-              class="morsButton secondary"
-              aria-label="取消"
-              value="cancel"
-            >
+            <button type="submit" data-react data-tone="secondary" aria-label="取消" value="cancel">
               取消</button
-            ><button type="submit" data-react class="morsButton primary" aria-label="确认" value="go">
+            ><button type="submit" data-react data-tone="primary" aria-label="确认" value="go">
               确认前往
             </button>
           </div>

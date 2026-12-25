@@ -9,6 +9,10 @@ const panel = inspector({
   groups: [{ label: 'Transform', fields: [{ key: 'pos', kind: 'vector', label: 'Position' }] }],
 })
 panel.setValue({ pos: [4, 6] })
+const position = standard.vectorInput({ value: [4, 6] })
+position.setMixed([true, false])
+position.setMixed([])
+standard.button({ label: 'Reset', tone: 'plain', size: 'compact' })
 const button = standard.button({ label: 'Add', onClick: () => simple.setFilter('') })
 const graph = editor.timeline({ duration: 5, tracks: [] })
 const hud = meter({ label: 'HP' })
@@ -31,6 +35,7 @@ viewport.destroy()
 const formatted: number = standard.numberInput({ percent: true, value: 0.73 }).getValue()
 standard.input({ type: 'date', min: '2026-01-01' })
 standard.button({ off: { label: 'Play' }, on: { label: 'Pause' } }).setValue(true)
+standard.colorInput({ inline: true, value: '#ffbb66', onCancel: () => {} }).destroy()
 const color: number[] = standard
   .colorInput({ valueKind: 'vector', valueScale: 1, alpha: true, value: [1, 0.1, 0.4, 1] })
   .getValue()
@@ -148,3 +153,26 @@ const sizeForm = lifetime.own(
 )
 sizeForm.cancelEdit()
 lifetime.destroy()
+
+const editingTabs = standard.tabs({
+  label: 'Views',
+  items: [{ value: 'outline', label: 'Outline', content: () => standard.input({ value: 'draft' }) }],
+})
+editingTabs.cancelEdit()
+editingTabs.destroy()
+standard.input({ value: 'draft' }).setValue('final')
+standard.textarea().cancelEdit()
+standard.check().setValue(false)
+standard.radioGroup({ options: ['a', 'b'] }).getValue()
+standard.tagInput().setValue(['wood'])
+editor
+  .propertyForm({
+    targets: [],
+    groups: [
+      {
+        label: 'Appearance',
+        fields: [{ key: 'light', kind: 'color', label: 'Color', visibleWhen: (t) => t.lit === true }],
+      },
+    ],
+  })
+  .destroy()

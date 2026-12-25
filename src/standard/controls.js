@@ -20,7 +20,9 @@ function bindToggle(el, change) {
   return el
 }
 function button(opt = {}) {
-  const tone = ['primary', 'secondary', 'quiet', 'danger'].includes(opt.tone) ? opt.tone : 'secondary'
+  const tone = ['primary', 'secondary', 'plain', 'quiet', 'danger'].includes(opt.tone)
+    ? opt.tone
+    : 'secondary'
   if (opt.on && opt.off) {
     const b = button({
       ...opt,
@@ -62,41 +64,36 @@ function button(opt = {}) {
   if (opt.onClick) el.addEventListener('click', opt.onClick)
   return el
 }
-function bindText(el, opt) {
-  if (opt.onCommit || opt.onEdit || opt.onCancel)
-    Object.assign(
-      el,
-      bindNative(
-        el,
-        opt,
-        () => el.value,
-        (v) => {
-          if (el.value !== v) el.value = v
-        },
-      ),
-    )
-  else if (opt.onChange) el.addEventListener('input', () => opt.onChange(el.value, el))
-  return el
+function nativeValue(el, opt) {
+  const getValue = () => el.value
+  const paint = (v) => {
+    if (el.value !== v) el.value = v
+  }
+  return Object.assign(el, { getValue }, bindNative(el, opt, getValue, paint))
 }
 function input(opt = {}) {
   const el = size(element('input', 'morsField'), opt)
   el.type = opt.type || 'text'
   el.placeholder = opt.placeholder || ''
   for (const key of ['min', 'max', 'step', 'value']) if (opt[key] != null) el[key] = opt[key]
-  if (el.type === 'number' && opt.scrub !== false) {
-    bindNumber(el, { ...opt, host: el })
-  } else if (el.type === 'number') {
-    if (opt.onChange) el.addEventListener('input', () => opt.onChange(el.valueAsNumber, el))
-    if (opt.onCommit) el.addEventListener('change', () => opt.onCommit(el.valueAsNumber, el))
-  } else return bindText(el, opt)
-  return el
+  if (el.type !== 'number') return nativeValue(el, opt)
+  if (opt.scrub !== false) return bindNumber(el, { ...opt, host: el })
+  // The host may later bind scrubbing. Leave the native control without a second edit session.
+  if (opt.onChange) el.addEventListener('input', () => opt.onChange(el.valueAsNumber, el))
+  if (opt.onCommit) el.addEventListener('change', () => opt.onCommit(el.valueAsNumber, el))
+  return Object.assign(el, {
+    getValue: () => el.valueAsNumber,
+    setValue(value) {
+      el.valueAsNumber = value
+    },
+  })
 }
 function textarea(opt = {}) {
   const el = size(element('textarea', 'morsField'), opt)
   el.rows = opt.rows ?? 3
   el.placeholder = opt.placeholder || ''
   el.value = opt.value || ''
-  return bindText(el, opt)
+  return nativeValue(el, opt)
 }
 function select(opt = {}) {
   const el = size(element('select', 'morsField'), opt)
@@ -106,12 +103,21 @@ function select(opt = {}) {
     el.add(option)
   }
   if (opt.value != null) el.value = opt.value
+  return discrete(el, el, opt, 'value')
+}
+function discrete(row, control, opt, key) {
   if (opt.onChange || opt.onCommit)
-    el.addEventListener('change', () => {
-      opt.onChange?.(el.value, el)
-      opt.onCommit?.(el.value, el)
+    control.addEventListener('change', () => {
+      const value = control[key]
+      opt.onChange?.(value, control)
+      opt.onCommit?.(value, control)
     })
-  return el
+  return Object.assign(row, {
+    getValue: () => control[key],
+    setValue(value) {
+      control[key] = value
+    },
+  })
 }
 function choice(opt, control) {
   const label = size(element('label', 'morsChoice'), opt)
@@ -125,15 +131,7 @@ function toggle(opt = {}) {
   control.type = 'checkbox'
   control.checked = !!opt.value
   control.setAttribute('role', 'switch')
-  const row = choice(opt, control)
-  row.setValue = (value) => {
-    control.checked = !!value
-  }
-  control.addEventListener('change', () => {
-    opt.onChange?.(control.checked, control)
-    opt.onCommit?.(control.checked, control)
-  })
-  return row
+  return discrete(choice(opt, control), control, opt, 'checked')
 }
 function paintRange(control, value, unit = '%', out = control.nextElementSibling) {
   const start = Number(control.min) || 0,
@@ -208,6 +206,7 @@ function slider(opt = {}) {
 }
 function segment(opt = {}) {
   const entries = opt.options || [],
+    first = entries.findIndex((entry) => !entry.disabled),
     buttons = entries.map((entry, i) => {
       const key = entry.value ?? entry
       const el = button({
@@ -217,10 +216,11 @@ function segment(opt = {}) {
         icon: entry.icon,
         disabled: opt.disabled || entry.disabled,
       })
-      el.setAttribute('aria-pressed', opt.value != null ? opt.value === key : i === 0)
+      el.setAttribute('aria-pressed', opt.value != null ? opt.value === key : i === first)
       el.addEventListener('click', () => {
         buttons.forEach((btn) => btn.setAttribute('aria-pressed', btn === el))
         opt.onChange?.(key, el)
+        opt.onCommit?.(key, el)
       })
       el.addEventListener('keydown', (event) => {
         if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return
@@ -252,17 +252,18 @@ function check(opt = {}) {
   control.type = opt.radio ? 'radio' : 'checkbox'
   if (opt.name) control.name = opt.name
   control.checked = !!opt.value
-  if (opt.onChange) control.addEventListener('change', () => opt.onChange(control.checked, control))
   const row = size(element('label', 'morsCheck'), opt)
   const mark = element('span')
   mark.append(icon('check'))
   row.append(control, mark, opt.label || '')
-  return row
+  return discrete(row, control, opt, 'checked')
 }
 let groupID = 0
 function radioGroup(opt = {}) {
   const name = opt.name || 'mors-radio-' + ++groupID
-  const items = (opt.options || []).map((item, i) => {
+  const keys = opt.options.map((item) => item.value ?? item)
+  const first = opt.options.findIndex((item) => !item.disabled)
+  const items = opt.options.map((item, i) => {
     const value = item.value ?? item
     return check({
       radio: true,
@@ -270,13 +271,23 @@ function radioGroup(opt = {}) {
       size: opt.size,
       name,
       disabled: opt.disabled || item.disabled,
-      value: opt.value != null ? opt.value === value : i === 0,
+      value: opt.value != null ? opt.value === value : i === first,
       onChange: (on, control) => {
-        if (on) opt.onChange?.(value, control)
+        if (on) {
+          opt.onChange?.(value, control)
+          opt.onCommit?.(value, control)
+        }
       },
     })
   })
-  return layout('stack', items, { label: opt.label, gap: 4 })
+  const group = layout('stack', items, { label: opt.label, gap: 4 })
+  group.setAttribute('role', 'radiogroup')
+  return Object.assign(group, {
+    setValue(v) {
+      items.forEach((row, i) => row.setValue(v === keys[i]))
+    },
+    getValue: () => keys[items.findIndex((row) => row.getValue())],
+  })
 }
 function paintProgress(el, value) {
   const n = Math.round(Math.max(0, Math.min(100, Number(value) || 0)))
@@ -350,6 +361,7 @@ function bindNumber(field, opt = {}) {
   if (host !== field && opt.axis) {
     const axis = element('span', 'morsAxis')
     axis.textContent = opt.axis
+    axis.dataset.axis = opt.axis.toUpperCase()
     axis.setAttribute('aria-hidden', 'true')
     host.prepend(axis)
   }
@@ -628,7 +640,19 @@ function vectorInput(opt = {}) {
     }),
   )
   const row = layout('morsVector', controls, { gap: 5, label: opt.label })
+  row.style.setProperty('--mors-axes', controls.length)
+  const inputs = controls.map((control) => control.querySelector('input'))
+  row.setMixed = (flags) => {
+    controls.forEach((control, i) => {
+      const mixed = !!flags[i]
+      if (control.hasAttribute('data-mixed') === mixed) return
+      control.toggleAttribute('data-mixed', mixed)
+      if (mixed) inputs[i].setAttribute('aria-description', '多值')
+      else inputs[i].removeAttribute('aria-description')
+    })
+  }
   if (opt.layout === 'column') row.classList.add('morsColumn')
+  else if (controls.length === 4) row.classList.add('morsFour')
   row.setValue = (next) => {
     controls.forEach((control, i) => {
       control.setValue(next[i])
@@ -818,6 +842,7 @@ function tagInput(opt = {}) {
     paint()
     field.focus()
     opt.onChange?.(tags.slice())
+    opt.onCommit?.(tags.slice())
   }
   function remove(i) {
     tags.splice(i, 1)
@@ -829,7 +854,9 @@ function tagInput(opt = {}) {
       e.preventDefault()
       remove(tags.length - 1)
     }
-    if (e.key === 'Escape') {
+    if (e.key === 'Escape' && field.value) {
+      e.preventDefault()
+      e.stopPropagation()
       field.value = ''
       return
     }
@@ -849,7 +876,14 @@ function tagInput(opt = {}) {
     if (e.target === box) field.focus()
   })
   paint()
-  return box
+  return Object.assign(box, {
+    getValue: () => tags.slice(),
+    setValue(next) {
+      tags.splice(0, tags.length, ...new Set(next))
+      field.value = ''
+      paint()
+    },
+  })
 }
 function combobox(opt = {}) {
   const host = size(element('div', 'morsField morsCombo'), opt),

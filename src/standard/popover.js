@@ -1,5 +1,7 @@
 import { element, size, bounded } from '../core.js'
 
+// Handle Escape after the focused control has had a chance to cancel its own edit.
+const layers = []
 // Anchored surfaces only subscribe while visible. Keep them in the nearest modal.
 export function popover({
   anchor,
@@ -19,8 +21,13 @@ export function popover({
   el.setAttribute('role', role)
   el.tabIndex = -1
   el.append(content)
-  const parent = anchor.closest('dialog[open],.morsFloat') || document.body
+  const owner = anchor.closest('dialog[open],.morsFloat')
+  const parent =
+    (el.showPopover && anchor.closest('dialog[open],.morsFloat,[data-mors-root]')) ||
+    owner ||
+    document.body
   parent.append(el)
+  layers.push(el)
   let frame = 0
   function place() {
     frame = 0
@@ -43,11 +50,12 @@ export function popover({
     el.style.top = bounded(y, 8, Math.max(8, innerHeight - h - 8)) + 'px'
   }
   function schedule() {
-    if (!frame) frame = requestAnimationFrame(place)
+    if (!signal.aborted && !frame) frame = requestAnimationFrame(place)
   }
   function close(restore = true) {
     if (signal.aborted) return
     scope.abort()
+    layers.splice(layers.indexOf(el), 1)
     el.dispatchEvent(new Event('close'))
     observer.disconnect()
     cancelAnimationFrame(frame)
@@ -83,15 +91,21 @@ export function popover({
   document.addEventListener(
     'keydown',
     (e) => {
-      if (escape && e.key === 'Escape' && !el.querySelector('.morsFloat')) {
+      if (
+        escape &&
+        !e.defaultPrevented &&
+        !e.isComposing &&
+        e.key === 'Escape' &&
+        layers.at(-1) === el
+      ) {
         e.preventDefault()
         e.stopPropagation()
         close(role !== 'tooltip')
       }
     },
-    { capture: true, signal },
+    { signal },
   )
-  parent.addEventListener('close', () => close(false), { signal })
+  owner?.addEventListener('close', () => close(false), { signal })
   if (el.showPopover) {
     el.popover = 'manual'
     el.showPopover()

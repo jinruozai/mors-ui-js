@@ -33,7 +33,11 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
   // The markup supplies slots and SVG artwork. The library owns the controls.
   for (const slot of document.querySelectorAll('button[data-tone], [data-field]')) {
     const options = {
-      size: slot.hasAttribute('data-compact') ? 'compact' : 'regular',
+      size: slot.hasAttribute('data-compact')
+        ? 'compact'
+        : slot.hasAttribute('data-large')
+          ? 'large'
+          : 'regular',
       label: slot.getAttribute('aria-label') || slot.title || undefined,
       disabled: slot.disabled,
     }
@@ -47,6 +51,8 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
         iconOnly: slot.hasAttribute('data-icon-only'),
         content,
       })
+    } else if (slot.matches('textarea')) {
+      control = standard.textarea({ ...options, value: slot.value, rows: slot.rows })
     } else if (slot.matches('select')) {
       control = standard.select({
         ...options,
@@ -62,7 +68,11 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
     }
     control.classList.add(...slot.classList)
     for (const { name, value } of slot.attributes) {
-      if (!['class', 'data-compact', 'data-icon-only', 'data-field', 'data-tone'].includes(name))
+      if (
+        !['class', 'data-compact', 'data-large', 'data-icon-only', 'data-field', 'data-tone'].includes(
+          name,
+        )
+      )
         control.setAttribute(name, value)
     }
     slot.replaceWith(control)
@@ -552,66 +562,11 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
     sceneHistory,
     chooseResource,
     sceneZoom = 1
-  {
-    const ui = MorsUI
-    const attach = (id, node) => $('#' + id).prepend(node)
-    const exposure = ui.numberInput({
-      label: '曝光',
-      value: 1.25,
-      min: -5,
-      max: 5,
-      step: 0.01,
-      precision: 3,
-      suffix: 'EV',
-    })
-    const line = document.createElement('div')
-    line.className = 'morsDemoRow'
-    line.append('曝光', exposure)
-    attach('scrubDemo', line)
-    attach(
-      'vectorDemo',
-      ui.vectorInput({
-        value: [1, 1.5, 2],
-        label: '缩放',
-        size: 'compact',
-        step: 0.01,
-        precision: 2,
-        linked: true,
-        min: 0,
-        max: 10,
-      }),
-    )
-    attach('rangeDemo', ui.rangeSlider({ label: '距离', value: [20, 78], unit: ' m' }))
-    attach(
-      'comboDemo',
-      ui.combobox({
-        label: '节点类型',
-        options: [
-          'Node2D',
-          'Sprite2D',
-          'AnimatedSprite2D',
-          'Camera2D',
-          'CharacterBody2D',
-          'AnimationPlayer',
-          'AnimationTree',
-          'CanvasLayer',
-        ],
-        value: 'Sprite2D',
-      }),
-    )
-    attach(
-      'tagDemo',
-      ui.tagInput({ label: '分组', value: ['Player', 'NPC'], placeholder: '添加标签', max: 12 }),
-    )
-    attach('gradientDemo', ui.gradientInput())
-    attach('curveDemo', ui.curveInput({ value: [0.34, 0.06, 0.58, 0.92] }))
-    attach('anchorDemo', ui.anchorPicker())
-  }
   listen('#toScene', () => navigate('editor'))
   listen('#toAnimation', () => navigate('animation'))
   listen('#reset', () => location.reload())
   {
-    const notes = $('.multiline textarea'),
+    const notes = $('#travelNote'),
       dialog = $('#noteDialog')
     const sizes = all('.btnSizes button')
     sizes.forEach((button, i) =>
@@ -750,6 +705,7 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
     const tones = [
       { label: '主要', value: 'primary' },
       { label: '默认', value: 'secondary' },
+      { label: '普通', value: 'plain' },
       { label: '轻量', value: 'quiet' },
       { label: '危险', value: 'danger' },
     ]
@@ -1082,7 +1038,7 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
   )
   function exportNote() {
     const url = URL.createObjectURL(
-      new Blob([$('.multiline textarea').value], { type: 'text/plain;charset=utf-8' }),
+      new Blob([$('#travelNote').value], { type: 'text/plain;charset=utf-8' }),
     )
     const link = document.createElement('a')
     link.href = url
@@ -1126,10 +1082,22 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
   ]) {
     $('.faders').append(MorsUI.slider({ label, value, unit: '', orientation: 'vertical' }))
   }
-  const color = $('#color')
+  const color = standard.colorInput({
+    label: '联动颜色',
+    value: '#a395ff',
+    onChange: (value) => inlineColor.setValue(value),
+  })
+  const inlineColor = standard.colorInput({
+    label: '内嵌拾色器',
+    value: color.getValue(),
+    inline: true,
+    onChange: (value) => color.setValue(value),
+  })
+  $('#colorLink').append(color)
+  $('#colorInline').append(inlineColor)
   function setColor(value) {
-    color.value = value
-    color.dispatchEvent(new Event('input'))
+    color.setValue(value)
+    inlineColor.setValue(value)
   }
   const destinations = all('.scroll .option')
   const regionOptions = all('#options .option')
@@ -1194,7 +1162,6 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
           ...settings,
           content,
           align: 'center',
-          matchWidth: trigger.id === 'paletteOpen',
         })
       }
     }
@@ -1267,12 +1234,6 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
       return remaining > 0
     },
   )
-  listen('#fold', () => {
-    const button = $('#fold')
-    const expanded = button.getAttribute('aria-expanded') === 'true'
-    button.setAttribute('aria-expanded', !expanded)
-    $('#quest').setAttribute('aria-hidden', expanded)
-  })
   const modal = $('#modal')
   listen('#showDialog', () => {
     modal.returnValue = ''
@@ -1289,163 +1250,18 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
   hint.removeAttribute('aria-describedby')
   standard.tooltip(hint, { text: $('#tipText').textContent, delay: 180 })
   $('#tipText').remove()
-  const tabs = all('.subtab')
-  const panels = all('.tabPanel [role=tabpanel]')
-  function selectPanel(index) {
-    tabs.forEach((tab, position) => {
-      tab.setAttribute('aria-selected', index === position)
-      tab.tabIndex = index === position ? 0 : -1
-      panels[position].hidden = index !== position
+  for (const slot of all('.demoPanes')) {
+    const vertical = slot.classList.contains('vertical')
+    const [first, second] = slot.children
+    const split = standard.split(first, second, {
+      vertical,
+      label: vertical ? '调整上下高度' : '调整左右宽度',
+      value: vertical ? 50 : 45,
+      min: 28,
+      max: 72,
     })
-  }
-  tabs.forEach((tab, index) => {
-    tab.addEventListener('click', () => selectPanel(index))
-    tab.addEventListener('keydown', (event) => {
-      const positions = {
-        ArrowLeft: (index + tabs.length - 1) % tabs.length,
-        ArrowRight: (index + 1) % tabs.length,
-        Home: 0,
-        End: tabs.length - 1,
-      }
-      if (!Object.hasOwn(positions, event.key)) return
-      event.preventDefault()
-      const target = positions[event.key]
-      selectPanel(target)
-      tabs[target].focus()
-    })
-  })
-  function setupSplit(handle, vertical, start) {
-    const box = handle.parentElement
-    const axis = vertical ? 'clientY' : 'clientX'
-    function resize(percent) {
-      const value = cl(Math.round(percent), 28, 72)
-      box.style.setProperty(vertical ? '--top' : '--left', value + '%')
-      handle.setAttribute('aria-valuenow', value)
-    }
-    let grab
-    handle.addEventListener('pointerdown', (event) => {
-      if (event.button || grab) return
-      grab = {
-        start: event[axis],
-        size: vertical ? box.clientHeight : box.clientWidth,
-        value: Number(handle.getAttribute('aria-valuenow')),
-      }
-      handle.setPointerCapture(event.pointerId)
-    })
-    handle.addEventListener('pointermove', (event) => {
-      if (grab && handle.hasPointerCapture(event.pointerId))
-        resize(grab.value + ((event[axis] - grab.start) * 100) / grab.size)
-    })
-    handle.addEventListener('lostpointercapture', () => (grab = null))
-    handle.addEventListener('dblclick', () => resize(start))
-    handle.addEventListener('keydown', (event) => {
-      const keys = vertical ? ['ArrowUp', 'ArrowDown'] : ['ArrowLeft', 'ArrowRight']
-      if (![...keys, 'Home', 'End'].includes(event.key)) return
-      event.preventDefault()
-      const delta = event.key === keys[1] ? 4 : -4
-      resize(
-        event.key === 'Home'
-          ? 28
-          : event.key === 'End'
-            ? 72
-            : Number(handle.getAttribute('aria-valuenow')) + delta,
-      )
-    })
-  }
-  setupSplit($('#handle'), false, 45)
-  setupSplit($('#vHandle'), true, 50)
-  {
-    const pads = all('.picker')
-    let h = 0,
-      s = 0,
-      v = 0
-    function paint(hex) {
-      $('#color').value = hex
-      $('#hex').textContent = hex.toUpperCase()
-      $('.colorField').style.setProperty('--sample', hex)
-      for (const pad of pads) {
-        pad.style.setProperty('--sample', hex)
-        pad.style.setProperty('--hue', 'hsl(' + h + ' 100% 50%)')
-        pad.style.setProperty('--sat', s * 100 + '%')
-        pad.style.setProperty('--dark', (1 - v) * 100 + '%')
-        pad.querySelector('.hue').value = Math.round(h)
-        pad.querySelector('.colorHex').value = hex.toUpperCase()
-        pad
-          .querySelector('.spectrum')
-          .setAttribute(
-            'aria-label',
-            '饱和度 ' + Math.round(s * 100) + '%，明度 ' + Math.round(v * 100) + '%，方向键调整',
-          )
-      }
-    }
-    function fromHex(hex) {
-      const [r, g, b] = hex
-        .slice(1)
-        .match(/../g)
-        .map((pair) => parseInt(pair, 16) / 255)
-      v = Math.max(r, g, b)
-      const delta = v - Math.min(r, g, b)
-      s = v ? delta / v : 0
-      if (delta)
-        h =
-          ((v === r ? (g - b) / delta : v === g ? 2 + (b - r) / delta : 4 + (r - g) / delta) * 60 +
-            360) %
-          360
-      paint(hex)
-    }
-    function fromHSV() {
-      const rgb = [5, 3, 1].map((n) => {
-        const k = (n + h / 60) % 6
-        return Math.round(255 * v * (1 - s * cl(Math.min(k, 4 - k), 0, 1)))
-          .toString(16)
-          .padStart(2, '0')
-      })
-      paint('#' + rgb.join(''))
-    }
-    for (const pad of pads) {
-      const plane = pad.querySelector('.spectrum'),
-        hex = pad.querySelector('.colorHex')
-      let bounds
-      function drag(event) {
-        s = cl((event.clientX - bounds.left) / bounds.width, 0, 1)
-        v = 1 - cl((event.clientY - bounds.top) / bounds.height, 0, 1)
-        fromHSV()
-      }
-      plane.addEventListener('pointerdown', (event) => {
-        if (event.button) return
-        bounds = plane.getBoundingClientRect()
-        plane.setPointerCapture(event.pointerId)
-        drag(event)
-      })
-      plane.addEventListener('pointermove', (event) => {
-        if (plane.hasPointerCapture(event.pointerId)) drag(event)
-      })
-      plane.addEventListener('keydown', (event) => {
-        if (!event.key.startsWith('Arrow')) return
-        event.preventDefault()
-        const step = event.shiftKey ? 0.1 : 0.01
-        s = cl(s + step * ((event.key === 'ArrowRight') - (event.key === 'ArrowLeft')), 0, 1)
-        v = cl(v + step * ((event.key === 'ArrowUp') - (event.key === 'ArrowDown')), 0, 1)
-        fromHSV()
-      })
-      pad.querySelector('.hue').addEventListener('input', (event) => {
-        h = Number(event.target.value)
-        fromHSV()
-      })
-      hex.addEventListener('change', () => {
-        if (/^#?[a-f0-9]{6}$/i.test(hex.value)) setColor('#' + hex.value.slice(-6))
-        else {
-          hex.value = $('#hex').textContent
-          toast('请输入六位十六进制颜色')
-        }
-      })
-      hex.addEventListener('keydown', (event) => {
-        if (event.key === 'Enter') hex.blur()
-      })
-    }
-    color.addEventListener('input', () => fromHex(color.value))
-    fromHex(color.value)
-    setupPopup('#paletteOpen')
+    split.classList.add('demoPanes')
+    slot.replaceWith(split)
   }
   {
     const code = $('#codeInput')
@@ -1453,98 +1269,23 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
     code.closest('.codeBox').replaceWith(view)
   }
   {
-    const joy = $('#joy'),
-      thumb = joy.querySelector('i')
-    const x = mk(0, 330, 0.84),
-      y = mk(0, 330, 0.84)
-    let bounds
-    function move(dx, dy) {
-      const length = Math.max(1, Math.hypot(dx, dy))
-      x.t = dx / length
-      y.t = dy / length
-      if (reduce) {
-        x.x = x.t
-        y.x = y.t
-      }
-      wake(stick)
-    }
-    const axes = [x, y]
-    const joyFields = axes.map((axis, i) => {
-      const name = i ? 'Y' : 'X',
-        other = axes[1 - i]
-      const host = MorsUI.numberInput({
-        size: 'compact',
-        label: '摇杆 ' + name,
-        axis: name,
-        min: -1,
-        max: 1,
-        step: 0.01,
-        precision: 2,
-        value: 0,
-        onChange(value) {
-          const limit = Math.floor(Math.sqrt(Math.max(0, 1 - other.t * other.t)) * 100 + 1e-6) / 100
-          axis.x = axis.t = cl(value, -limit, limit)
-          axis.v = 0
-          other.x = other.t
-          other.v = 0
-          paintStick()
-        },
-        onCommit() {
-          paintStick(true)
-        },
-      })
-      $('#joyAxes').append(host)
-      const input = host.querySelector('input')
-      input.id = 'joy' + name
-      input.value = '0.00'
-      return input
+    const joy = game.joystick({
+      label: '虚拟摇杆，拖动或使用方向键',
+      onChange: (value) => axes.setValue(value),
     })
-    function paintStick(force = false) {
-      const radius = 33 / Math.max(1, Math.hypot(x.x, y.x))
-      thumb.style.transform = 'translate3d(' + f2(x.x * radius) + 'px,' + f2(y.x * radius) + 'px,0)'
-      joyFields.forEach((field, i) => {
-        const n = axes[i].x,
-          next = f2(Math.abs(n) < 0.005 ? 0 : cl(n, -1, 1))
-        if ((force || field !== document.activeElement) && field.value !== next) field.value = next
-      })
-    }
-    const stick = {
-      step(delta) {
-        const a = sp(x, delta, 0.001),
-          b = sp(y, delta, 0.001)
-        paintStick()
-        return a || b
-      },
-    }
-    function track(event) {
-      move(
-        (event.clientX - bounds.left - bounds.width / 2) / 33,
-        (event.clientY - bounds.top - bounds.height / 2) / 33,
-      )
-    }
-    joy.addEventListener('pointerdown', (event) => {
-      if (event.button) return
-      bounds = joy.getBoundingClientRect()
-      joy.setPointerCapture(event.pointerId)
-      track(event)
+    const axes = standard.vectorInput({
+      label: '摇杆',
+      size: 'compact',
+      layout: 'column',
+      value: [0, 0],
+      min: -1,
+      max: 1,
+      step: 0.01,
+      precision: 2,
+      onChange: (value) => joy.setValue(value),
+      onCommit: (value) => axes.setValue(joy.setValue(value)),
     })
-    joy.addEventListener('pointermove', (event) => {
-      if (joy.hasPointerCapture(event.pointerId)) track(event)
-    })
-    const reset = () => move(0, 0)
-    joy.addEventListener('lostpointercapture', reset)
-    joy.addEventListener('blur', reset)
-    joy.addEventListener('keydown', (event) => {
-      if (!event.key.startsWith('Arrow')) return
-      event.preventDefault()
-      move(
-        (event.key === 'ArrowRight') - (event.key === 'ArrowLeft'),
-        (event.key === 'ArrowDown') - (event.key === 'ArrowUp'),
-      )
-    })
-    joy.addEventListener('keyup', (event) => {
-      if (event.key.startsWith('Arrow')) reset()
-    })
+    $('.padDemo').append(joy, axes)
   }
   {
     const sizes = all('.textureSize button'),
@@ -1771,10 +1512,7 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
       }
       binding.control = control
       bindings.push(binding)
-      if (!inline) {
-        view.classList.add('prop')
-        view.dataset.search = opt.search || key
-      }
+      if (!inline) view.dataset.search = opt.search || key
       control
         .querySelectorAll('input')
         .forEach((field, i) => (field.dataset.prop = axes.length === 1 ? key : axes[i]))
@@ -1795,6 +1533,10 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
           const button = standard.button({ content: target, label, size: 'compact', tone: 'quiet' })
           button.id = key
           button.classList.add('path')
+          button.setValue = (value) => {
+            target.firstChild.textContent = value
+            button.title = label + ' ' + value
+          }
           return button
         },
       }
@@ -1824,7 +1566,6 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
     $('#properties').prepend(sceneInspector)
     for (const [key, { binding }] of sceneFields) {
       const control = sceneInspector.querySelector('[data-key="' + key + '"]')
-      control.classList.add('prop')
       control
         .querySelectorAll('input')
         .forEach((field, i) => (field.dataset.prop = binding.axes[i] ?? key))
@@ -1922,10 +1663,7 @@ const MorsUI = { ...standard, ...game, ...editorComponents }
       }
       const group = sceneGroups.find((entry) => entry.children.includes(selected.name))
       const scenePath = 'Main/' + group.name + '/' + selected.name
-      $('#scenePath code').textContent = scenePath
-      $('#scenePath').title = '定位节点 ' + scenePath
-      $('#assetPath code').textContent = selected.path
-      $('#assetPath').title = '定位文件 ' + selected.path
+      sceneInspector.setValue({ scenePath, assetPath: selected.path })
       $('#filePath').textContent = selected.path
       $('.inspectName strong').textContent = selected.name
       $('#partName').textContent = $('#assetSlot b').textContent = selected.name

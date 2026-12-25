@@ -38,15 +38,46 @@
 .morsProperty:not(.morsSlider) > .morsField {
   flex: 1;
 }
-.morsProperty .morsVector .morsNumber {
-  padding-inline: 0 3px;
-  gap: 1px;
+.morsPropertyWrap small {
+  display: block;
+  color: var(--mors-error);
+  font-size: 12px;
+  padding-left: 4px;
 }
-.morsProperty .morsAxis {
-  width: 18px;
+.morsPropertyWrap small[hidden],
+.morsMixed[hidden] {
+  display: none;
 }
-.morsProperty .morsRange {
-  width: 0;
+.morsPropertyWrap.invalid .morsField {
+  border-color: #da86a4;
+}
+.morsProperty .morsMixed {
+  font-size: 11px;
+  white-space: nowrap;
+  color: var(--mors-mixed);
+}
+.morsProperty > .morsButton.iconOnly {
+  width: 23px;
+  padding: 0;
+}
+.morsProperty.wideProperty:not([hidden]) {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+  padding: 6px;
+}
+.morsProperty.wideProperty > span:first-child {
+  width: auto;
+}
+.morsProperty > .morsColor,
+.morsProperty > .morsPath,
+.morsProperty > .morsFilePath {
+  flex: 1;
+  min-width: 0;
+}
+.morsInspector summary small {
+  margin-inline-start: 6px;
+  color: var(--mors-dim);
 }
 .morsInspector details + details {
   margin-top: 6px;
@@ -73,9 +104,4 @@
 }
 .morsLog [data-level='error'] span {
   color: #ffa3b4;
-}
-.morsProperty .morsNumber[data-mixed] .morsAxis {
-  color: var(--mors-mixed);
-  text-decoration: underline dotted;
-  text-underline-offset: 3px;
 }

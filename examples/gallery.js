@@ -55,7 +55,12 @@ function makeCards() {
   }
   const grid = $('main.grid')
   for (const item of catalog) {
-    if ($('[data-component="' + item.id + '"]')) continue
+    // A custom frame can add a caption or instructions without redefining the control.
+    const frame = $('[data-component="' + item.id + '"]')
+    if (frame) {
+      frame.querySelector('.morsSample')?.prepend(item.build())
+      continue
+    }
     const card = document.createElement('section')
     card.className = 'cell librarySample'
     card.dataset.component = item.id

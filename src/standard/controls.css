@@ -1,4 +1,8 @@
 :root {
+  --mors-axis-x: #ff9fab;
+  --mors-axis-y: #80e5cc;
+  --mors-axis-z: #8ecbff;
+  --mors-axis-w: #e1b9ff;
   --mors-mixed: #edc37e;
   --mors-error: #ff9cae;
   --mors-accent: #b5a7ff;
@@ -127,7 +131,7 @@
   pointer-events: none;
   flex: none;
 }
-.morsButton:not(.quiet),
+.morsButton:not(.quiet, .plain),
 .morsSlide {
   background:
     radial-gradient(ellipse 78% 85% at 29% 0, #d4d7ff19, transparent),
@@ -160,7 +164,7 @@
   --mors-light: 0.74;
   color: #ffbfcd;
 }
-.morsButton:not(.quiet)::before,
+.morsButton:not(.quiet, .plain)::before,
 .morsSlide::before {
   content: '';
   position: absolute;
@@ -177,7 +181,7 @@
   -webkit-mask-composite: xor;
   mask-composite: exclude;
 }
-.morsButton:not(.quiet, .compact)::after,
+.morsButton:not(.quiet, .plain, .compact)::after,
 .morsSlide::after {
   content: '';
   position: absolute;
@@ -191,9 +195,29 @@
   box-shadow: inset 0 0 0 1px #fff2;
   transition: opacity 0.25s;
 }
-.morsButton.compact:not(.quiet) {
+.morsButton.compact:not(.quiet, .plain) {
   --mors-light: 0.32;
   box-shadow: inset 0 0 0 1px #ffffff0a;
+}
+.morsButton.plain {
+  background-color: color-mix(in srgb, var(--mors-pane), var(--mors-ink) 8%);
+  border: 1px solid color-mix(in srgb, var(--mors-ink) 18%, transparent);
+  border-radius: var(--mors-radius);
+}
+.morsButton.plain:is(:hover, :focus-visible):not(:disabled) {
+  background-color: color-mix(in srgb, var(--mors-pane), var(--mors-ink) 14%);
+  border-color: color-mix(in srgb, var(--mors-ink) 32%, transparent);
+}
+.morsButton.plain:is(
+    [aria-pressed='true'],
+    [aria-current]:not([aria-current='false']),
+    :has(input:checked)
+  ) {
+  background-color: color-mix(in srgb, var(--mors-pane), var(--mors-accent) 22%);
+  border-color: var(--mors-accent);
+}
+.morsButton.plain:enabled:active {
+  background-color: var(--mors-pane);
 }
 .morsButton.quiet {
   color: var(--mors-dim);
@@ -207,6 +231,7 @@
   color: #ffbccb;
 }
 .morsButton:is(.quiet, .secondary):is(
+    [aria-selected='true'],
     [aria-pressed='true'],
     [aria-current]:not([aria-current='false']),
     :has(input:checked)
@@ -218,7 +243,10 @@
     inset 0 0 0 1px color-mix(in srgb, var(--mors-tint) 27%, transparent),
     inset 0 0 9px #b4a8ff10;
 }
-.morsButton:where(:enabled, a[href], label:has(input:enabled)):is(:hover, :focus-visible),
+.morsButton:where(:not(.plain)):where(:enabled, a[href], label:has(input:enabled)):is(
+    :hover,
+    :focus-visible
+  ),
 .morsSlide:enabled:hover {
   background-color: color-mix(in srgb, var(--mors-tint) 14%, var(--mors-fill, #13131d));
   box-shadow:
@@ -226,10 +254,11 @@
     inset 0 0 12px #bfbaff1c,
     0 0 18px color-mix(in srgb, var(--mors-tint) 21%, transparent);
 }
-.morsButton:is(.quiet, .compact):where(:enabled, a[href], label:has(input:enabled)):is(
-    :hover,
-    :focus-visible
-  ) {
+.morsButton:is(.quiet, .compact):where(:not(.plain)):where(
+    :enabled,
+    a[href],
+    label:has(input:enabled)
+  ):is(:hover, :focus-visible) {
   background-color: color-mix(in srgb, var(--mors-tint) 13%, #141520);
   box-shadow:
     inset 0 0 0 1px color-mix(in srgb, var(--mors-tint) 31%, transparent),
@@ -243,7 +272,7 @@
 .morsSlide:hover::before {
   opacity: 1;
 }
-.morsButton:where(:enabled, a[href], label:has(input:enabled)):active {
+.morsButton:where(:not(.plain)):where(:enabled, a[href], label:has(input:enabled)):active {
   background-color: #131420;
   box-shadow:
     inset 0 2px 7px #0007,
@@ -353,7 +382,13 @@ select.morsField {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 10.25 7.25 6a1.06 1.06 0 0 1 1.5 0L13 10.25' fill='none' stroke='%23ded8ff' stroke-width='1.85' stroke-linecap='round'/%3E%3C/svg%3E");
   }
 }
+.morsSwitch,
+.morsRange {
+  color: var(--mors-ink);
+  font: inherit;
+}
 .morsSwitch {
+  flex: none;
   appearance: none;
   cursor: pointer;
   position: relative;
@@ -703,7 +738,7 @@ textarea.morsField {
   flex: none;
   width: 22px;
   height: 100%;
-  color: var(--axis, var(--mors-dim));
+  color: var(--mors-axis, var(--mors-dim));
   background: color-mix(in srgb, currentColor 10%, transparent);
   font-weight: 600;
   transition: var(--mors-feedback);
@@ -729,7 +764,8 @@ textarea.morsField {
   user-select: none !important;
 }
 .morsNumber input:is([type='number'], [type='text']) {
-  width: 0;
+  /* Give shrink-to-fit parents an intrinsic value width. Flex still allows narrower fields. */
+  width: 7ch;
   text-align: center;
   cursor: ew-resize;
   user-select: none;
@@ -757,22 +793,85 @@ textarea.morsField {
   color: var(--mors-dim);
   user-select: none;
 }
+/* A field owns its axis. A vector only arranges the fields and the link button. */
+.morsAxis[data-axis='X'] {
+  --mors-axis: var(--mors-axis-x);
+}
+.morsAxis[data-axis='Y'] {
+  --mors-axis: var(--mors-axis-y);
+}
+.morsAxis[data-axis='Z'] {
+  --mors-axis: var(--mors-axis-z);
+}
+.morsAxis[data-axis='W'] {
+  --mors-axis: var(--mors-axis-w);
+}
+.morsNumber.compact:has(.morsAxis) {
+  padding-inline: 0 3px;
+  gap: 1px;
+}
+.morsNumber.compact .morsAxis {
+  width: 18px;
+}
+.morsNumber[data-mixed] .morsAxis {
+  text-decoration: underline dotted var(--mors-mixed);
+  text-underline-offset: 3px;
+}
+.morsVector {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(var(--mors-axes), minmax(0, 1fr));
+}
+.morsVector:not(.morsColumn) {
+  column-gap: 0;
+}
+.morsVector:not(.morsColumn) > .morsButton {
+  margin-inline-start: var(--mors-gap);
+}
+.morsVector:not(.morsColumn):has(> .morsButton) {
+  grid-template-columns: repeat(var(--mors-axes), minmax(0, 1fr)) auto;
+}
 .morsVector > .morsNumber {
-  width: 0;
-  flex: 1;
-  --axis: #ff9fab;
+  width: 100%;
 }
-.morsVector > .morsNumber:nth-child(2) {
-  --axis: #80e5cc;
+/* Join axes without merging their focus and drag feedback. */
+.morsVector:not(.morsColumn) > .morsNumber + .morsNumber {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
 }
-.morsVector > .morsNumber:nth-child(3) {
-  --axis: #8ecbff;
+.morsVector:not(.morsColumn) > .morsNumber:has(+ .morsNumber) {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
 }
-.morsVector > .morsNumber:nth-child(4) {
-  --axis: #e1b9ff;
+:where(.morsVector:not(.morsColumn)) > .morsNumber:where(:has(+ .morsNumber)) {
+  border-inline-end-color: var(--mors-join, transparent);
 }
-.morsVector > .morsButton {
-  flex: none;
+.morsVector.morsColumn {
+  grid-template-columns: minmax(0, 1fr);
+}
+.morsVector.morsColumn > .morsButton {
+  justify-self: end;
+}
+.morsVector.morsFour {
+  container: mors-four / inline-size;
+  contain-intrinsic-inline-size: 320px;
+}
+@container mors-four (max-width: 270px) {
+  .morsVector > .morsNumber {
+    grid-column: span 2;
+  }
+  .morsVector.morsFour > .morsNumber:nth-child(2) {
+    --mors-join: var(--mors-line);
+    border-start-end-radius: var(--mors-radius);
+    border-end-end-radius: var(--mors-radius);
+  }
+  .morsVector.morsFour > .morsNumber:nth-child(3) {
+    border-start-start-radius: var(--mors-radius);
+    border-end-start-radius: var(--mors-radius);
+  }
+  .morsVector > .morsButton {
+    grid-area: 1 / 5 / 3 / 6;
+  }
 }
 
 .morsInterval output {
@@ -802,8 +901,7 @@ textarea.morsField {
   background: linear-gradient(90deg, #95cbfa, #b9a0ff 68%, #eab3dc);
   box-shadow: 0 0 12px #aa98ff38;
 }
-.morsKnob,
-.morsPoint {
+.morsKnob {
   position: absolute;
   top: 50%;
   width: 16px;
@@ -820,13 +918,13 @@ textarea.morsField {
   cursor: ew-resize;
   transition: var(--mors-feedback);
 }
-:is(.morsKnob, .morsPoint)::before {
+.morsKnob::before {
   content: '';
   position: absolute;
   inset: -6px;
   border-radius: inherit;
 }
-:is(.morsKnob, .morsPoint):is(:hover, :focus-visible, :active) {
+.morsKnob:is(:hover, :focus-visible, :active) {
   box-shadow:
     0 0 0 4px #b5a7ff36,
     0 0 16px #ac99ff99;
@@ -912,8 +1010,6 @@ textarea.morsField {
 @media (prefers-reduced-motion: reduce) {
   .morsNumber .morsAxis,
   .morsKnob,
-  .morsPoint,
-  .morsAnchors button:after,
   .morsSuggestions [role='option'] {
     transition: none;
   }
@@ -985,10 +1081,16 @@ textarea.morsField {
   flex: none;
   width: 7ch;
 }
+.morsSlider .morsNumber.compact:not(.morsInline) {
+  width: 58px;
+  padding-inline: 4px;
+  gap: 1px;
+}
 .morsSlider .morsNumber:has(.morsSuffix) input {
   text-align: right;
 }
 .morsSlider:not(.morsVertical) .morsRange {
+  width: 0;
   flex-basis: 0;
 }
 .morsSlider.morsVertical {

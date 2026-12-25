@@ -36,12 +36,14 @@ export const sections = [
       [
         'button',
         '按钮',
-        '使用层级、尺寸和状态组合主操作、工具按钮和危险操作。',
+        '主按钮、默认次按钮、普通按钮、轻量按钮、危险按钮。预览按钮可切换状态。',
         () =>
           ui.row(
             [
               ui.button({ label: '保存', tone: 'primary', icon: 'save' }),
               ui.button({ off: { label: '预览', icon: 'play' }, on: { label: '暂停', icon: 'pause' } }),
+              ui.button({ label: '重置', tone: 'plain' }),
+              ui.button({ label: '取消', tone: 'quiet' }),
               ui.button({ label: '删除', tone: 'danger', icon: 'remove' }),
             ],
             { wrap: true },
@@ -168,7 +170,7 @@ export const sections = [
       [
         'colorInput',
         '颜色',
-        '点击色块取色，拖动透明度，点击星标收藏或移除当前颜色。',
+        '点击色块展开面板，切换 HEX、RGB 或 HSL。点加号收藏，右键或 Delete 移除。',
         () =>
           ui.colorInput({
             label: '强调色',
@@ -1271,7 +1273,7 @@ export const sections = [
       [
         'propertyForm',
         '多对象属性',
-        '金色虚线标出不同的轴。拖动 X 同时增减两组尺寸，直接输入则统一设值。按 Esc 取消。',
+        '轴名下的金色虚线标出多值。拖动 X 同时增减两组尺寸，直接输入则统一设值。按 Esc 取消。',
         () => {
           const scope = ui.createScope()
           const original = [{ size: [6, 4, 3] }, { size: [9, 7, 5] }]

@@ -1,5 +1,7 @@
 import { element, size, layout, cancelDrag, dragSession, svgNS, bounded, scaleFor } from '../core.js'
-import { button, numberInput, input, slider } from '../standard/controls.js'
+import { button, numberInput } from '../standard/controls.js'
+import { colorInput } from '../standard/color.js'
+
 function anchorPicker(opt = {}) {
   const labels = ['左上', '顶部居中', '右上', '左侧居中', '中心', '右侧居中', '左下', '底部居中', '右下']
   let selected = opt.value ?? 4
@@ -11,7 +13,9 @@ function anchorPicker(opt = {}) {
       buttons[selected].setAttribute('aria-pressed', 'false')
       selected = i
       b.setAttribute('aria-pressed', 'true')
-      opt.onChange?.(i, [(i % 3) / 2, Math.floor(i / 3) / 2])
+      const point = [(i % 3) / 2, Math.floor(i / 3) / 2]
+      opt.onChange?.(i, point)
+      opt.onCommit?.(i, point)
     })
     b.addEventListener('keydown', (e) => {
       const d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -3, ArrowDown: 3 }[e.key]
@@ -58,7 +62,7 @@ function curveInput(opt = {}) {
     return path
   })
   const handles = [0, 2].map((j, i) => {
-    const node = size(element('button', 'morsPoint'), {
+    const node = size(element('button', 'morsKnob morsPoint'), {
       label: '控制点 ' + (i + 1),
       disabled: opt.disabled,
     })
@@ -180,8 +184,17 @@ function gradientInput(opt = {}) {
     .sort((a, b) => a.pos - b.pos)
   let active = stops[Math.floor(stops.length / 2)]
   const track = element('div', 'morsGradient'),
-    picker = input({ label: '色标颜色', type: 'color', size: 'compact', disabled: opt.disabled })
-  const hex = element('output')
+    picker = colorInput({
+      label: '色标颜色',
+      alpha,
+      disabled: opt.disabled,
+      onChange(color) {
+        active.color = color
+        change()
+      },
+      onCommit: commit,
+      onCancel: opt.onCancel,
+    })
   const settings = { tone: 'quiet', size: 'compact', iconOnly: true, disabled: opt.disabled }
   const del = button({ ...settings, icon: 'remove', label: '删除色标', onClick: remove })
   const plus = button({
@@ -210,23 +223,7 @@ function gradientInput(opt = {}) {
     onCancel: opt.onCancel,
   })
 
-  const row = layout('morsColorTools', [picker, hex, position, plus, del], { gap: 4 })
-  const fade =
-    alpha &&
-    slider({
-      size: 'compact',
-      label: '色标透明度',
-      disabled: opt.disabled,
-      min: 0,
-      max: 255,
-      unit: '',
-      onChange(n) {
-        active.color = active.color.slice(0, 7) + n.toString(16).padStart(2, '0')
-        change()
-      },
-      onCommit: commit,
-      onCancel: opt.onCancel,
-    })
+  const row = layout('morsColorTools', [picker, position, plus, del], { gap: 4 })
   const snapshot = () => ({ stops: stops.map(({ pos, color }) => ({ pos, color })) })
   function paint(sync = true) {
     stops.sort((a, b) => a.pos - b.pos)
@@ -239,9 +236,7 @@ function gradientInput(opt = {}) {
       s.node.setAttribute('aria-label', s.color + ' · ' + Math.round(s.pos * 100) + '%')
     })
     if (sync) position.setValue(Math.round(active.pos * 100))
-    if (picker.value !== active.color.slice(0, 7)) picker.value = active.color.slice(0, 7)
-    if (fade) fade.setValue(parseInt(active.color.slice(7), 16))
-    hex.textContent = active.color.toUpperCase()
+    if (picker.getValue() !== active.color.toLowerCase()) picker.setValue(active.color)
     del.disabled = !!opt.disabled || stops.length <= 2
     plus.disabled = !!opt.disabled || stops.length >= (opt.max ?? 12)
   }
@@ -283,7 +278,7 @@ function gradientInput(opt = {}) {
     commit()
   }
   function mount(s) {
-    const node = (s.node = size(element('button', 'morsPoint'), { disabled: opt.disabled }))
+    const node = (s.node = size(element('button', 'morsKnob morsPoint'), { disabled: opt.disabled }))
     node.type = 'button'
     track.append(node)
     node.addEventListener('focus', () => {
@@ -336,32 +331,24 @@ function gradientInput(opt = {}) {
     const rect = track.getBoundingClientRect()
     add(bounded((e.clientX - rect.left) / rect.width, 0, 1))
   })
-  picker.addEventListener('input', () => {
-    active.color = picker.value + active.color.slice(7)
-    change()
-  })
-  picker.addEventListener('change', commit)
   stops.forEach(mount)
   paint()
-  const el = layout(
-    'stack morsGradientInput',
-    [track, fade ? layout('stack', [row, fade], { gap: 4 }) : row],
-    { label: opt.label || '渐变', gap: 26 },
-  )
+  const el = layout('stack morsGradientInput', [track, row], { label: opt.label || '渐变', gap: 26 })
   return Object.assign(el, {
     cancelEdit() {
       for (const s of stops) cancelDrag(s.node)
       position.cancelEdit()
-      fade?.cancelEdit()
+      picker.cancelEdit()
     },
     destroy() {
       for (const s of stops) cancelDrag(s.node)
       position.destroy()
-      fade?.destroy()
+      picker.destroy()
     },
     getValue: snapshot,
     setValue(next) {
       if (next.stops.length < 2) return
+      picker.cancelEdit()
       track.replaceChildren()
       stops = next.stops.map(normalize)
       active = stops[0]

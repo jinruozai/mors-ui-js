@@ -1,0 +1,222 @@
+.morsColor {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  gap: 8px;
+}
+.morsColor,
+.morsPalette {
+  --checks: repeating-conic-gradient(#505055 0 25%, #29292d 0 50%) 0 0/5px 5px;
+}
+.morsPaint {
+  display: block;
+  box-sizing: border-box;
+  position: relative;
+  border: 1px solid #414147;
+  border-radius: 4px;
+  padding: 0;
+  width: 19px;
+  height: 19px;
+  flex: none;
+  background: var(--checks);
+  overflow: hidden;
+}
+.morsPaint::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--paint);
+}
+button.morsPaint {
+  cursor: pointer;
+}
+button.morsPaint:is(:hover, :focus-visible, [aria-expanded='true'], [aria-pressed='true']) {
+  outline: 1px solid #8bbcff;
+  outline-offset: 1px;
+}
+button.morsPaint:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.morsColor > .morsPaint {
+  width: 24px;
+  height: 24px;
+}
+.morsHex.morsField {
+  width: 188px;
+  min-width: 0;
+  height: 26px;
+  padding: 0 8px;
+  font:
+    12px ui-monospace,
+    monospace;
+  background: #1a1a1d;
+  border-color: #38383d;
+  border-radius: 4px;
+  box-shadow: none;
+}
+.morsHex.morsField:focus {
+  border-color: #548fe1;
+}
+.morsFloat.morsPaletteFloat[role='dialog'],
+.morsColor > .morsPalette {
+  box-sizing: border-box;
+  padding: 0;
+  border: 1px solid #37373b;
+  background: #19191c;
+  border-radius: 6px;
+  box-shadow: 0 6px 22px #0005;
+}
+.morsFloat.morsPaletteFloat[role='dialog'] {
+  max-height: calc(100dvh - 16px);
+}
+.morsPalette,
+.morsPalette * {
+  box-sizing: border-box;
+}
+.morsPalette {
+  width: min(328px, calc(100vw - 18px));
+  max-width: 100%;
+  color: #e6e6e9;
+  font: 12px/1.4 var(--mors-font);
+  padding: 10px 10px 8px;
+  color-scheme: dark;
+}
+.morsColor > .morsPalette {
+  padding: 10px;
+}
+.morsSpectrum {
+  position: relative;
+  height: clamp(108px, 37dvh, 195px);
+  margin-bottom: 8px;
+  border-radius: 5px;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+  background:
+    linear-gradient(transparent, #000), linear-gradient(to right, white, hsl(var(--hue) 100% 50%));
+}
+.morsSpectrum i {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  box-shadow:
+    0 0 0 1px #0005,
+    0 2px 4px #0005;
+}
+.morsHueTrack {
+  display: block;
+  width: 100%;
+  height: 10px;
+  appearance: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  border: none;
+  border-radius: 5px;
+  background: linear-gradient(to right, red, yellow, lime, cyan, blue, magenta, red);
+}
+.morsAlphaTrack {
+  margin-top: 5px;
+  background: linear-gradient(to right, transparent, var(--opaque)), var(--checks);
+}
+.morsHueTrack::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow:
+    0 0 0 1px #0006,
+    0 1px 3px #0004;
+}
+.morsHueTrack::-moz-range-thumb {
+  width: 9px;
+  height: 9px;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: 0 0 0 1px #0006;
+}
+.morsPalette :is(.morsSpectrum, .morsHueTrack):focus-visible {
+  outline: 1px solid #78acff;
+  outline-offset: 2px;
+}
+.morsPalette > .segment {
+  width: 100%;
+  padding: 2px;
+  gap: 1px;
+  background: #19191b;
+  border: 1px solid #343437;
+  border-radius: 4px;
+  margin: 8px 0;
+  box-shadow: none;
+}
+.morsPalette .segment > .morsButton {
+  height: 22px;
+  min-height: 22px;
+  min-width: 0;
+  flex: 1;
+  justify-content: flex-start;
+  padding: 0 6px;
+  border-radius: 3px;
+  font-size: 10px;
+  color: #a8a8ae;
+}
+.morsPalette .segment > .morsButton[aria-pressed='true'] {
+  color: white;
+  background: linear-gradient(#394759, #2c323b);
+  box-shadow: inset 0 -1px #5299f5;
+}
+.morsPaletteValues,
+.morsPaletteValues > label {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  min-width: 0;
+}
+.morsPaletteValues > label {
+  flex: 1;
+  justify-content: center;
+  font-weight: 600;
+}
+.morsPaletteValues .morsNumber {
+  width: 56px;
+  height: 26px;
+  border-radius: 4px;
+  background: #1d1d1f;
+  padding: 0 3px;
+  font:
+    12px ui-monospace,
+    monospace;
+}
+.morsPaletteValues .morsHex {
+  flex: 1;
+}
+.morsPaletteValues .morsButton.iconOnly {
+  width: 22px;
+  min-height: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 4px;
+}
+.morsFavorites:not([hidden]) {
+  margin: 8px -10px -8px;
+  padding: 8px 10px 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  border-top: 1px solid #303035;
+}
+.morsFavorites > div {
+  flex: 1 0 100%;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: #a8a8af;
+}

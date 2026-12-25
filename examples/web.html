@@ -42,9 +42,6 @@
       h1 {
         font-size: 1.35rem;
       }
-      p {
-        margin: 0;
-      }
     </style>
   </head>
   <body>
@@ -52,43 +49,52 @@
       <h1>Mors UI · 网站控件</h1>
     </header>
     <main class="panelBox">
-      <footer><strong>显示偏好</strong><span class="morsBadge">预览</span></footer>
-      <div class="morsLayout segment" role="group" aria-label="布局">
-        <button class="morsButton quiet" aria-pressed="true">标准</button
-        ><button class="morsButton quiet" aria-pressed="false" id="compact">紧凑</button>
-      </div>
-      <label>显示名称<input class="morsField" value="Mors" /></label>
-      <label
-        >语言<select class="morsField">
-          <option>简体中文</option>
-          <option>English</option>
-        </select></label
-      >
-      <p class="morsBanner" role="status">此页面仅用于预览控件状态。</p>
-      <footer>
-        <button class="morsButton secondary" disabled>不可用</button
-        ><button class="morsButton secondary" aria-busy="true" disabled>处理中</button
-        ><button class="morsButton primary" id="save">预览确认框</button>
-      </footer>
+      <footer><strong>显示偏好</strong></footer>
+      <label id="name">显示名称</label>
+      <label id="language">语言</label>
+      <footer id="actions"></footer>
     </main>
     <script type="module">
-      import { confirmAction } from '../src/standard/index.js'
-      const buttons = document.querySelectorAll('[aria-pressed]')
-      for (const button of buttons)
-        button.onclick = () => {
-          document.querySelector('main').toggleAttribute('data-compact', button.id === 'compact')
-          buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)))
-        }
-      document.querySelector('#save').onclick = async () => {
-        const accepted = await confirmAction({
-          message: '确认应用当前显示偏好？',
-          accept: '确认',
-          cancel: '返回',
-        })
-        const notice = document.querySelector('[role=status]')
-        notice.dataset.tone = accepted ? 'success' : 'info'
-        notice.textContent = accepted ? '已确认预览。' : '已返回。'
-      }
+      import * as ui from '../src/standard/index.js'
+      const main = document.querySelector('main')
+      const header = main.querySelector('footer')
+      header.append(ui.badge({ text: '预览' }))
+      const density = ui.segment({
+        label: '布局',
+        size: 'regular',
+        options: ['标准', '紧凑'],
+        onChange: (value) => main.toggleAttribute('data-compact', value === '紧凑'),
+      })
+      density.lastElementChild.id = 'compact'
+      header.after(density)
+      document.querySelector('#name').append(ui.input({ value: 'Mors' }))
+      document.querySelector('#language').append(ui.select({ options: ['简体中文', 'English'] }))
+      const actions = document.querySelector('#actions')
+      let notice = ui.banner({ content: '此页面仅用于预览控件状态。' })
+      actions.before(notice)
+      const save = ui.button({
+        label: '预览确认框',
+        tone: 'primary',
+        onClick: async () => {
+          const accepted = await ui.confirmAction({
+            message: '确认应用当前显示偏好？',
+            accept: '确认',
+            cancel: '返回',
+          })
+          const next = ui.banner({
+            tone: accepted ? 'success' : 'info',
+            content: accepted ? '已确认预览。' : '已返回。',
+          })
+          notice.replaceWith(next)
+          notice = next
+        },
+      })
+      save.id = 'save'
+      actions.append(
+        ui.button({ label: '不可用', disabled: true }),
+        ui.button({ label: '处理中', busy: true }),
+        save,
+      )
     </script>
   </body>
 </html>

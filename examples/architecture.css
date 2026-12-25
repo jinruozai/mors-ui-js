@@ -1,0 +1,119 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  background: #0e1019;
+  color: var(--mors-ink);
+  margin: 0;
+  font: 14px var(--mors-font);
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: 56px minmax(0, 1fr) 34px;
+}
+header,
+footer,
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+header,
+footer {
+  padding: 0 16px;
+  background: var(--mors-pane);
+  border-block: 1px solid var(--mors-line);
+}
+header strong {
+  font-size: 17px;
+  letter-spacing: 0.12em;
+}
+header span,
+footer,
+small {
+  color: var(--mors-dim);
+  font-size: 12px;
+}
+footer,
+.heading {
+  justify-content: space-between;
+}
+output {
+  color: #98dece;
+}
+header nav {
+  display: flex;
+  gap: 5px;
+  margin-left: auto;
+}
+main {
+  min-height: 0;
+}
+aside {
+  padding: 16px 12px;
+}
+.heading {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 3px 5px 18px;
+}
+aside > input {
+  width: 100%;
+  margin: 0 0 12px;
+}
+aside p {
+  color: var(--mors-dim);
+  font-size: 13px;
+  line-height: 1.7;
+  padding: 0 5px;
+}
+#canvas {
+  background:
+    linear-gradient(#b8a7ff09 1px, transparent 1px) center/32px 32px,
+    linear-gradient(90deg, #b8a7ff09 1px, transparent 1px) center/32px 32px,
+    radial-gradient(ellipse at 50% 50%, #272b41, #121421 80%);
+}
+#canvas > small {
+  position: absolute;
+  top: 16px;
+  left: 18px;
+  letter-spacing: 0.08em;
+}
+#drawingLayer svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  min-width: 0;
+  min-height: 0;
+}
+#drawingLayer {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+#elevations g[role] {
+  cursor: pointer;
+  outline: none;
+}
+#elevations text {
+  font: 15px var(--mors-font);
+  letter-spacing: 0.06em;
+}
+#elevations g[role]:focus-visible > rect:first-child,
+#elevations g[role]:hover > rect:first-child {
+  stroke: #ddd8ff;
+}
+@media (max-width: 720px) {
+  header span,
+  footer span {
+    display: none;
+  }
+  header,
+  footer {
+    padding: 0 10px;
+  }
+  header {
+    gap: 4px;
+  }
+  header nav {
+    gap: 2px;
+  }
+}

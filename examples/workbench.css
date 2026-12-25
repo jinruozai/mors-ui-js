@@ -286,16 +286,6 @@ body.editing .grid {
 #editor #properties .path .sym {
   flex: none;
 }
-#editor #properties .morsProperty {
-  min-width: 0;
-}
-#editor #properties .morsProperty .morsVector {
-  min-width: 0;
-}
-#editor #properties .morsProperty > span:first-child {
-  max-width: 30%;
-  white-space: nowrap;
-}
 #editor #sheet > .panelBox {
   flex: 1;
 }
@@ -463,9 +453,6 @@ body.editing .grid {
   min-height: 0;
   overflow: auto;
   scrollbar-width: thin;
-}
-#editor .morsProperty {
-  min-height: 37px;
 }
 #editor .animInspector {
   overflow: auto;

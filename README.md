@@ -20,6 +20,8 @@ npm run dev
 
 试试[多对象编辑](http://127.0.0.1:4173/#propertyForm)。拖动 X 调整两组尺寸，按 Esc 取消，或输入 8 后撤销。示例使用独立的 [状态与生命周期 API](./docs/architecture.md#状态与生命周期) 连接预览和控件。
 
+[建筑立面示例](http://127.0.0.1:4173/examples/architecture.html) 把场景树、检查器、视口和工作区接在同一份文档上。按住 ⌘ 或 Ctrl 单击西厢和正厅，修改 X，再试试撤销。可查看[宿主代码](examples/architecture.js)和[库的职责边界](docs/architecture.md)。
+
 ## 组件画廊
 
 [基础 UI 组件](http://127.0.0.1:4173/examples/studio.html)按标准、游戏和编辑器分类。卡片右上角的函数名直达用法和示例代码。切换到[组合预览](http://127.0.0.1:4173/examples/studio.html#editor)，可以体验完整界面，再切回原来的分类。

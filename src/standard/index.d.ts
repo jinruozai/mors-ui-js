@@ -37,7 +37,7 @@ export interface ButtonOptions extends Base {
   content?: Child
   on?: ButtonState
   off?: ButtonState
-  tone?: 'primary' | 'secondary' | 'quiet' | 'danger'
+  tone?: 'primary' | 'secondary' | 'plain' | 'quiet' | 'danger'
   icon?: string
   iconOnly?: boolean
   busy?: boolean
@@ -74,7 +74,12 @@ export interface TextEdit {
   onEdit?: (event: Edit<string>) => void
   onCancel?: () => void
 }
-export function input(options: NumericOptions & { type: 'number'; scrub?: boolean }): HTMLInputElement
+export function input(
+  options: NumericOptions & { type: 'number'; scrub?: true },
+): HTMLInputElement & Editable & ValueControl<number>
+export function input(
+  options: NumericOptions & { type: 'number'; scrub: boolean },
+): HTMLInputElement & ValueControl<number>
 export function input(
   options?: Field<string> &
     TextEdit & {
@@ -84,25 +89,29 @@ export function input(
       max?: number | string
       step?: number
     },
-): HTMLInputElement
+): HTMLInputElement & Editable & ValueControl<string>
 export function textarea(
   options?: Field<string, HTMLTextAreaElement> & TextEdit & { rows?: number; placeholder?: string },
-): HTMLTextAreaElement
+): HTMLTextAreaElement & Editable & ValueControl<string>
 export function numberInput(options?: NumericOptions): HTMLSpanElement & ValueControl<number> & Editable
 export function bindNumber(
   field: HTMLInputElement,
   options?: NumericOptions & { host?: HTMLElement },
 ): HTMLElement & ValueControl<number> & Editable
-export function toggle(options?: Field<boolean>): HTMLLabelElement & Writable<boolean>
-export function check(options?: Field<boolean> & { radio?: boolean; name?: string }): HTMLLabelElement
+export function toggle(options?: Field<boolean>): HTMLLabelElement & ValueControl<boolean>
+export function check(
+  options?: Field<boolean> & { radio?: boolean; name?: string },
+): HTMLLabelElement & ValueControl<boolean>
 export type Choice<T> = string | { label: string; value: T; disabled?: boolean; icon?: string }
 export interface Choices<T, E> extends Field<T, E> {
   options: Choice<T>[]
 }
-export function select(options: Choices<string, HTMLSelectElement>): HTMLSelectElement
+export function select(
+  options: Choices<string, HTMLSelectElement>,
+): HTMLSelectElement & ValueControl<string>
 export function radioGroup<T = string>(
   options: Choices<T, HTMLInputElement> & { name?: string },
-): HTMLDivElement
+): HTMLDivElement & ValueControl<T | undefined>
 export function segment<T = string>(
   options: Choices<T, HTMLButtonElement>,
 ): HTMLDivElement & ValueControl<T | undefined>
@@ -121,8 +130,9 @@ export function tagInput(
     maxLength?: number
     placeholder?: string
     onChange?: (tags: string[]) => void
+    onCommit?: (tags: string[]) => void
   },
-): HTMLDivElement
+): HTMLDivElement & ValueControl<string[]>
 export interface SliderOptions extends NumericOptions {
   unit?: string
   orientation?: 'vertical' | 'horizontal'
@@ -146,7 +156,9 @@ export interface VectorOptions extends Base {
   onEdit?: (event: Edit<number[]> & { index: number; linked: boolean }) => void
   onCancel?: () => void
 }
-export function vectorInput(options?: VectorOptions): HTMLDivElement & ValueControl<number[]> & Editable
+export function vectorInput(
+  options?: VectorOptions,
+): HTMLDivElement & ValueControl<number[]> & Editable & { setMixed(flags: readonly boolean[]): void }
 export interface Continuous<T> extends Base {
   value?: T
   onChange?: (value: T) => void
@@ -156,6 +168,8 @@ export function rangeSlider(
   options?: Continuous<[number, number]> & { min?: number; max?: number; step?: number; unit?: string },
 ): HTMLDivElement & ValueControl<[number, number]> & Editable
 export type ColorOptions<T> = Field<T> & {
+  inline?: boolean
+  onCancel?: () => void
   alpha?: boolean
   favorites?: string[]
   onFavoritesChange?: (colors: string[]) => void
@@ -227,6 +241,7 @@ export interface TabOptions<T> extends Base {
 export function tabs<T = string>(
   options: TabOptions<T>,
 ): HTMLDivElement &
+  Editable &
   ValueControl<T | undefined> & {
     add(item: TabItem<T>): void
     close(id: T): void
@@ -452,6 +467,7 @@ export function enumInput(
     value?: number
     options: { label: string; value: number; disabled?: boolean }[]
     onChange?: (value: number) => void
+    onCommit?: (value: number) => void
   },
 ): HTMLDivElement & ValueControl<number>
 export function fileInput(

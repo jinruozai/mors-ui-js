@@ -225,43 +225,6 @@
   min-height: 54px;
   color: var(--mors-dim);
 }
-.morsPropertyWrap small {
-  display: block;
-  color: var(--mors-error);
-  font-size: 12px;
-  padding-left: 4px;
-}
-.morsPropertyWrap small[hidden],
-.morsMixed[hidden] {
-  display: none;
-}
-.morsPropertyWrap.invalid .morsField {
-  border-color: #da86a4;
-}
-.morsProperty .morsMixed {
-  font-size: 11px;
-  white-space: nowrap;
-  color: var(--mors-mixed);
-}
-.morsProperty > .morsButton.iconOnly {
-  width: 23px;
-  padding: 0;
-}
-.morsProperty.wideProperty:not([hidden]) {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 6px;
-  padding: 6px;
-}
-.morsProperty.wideProperty > span:first-child {
-  width: auto;
-}
-.morsProperty > .morsColor,
-.morsProperty > .morsPath,
-.morsProperty > .morsFilePath {
-  flex: 1;
-  min-width: 0;
-}
 @media (forced-colors: active) {
   .morsCode > div > pre {
     display: none;

@@ -2,16 +2,20 @@
   gap: var(--mors-gap, 4px);
 }
 .morsTabs > .segment {
+  display: inline-flex;
+  vertical-align: middle;
   width: fit-content;
   max-width: 100%;
   overflow: auto;
+}
+.morsTabs > .morsTabBody[hidden] {
+  display: none;
 }
 .morsTabBody {
   margin-top: 12px;
 }
 .morsDisclosure,
-.morsDialog,
-.morsColor {
+.morsDialog {
   color: var(--mors-ink);
   font: 14px/1.5 var(--mors-font);
 }
@@ -96,29 +100,4 @@
 }
 .morsGrip:is(:hover, :focus-visible, :active):after {
   background: var(--mors-accent);
-}
-.morsColor {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  cursor: pointer;
-  font:
-    13px ui-monospace,
-    monospace;
-}
-.morsColor > input[type='color'] {
-  width: 36px;
-  height: 32px;
-  padding: 1px;
-  border-radius: 8px;
-  border: 1px solid var(--mors-line);
-  background: var(--mors-pane);
-  cursor: pointer;
-}
-.morsColor > input[type='color']::-webkit-color-swatch {
-  border: 0;
-  border-radius: 4px;
-}
-.morsColor:hover > input[type='color'] {
-  border-color: var(--mors-accent);
 }

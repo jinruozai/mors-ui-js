@@ -90,10 +90,6 @@
 .morsGraph .morsPoint:last-child {
   background: #ffb8db;
 }
-.morsCurve .morsButton.compact {
-  height: 27px;
-  font-size: 12px;
-}
 .morsGradient {
   height: 30px;
   margin: 4px 13px 0;
@@ -113,25 +109,8 @@
     0 0 14px #ada8ffab;
   z-index: 1;
 }
-.morsColorTools input[type='color'] {
-  padding: 2px;
-  width: 32px;
-  flex: none;
-  cursor: pointer;
-}
-.morsColorTools input[type='color']::-webkit-color-swatch-wrapper {
-  padding: 1px;
-}
-.morsColorTools input[type='color']::-webkit-color-swatch {
-  border-radius: 5px;
-  border: none;
-}
-.morsColorTools output {
+.morsColorTools > .morsColor {
   flex: 1;
-  text-align: center;
-  font:
-    12px ui-monospace,
-    monospace;
 }
 .morsColorTools .morsNumber {
   width: 60px;
@@ -145,11 +124,7 @@
   opacity: 0.45;
 }
 @media (prefers-reduced-motion: reduce) {
-  .morsNumber .morsAxis,
-  .morsKnob,
-  .morsPoint,
-  .morsAnchors button:after,
-  .morsSuggestions [role='option'] {
+  .morsAnchors button:after {
     transition: none;
   }
 }

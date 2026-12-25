@@ -399,3 +399,88 @@ test('tab moves, closes, adds and restores a cached input', async ({ page }) => 
   })
   expect(result).toEqual(['a', true, 2])
 })
+
+test('tabs skip disabled items, keep mounted editors and dispose only factory contents', async ({
+  page,
+}) => {
+  await page.evaluate(() => {
+    window.calls = []
+    const external = Object.assign(document.createElement('div'), {
+      destroy: () => calls.push('external'),
+    })
+    window.tabset = ui.tabs({
+      closable: true,
+      label: 'Parts',
+      items: [
+        { label: 'A', value: 'a', disabled: true, content: 'a' },
+        {
+          label: 'B',
+          value: 'b',
+          content: () =>
+            Object.assign(document.createElement('div'), { destroy: () => calls.push('b') }),
+        },
+        { label: 'C', value: 'c', content: external },
+      ],
+    })
+    document.body.append(tabset)
+  })
+  const b = page.getByRole('tab', { name: 'B' }),
+    c = page.getByRole('tab', { name: 'C' })
+  await expect(b).toHaveAttribute('aria-selected', 'true')
+  await expect(page.getByRole('tabpanel')).toHaveAccessibleName('B')
+  await b.press('End')
+  await expect(c).toBeFocused()
+  await c.press('ArrowRight')
+  await expect(b).toBeFocused()
+  await page.evaluate(() => tabset.move(1, 2))
+  await expect(b).toHaveAttribute('data-tab', '2')
+  await b.press('Delete')
+  await expect(c).toBeFocused()
+  expect(
+    await page.evaluate(() => {
+      tabset.destroy()
+      tabset.destroy()
+      return calls
+    }),
+  ).toEqual(['b'])
+})
+
+test('Escape belongs to active input before inner and outer surfaces, IME is left alone', async ({
+  page,
+}) => {
+  await page.evaluate(() => {
+    const trigger = ui.button({ label: 'Open' })
+    document.body.append(trigger)
+    const inner = ui.button({ label: 'Child' })
+    ui.popover({ anchor: trigger, content: inner })
+    const number = ui.numberInput({ label: 'Offset', value: 2, onCommit: () => {} })
+    ui.popover({ anchor: inner, content: number })
+  })
+  const f = page.getByLabel('Offset')
+  await f.fill('6')
+  await f.dispatchEvent('keydown', { key: 'Escape', isComposing: true })
+  await expect(f).toHaveValue('6')
+  await f.press('Escape')
+  await expect(f).toHaveValue('2')
+  await expect(page.locator('.morsFloat')).toHaveCount(2)
+  await page.keyboard.press('Escape')
+  await expect(page.getByText('Child')).toBeFocused()
+  await expect(page.locator('.morsFloat')).toHaveCount(1)
+  await page.keyboard.press('Escape')
+  await expect(page.getByText('Open')).toBeFocused()
+})
+
+test('add-button tabs insert before their content and stay keyboard accessible', async ({ page }) => {
+  await page.evaluate(() => {
+    document.body.append(
+      ui.tabs({
+        items: [],
+        label: 'Documents',
+        onAdd: () => ({ value: 1, label: 'One', content: 'First' }),
+      }),
+    )
+  })
+  await page.getByRole('button', { name: '添加标签' }).click()
+  await expect(page.getByRole('tab', { name: 'One' })).toBeFocused()
+  await expect(page.getByRole('tabpanel')).toHaveText('First')
+})

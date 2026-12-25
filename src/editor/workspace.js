@@ -1,4 +1,3 @@
-import { bindNative } from '../standard/edit.js'
 import { element, icon, bounded } from '../core.js'
 import { button, input, textarea, segment, row, stack } from '../standard/controls.js'
 import { split, tabs, toolbar } from '../standard/composition.js'
@@ -243,6 +242,11 @@ export function codeInput(opt = {}) {
     lines = element('pre'),
     layer = element('pre')
   const field = textarea({
+    ...opt,
+    onChange(value, control, event) {
+      paint()
+      opt.onChange?.(value, control, event)
+    },
     label: opt.label || '代码',
     value: opt.value,
     rows: opt.rows ?? 5,
@@ -284,22 +288,18 @@ export function codeInput(opt = {}) {
     layer.style.transform = 'translate(' + -field.scrollLeft + 'px,' + -field.scrollTop + 'px)'
   }
   field.onscroll = sync
-  const binding = bindNative(
-    field,
-    opt,
-    () => field.value,
-    (v) => {
-      if (field.value !== v) field.value = v
-      paint()
-    },
-  )
   const wrap = element('div')
   wrap.append(layer, field)
   el.append(lines, wrap)
   paint()
   return Object.assign(el, {
     getValue: () => field.value,
-    ...binding,
+    setValue(v) {
+      field.setValue(v)
+      paint()
+    },
+    cancelEdit: field.cancelEdit,
+    destroy: field.destroy,
   })
 }
 

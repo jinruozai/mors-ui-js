@@ -27,7 +27,8 @@ export function workbench({
   let width = 0,
     height = 0,
     compact = false,
-    overlay = null
+    overlay = null,
+    opener = null
   root.append(main, veil)
   main.classList.add('morsWorkbenchMain')
   function visible(k) {
@@ -52,7 +53,7 @@ export function workbench({
       width < min.mainWidth + edges.reduce((n, k) => (k === 'bottom' ? n : n + min[k] + gutter), 0)
     if (narrow !== compact) {
       compact = narrow
-      overlay = null
+      overlay = opener = null
     }
     root.classList.toggle('compactWorkbench', compact)
     veil.hidden = !overlay
@@ -80,10 +81,23 @@ export function workbench({
   }
   function setCollapsed(k, hide) {
     if (!panels[k]) return
-    if (compact && k !== 'bottom') overlay = hide ? null : k
-    else if (hide) closed.add(k)
+    const floating = compact && k !== 'bottom'
+    if (floating) {
+      if (hide && k !== overlay) return
+      if (!overlay || !panels[overlay].contains(document.activeElement)) opener = document.activeElement
+      overlay = hide ? null : k
+    } else if (hide) closed.add(k)
     else closed.delete(k)
     draw()
+    if (floating) {
+      if (hide) {
+        if (opener?.isConnected) opener.focus({ preventScroll: true })
+        opener = null
+      } else {
+        if (!panels[k].hasAttribute('tabindex')) panels[k].tabIndex = -1
+        panels[k].focus({ preventScroll: true })
+      }
+    }
     notify()
   }
   for (const k of edges) {
@@ -129,7 +143,7 @@ export function workbench({
   }
   function setLayout(next) {
     cancelEdit()
-    overlay = null
+    overlay = opener = null
     if (next.collapsed) {
       closed.clear()
       for (const k of next.collapsed) closed.add(k)
@@ -139,7 +153,7 @@ export function workbench({
   }
   veil.onclick = () => setCollapsed(overlay, true)
   root.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !e.defaultPrevented && overlay) {
+    if (e.key === 'Escape' && !e.isComposing && !e.defaultPrevented && overlay) {
       e.preventDefault()
       setCollapsed(overlay, true)
     }

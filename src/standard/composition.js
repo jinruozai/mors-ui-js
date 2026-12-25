@@ -1,6 +1,6 @@
 import { resizeHandle } from './resize.js'
 import { element, layout, bounded } from '../core.js'
-import { button, segment, slider } from './controls.js'
+import { button } from './controls.js'
 
 export function disclosure({ label, children = [], open = true, onChange }) {
   const el = element('details', 'morsDisclosure'),
@@ -18,142 +18,231 @@ export function bindToolbar(el, label) {
   if (label) el.setAttribute('aria-label', label)
   el.setAttribute('role', 'toolbar')
   el.addEventListener('keydown', (e) => {
-    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key) || !e.target.matches('button'))
-      return
-    const buttons = [...el.querySelectorAll('button:enabled')],
-      i = buttons.indexOf(e.target)
-    if (!buttons.length) return
-    e.preventDefault()
-    const next =
-      e.key === 'Home'
-        ? 0
-        : e.key === 'End'
-          ? buttons.length - 1
-          : (i + (e.key === 'ArrowLeft' ? -1 : 1) + buttons.length) % buttons.length
-    buttons[next]?.focus()
+    if (e.defaultPrevented || e.isComposing || !e.target.matches('button')) return
+    navigationTarget(e, [...el.querySelectorAll('button:enabled')])?.focus()
   })
   return el
 }
+function navigationTarget(e, buttons) {
+  if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return
+  const i = buttons.indexOf(e.target)
+  if (i < 0) return
+  e.preventDefault()
+  if (e.key === 'Home') return buttons[0]
+  if (e.key === 'End') return buttons.at(-1)
+  return buttons[(i + (e.key === 'ArrowLeft' ? -1 : 1) + buttons.length) % buttons.length]
+}
+let nextTab = 0
 export function tabs({
   items: initial,
   label,
-  value = initial[0]?.value,
+  value,
   onChange,
-  size,
+  size = 'compact',
   closable = false,
   onAdd,
   onClose,
   onReorder,
   onContextMenu,
+  disabled = false,
 }) {
-  const el = element('div', 'morsTabs'),
-    body = element('div', 'morsTabBody'),
-    cache = new Map()
-  let items = initial.slice(),
-    strip,
-    drag
-  function setValue(next) {
-    const item = items.find((t) => t.value === next)
-    if (!item) return
-    value = next
-    if (!cache.has(value))
-      cache.set(value, typeof item.content === 'function' ? item.content() : item.content)
-    body.replaceChildren(cache.get(value) ?? '')
-    strip
-      .querySelectorAll('[data-tab]')
-      .forEach((b, i) => b.setAttribute('aria-pressed', items[i].value === value))
+  const el = element('div', 'morsTabs')
+  const strip = layout('segment', [], { label })
+  strip.setAttribute('role', 'tablist')
+  el.append(strip)
+  const items = []
+  let active,
+    drag,
+    addButton,
+    destroyed = false
+  function focusActive() {
+    const target = active?.tab ?? addButton ?? el
+    target.focus({ preventScroll: true })
   }
-  function change(next) {
-    setValue(next)
-    onChange?.(value)
+  function activate(entry, notify = false) {
+    if (destroyed || entry === active || entry?.item.disabled) return
+    if (entry && !entry.loaded) {
+      const content = entry.item.content
+      entry.node = typeof content === 'function' ? content() : content
+      entry.panel.append(entry.node ?? '')
+      entry.loaded = true
+    }
+    if (active) {
+      active.node?.cancelEdit?.()
+      active.tab.tabIndex = -1
+      active.tab.setAttribute('aria-selected', 'false')
+      active.panel.hidden = true
+    }
+    active = entry
+    if (active) {
+      active.tab.tabIndex = 0
+      active.tab.setAttribute('aria-selected', 'true')
+      active.panel.hidden = false
+    }
+    if (notify) onChange?.(active?.item.value)
+  }
+  function release(entry) {
+    if (typeof entry.item.content === 'function') entry.node?.destroy?.()
+    entry.tab.remove()
+    entry.close?.remove()
+    entry.panel.remove()
+  }
+  function numberTabs() {
+    items.forEach(({ tab }, i) => (tab.dataset.tab = i))
   }
   function close(id) {
-    const i = items.findIndex((t) => t.value === id)
+    const i = items.findIndex((e) => e.item.value === id)
     if (i < 0 || onClose?.(id) === false) return
-    items.splice(i, 1)
-    cache.delete(id)
-    const current = id === value
-    if (current) value = items[Math.min(i, items.length - 1)]?.value
-    paint()
-    if (current) {
-      onChange?.(value)
-      strip.querySelector('[data-tab][aria-pressed=true]')?.focus({ preventScroll: true })
-    }
+    const [entry] = items.splice(i, 1)
+    numberTabs()
+    const restore =
+      entry.tab === document.activeElement ||
+      entry.close === document.activeElement ||
+      entry.panel.contains(document.activeElement)
+    if (entry === active) activate(items.slice(i).find(enabled) ?? items.findLast(enabled), true)
+    release(entry)
+    if (restore) focusActive()
   }
   function move(from, to) {
     if (from === to || !items[from] || !items[to]) return
-    items.splice(to, 0, items.splice(from, 1)[0])
-    paint()
-    onReorder?.(items.map((t) => t.value))
+    const [entry] = items.splice(from, 1)
+    items.splice(to, 0, entry)
+    numberTabs()
+    const focus = document.activeElement === entry.tab
+    const before = items[to + 1]?.tab ?? null
+    strip.insertBefore(entry.tab, before)
+    if (entry.close) strip.insertBefore(entry.close, before)
+    if (focus) entry.tab.focus()
+    onReorder?.(items.map((e) => e.item.value))
+  }
+  const enabled = (e) => !e.item.disabled
+  function append(item) {
+    if (items.some((e) => e.item.value === item.value)) throw new TypeError('Duplicate tab value')
+    const tab = button({
+      size,
+      tone: 'quiet',
+      icon: item.icon,
+      label: item.label,
+      disabled: disabled || item.disabled,
+    })
+    const panel = element('div', 'morsTabBody')
+    const entry = { item, tab, panel }
+    tab.dataset.tab = items.length
+    tab.id = 'mors-tab-' + ++nextTab
+    panel.id = tab.id + '-panel'
+    panel.hidden = true
+    tab.tabIndex = -1
+    panel.tabIndex = 0
+    tab.setAttribute('role', 'tab')
+    tab.setAttribute('aria-selected', 'false')
+    tab.setAttribute('aria-controls', panel.id)
+    panel.setAttribute('role', 'tabpanel')
+    panel.setAttribute('aria-labelledby', tab.id)
+    tab.onclick = () => activate(entry, true)
+    items.push(entry)
+    strip.append(tab)
+    el.append(panel)
+    if (item.closable ?? closable) {
+      const x = button({
+        size: 'compact',
+        iconOnly: true,
+        icon: 'close',
+        tone: 'quiet',
+        label: '关闭 ' + item.label,
+        disabled: tab.disabled,
+        onClick: () => close(item.value),
+      })
+      x.classList.add('morsTabClose')
+      x.tabIndex = -1
+      entry.close = x
+      tab.after(x)
+    }
+    if (onReorder && !tab.disabled) {
+      tab.draggable = true
+      tab.ondragstart = (e) => {
+        drag = entry
+        e.dataTransfer.setData('text/plain', item.label)
+      }
+      tab.ondragover = (e) => {
+        if (drag) e.preventDefault()
+      }
+      tab.ondrop = (e) => {
+        if (!drag) return
+        e.preventDefault()
+        move(items.indexOf(drag), items.indexOf(entry))
+        drag = null
+      }
+      tab.ondragend = () => {
+        drag = null
+      }
+    }
+    if (onContextMenu)
+      tab.oncontextmenu = (e) => {
+        e.preventDefault()
+        onContextMenu(item, e)
+      }
+    return entry
   }
   function add(item) {
-    if (!item || items.some((t) => t.value === item.value)) return
-    items.push(item)
-    value = item.value
-    paint()
-    onChange?.(value)
+    if (destroyed || !item || items.some((e) => e.item.value === item.value)) return
+    activate(append(item), true)
   }
-  function paint() {
-    strip = segment({ label, size, options: items, value, onChange: change })
-    Array.from(strip.children).forEach((b, i) => {
-      const item = items[i]
-      b.dataset.tab = i
-      if (item.closable ?? closable) {
-        const x = button({
-          size: 'compact',
-          iconOnly: true,
-          icon: 'close',
-          tone: 'quiet',
-          label: '关闭 ' + item.label,
-          onClick: () => close(item.value),
-        })
-        x.classList.add('morsTabClose')
-        b.after(x)
-        b.onkeydown = (e) => {
-          if (e.key === 'Delete') close(item.value)
-        }
-      }
-      if (onReorder) {
-        b.draggable = true
-        b.ondragstart = (e) => {
-          drag = i
-          e.dataTransfer.setData('text/plain', item.label)
-        }
-        b.ondragover = (e) => {
-          if (drag != null) e.preventDefault()
-        }
-        b.ondrop = (e) => {
-          e.preventDefault()
-          move(drag, i)
-          drag = null
-        }
-        b.ondragend = () => {
-          drag = null
-        }
-      }
-      if (onContextMenu)
-        b.oncontextmenu = (e) => {
-          e.preventDefault()
-          onContextMenu(item, e)
-        }
+  el.tabIndex = -1
+  strip.onkeydown = (e) => {
+    if (e.defaultPrevented || e.isComposing || !e.target.hasAttribute('data-tab')) return
+    if (e.key === 'Delete' && active?.close) {
+      e.preventDefault()
+      close(active.item.value)
+      return
+    }
+    const next = navigationTarget(
+      e,
+      items.filter(enabled).map((entry) => entry.tab),
+    )
+    if (next) {
+      next.focus()
+      next.click()
+    }
+  }
+  initial.forEach(append)
+  if (onAdd) {
+    addButton = button({
+      size: 'compact',
+      icon: 'add',
+      label: '添加标签',
+      iconOnly: true,
+      disabled,
+      tone: 'quiet',
+      onClick: () => {
+        add(onAdd())
+        focusActive()
+      },
     })
-    if (onAdd)
-      strip.append(
-        button({
-          size: 'compact',
-          icon: 'add',
-          label: '添加标签',
-          iconOnly: true,
-          tone: 'quiet',
-          onClick: () => add(onAdd()),
-        }),
-      )
-    el.replaceChildren(strip, body)
-    if (items.length) setValue(value)
-    else body.replaceChildren()
+    strip.after(addButton)
   }
-  paint()
-  return Object.assign(el, { setValue, getValue: () => value, move, add, close })
+  activate(items.find((e) => enabled(e) && e.item.value === value) ?? items.find(enabled))
+  return Object.assign(el, {
+    setValue(next) {
+      const entry = items.find((e) => e.item.value === next)
+      if (entry) activate(entry)
+    },
+    getValue: () => active?.item.value,
+    move,
+    add,
+    close,
+    cancelEdit() {
+      active?.node?.cancelEdit?.()
+    },
+    destroy() {
+      if (destroyed) return
+      destroyed = true
+      el.cancelEdit()
+      for (const entry of items) release(entry)
+      items.length = 0
+      active = drag = null
+      el.replaceChildren()
+    },
+  })
 }
 export function split(
   first,
@@ -161,6 +250,7 @@ export function split(
   { label = 'Resize', vertical = false, value = 50, min = 12, max = 88, onChange, onCommit } = {},
 ) {
   const el = element('div', 'morsSplit' + (vertical ? ' vertical' : ''))
+  const initial = bounded(value, min, max)
   const grip = resizeHandle({
     label,
     vertical,
@@ -172,6 +262,12 @@ export function split(
       onChange?.(value)
     },
     commit: onCommit,
+    reset() {
+      if (value === initial) return
+      setValue(initial)
+      onChange?.(value)
+      onCommit?.(value)
+    },
   })
   el.append(first, grip, second)
   function setValue(v) {
@@ -233,117 +329,5 @@ export function confirmAction({ message, accept, cancel, destructive = false }) 
       el.remove()
       throw error
     }
-  })
-}
-
-export function colorInput(opt = {}) {
-  const { label = 'Color', alpha = false, valueKind = 'hex', valueScale = 255, disabled = false } = opt
-  const el = element('div', 'morsColor'),
-    picker = element('input'),
-    out = element('output')
-  picker.type = 'color'
-  picker.disabled = disabled
-  picker.setAttribute('aria-label', label)
-  let opacity = 255
-  const byte = (n) => bounded(Math.round(n), 0, 255).toString(16).padStart(2, '0')
-  function hex() {
-    return picker.value + (alpha ? byte(opacity) : '')
-  }
-  function read() {
-    const value = hex().slice(1)
-    if (valueKind === 'vector')
-      return value.match(/../g).map((x) => (parseInt(x, 16) * valueScale) / 255)
-    if (valueKind === 'argb') return parseInt((alpha ? value.slice(6) : 'ff') + value.slice(0, 6), 16)
-    return '#' + value
-  }
-  function change() {
-    out.textContent = hex().toUpperCase()
-    opt.onChange?.(read(), picker)
-  }
-  function commit() {
-    opt.onCommit?.(read(), picker)
-  }
-  const fade = alpha
-    ? slider({
-        label: '透明度',
-        size: 'compact',
-        disabled,
-        min: 0,
-        max: 255,
-        value: 255,
-        unit: '',
-        onChange: (v) => {
-          opacity = v
-          change()
-        },
-        onCommit: commit,
-        onCancel: opt.onCancel,
-      })
-    : null
-  function setValue(v) {
-    if (Array.isArray(v)) v = '#' + v.map((n) => byte((n * 255) / valueScale)).join('')
-    if (typeof v === 'number') {
-      const argb = (v >>> 0).toString(16).padStart(8, '0')
-      v = '#' + argb.slice(2) + argb.slice(0, 2)
-    }
-    if (!/^#[\da-f]{6}([\da-f]{2})?$/i.test(v)) return
-    picker.value = v.slice(0, 7)
-    opacity = v.length === 9 ? parseInt(v.slice(7), 16) : 255
-    fade?.setValue(opacity)
-    out.textContent = hex().toUpperCase()
-  }
-  picker.oninput = change
-  picker.onchange = commit
-  el.append(picker, out)
-  if (fade) el.append(fade)
-  if (opt.favorites) {
-    const saved = opt.favorites.slice(),
-      bar = layout('morsSwatches', [], { gap: 5, wrap: true })
-    function paint() {
-      bar.replaceChildren(
-        ...saved.map((color) => {
-          const b = button({
-            size: 'compact',
-            label: color,
-            title: color,
-            disabled,
-            iconOnly: true,
-            onClick: () => {
-              setValue(color)
-              change()
-              commit()
-            },
-          })
-          b.style.backgroundColor = color
-          return b
-        }),
-      )
-    }
-    el.append(
-      button({
-        size: 'compact',
-        tone: 'quiet',
-        icon: 'star',
-        iconOnly: true,
-        disabled,
-        label: '收藏颜色',
-        onClick: () => {
-          const i = saved.indexOf(hex())
-          if (i === -1) saved.push(hex())
-          else saved.splice(i, 1)
-          paint()
-          opt.onFavoritesChange?.(saved.slice())
-        },
-      }),
-      bar,
-    )
-    paint()
-  }
-  setValue(opt.value ?? '#b5a7ff')
-  return Object.assign(el, {
-    setValue,
-    getValue: read,
-    cancelEdit: () => fade?.cancelEdit(),
-    destroy: () => fade?.destroy(),
   })
 }

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>春和堂 · Mors UI 建筑立面</title>
+  <link rel="stylesheet" href="../src/standard/style.css" />
+  <link rel="stylesheet" href="../src/editor/style.css" />
+  <link rel="stylesheet" href="./architecture.css" />
+  <body>
+    <header><strong>春和堂</strong><span>立面设计</span></header>
+    <main></main>
+    <footer>
+      <output aria-live="polite"></output><span>⌘ / Ctrl + 单击多选　·　滚轮缩放　·　拖动平移</span>
+    </footer>
+    <template id="drawing">
+      <svg
+        viewBox="-510 -360 1020 520"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-label="春和堂正立面"
+        role="group"
+      >
+        <defs>
+          <linearGradient id="tile" x2="0" y2="1">
+            <stop stop-color="#152037" stop-opacity=".32" />
+            <stop offset=".52" stop-color="#fffbdd" stop-opacity=".15" />
+            <stop offset="1" stop-color="#101835" stop-opacity=".38" />
+          </linearGradient>
+          <linearGradient id="silk" x2="0" y2="1">
+            <stop stop-color="#e78142" />
+            <stop offset="1" stop-color="#ffe4a7" />
+          </linearGradient>
+          <pattern id="lattice" width="14" height="18" patternUnits="userSpaceOnUse">
+            <path d="M0 0H14V18H0ZM7 0V18" stroke="#814447" stroke-width="1.8" fill="none" />
+          </pattern>
+          <pattern id="courses" width="10" height="10" patternUnits="userSpaceOnUse">
+            <path d="M2 0V10" stroke="#183349" stroke-width="2.6" opacity=".23" />
+            <path d="M4 0V10" stroke="white" opacity=".28" />
+          </pattern>
+          <g id="lamp">
+            <path d="M0 0V59" stroke="#ffae62" stroke-width="2" />
+            <rect x="-9" y="14" width="18" height="26" rx="8" fill="#f67862" />
+            <rect x="-4" y="14" width="8" height="26" rx="4" fill="#ffb155" />
+            <path d="M-5 13H5M-5 41H5" stroke="#fbce80" stroke-width="3" />
+          </g>
+        </defs>
+        <path stroke="#807389" d="M-490 0H490" opacity=".6" />
+        <g id="elevations"></g>
+      </svg>
+    </template>
+    <script type="module" src="./architecture.js"></script>
+  </body>
+</html>

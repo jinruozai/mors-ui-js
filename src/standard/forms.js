@@ -1,7 +1,7 @@
 import { element, size, layout, icon } from '../core.js'
 import { input, button, toggle, numberInput } from './controls.js'
 
-export function enumInput({ options, value = 0, onChange, disabled, label }) {
+export function enumInput({ options, value = 0, onChange, onCommit, disabled, label }) {
   const buttons = options.map((item) =>
     button({
       size: 'compact',
@@ -11,6 +11,7 @@ export function enumInput({ options, value = 0, onChange, disabled, label }) {
       onClick() {
         setValue(value ^ item.value)
         onChange?.(value)
+        onCommit?.(value)
       },
     }),
   )
@@ -92,8 +93,7 @@ export function pathInput(opt = {}) {
   field.addEventListener('input', invalidate)
   const setValue = (v) => {
     invalidate()
-    if (field.setValue) field.setValue(v ?? '')
-    else field.value = v ?? ''
+    field.setValue(v ?? '')
   }
   function apply(v) {
     if (disposed || typeof v !== 'string' || opt.disabled) return
@@ -156,7 +156,7 @@ function fieldFor(value, write, label, render) {
       ...opt,
       onChange: write,
       onCommit: (v, path, event) => {
-        if (event) write(v, path, event)
+        if (event?.phase) write(v, path, event)
       },
     })
   }
@@ -167,7 +167,7 @@ function fieldFor(value, write, label, render) {
 // Structural changes are atomic. Nested text and number fields retain their edit boundary.
 function notifyCollection(opt, value, path, event) {
   if (event?.phase !== 'commit') opt.onChange?.(value, path, event)
-  if (!event || event.phase === 'commit') opt.onCommit?.(value, path, event)
+  if (!event?.phase || event.phase === 'commit') opt.onCommit?.(value, path, event)
 }
 export function arrayEditor(opt = {}) {
   const el = element('div', 'morsCollection')
@@ -208,16 +208,16 @@ export function arrayEditor(opt = {}) {
     values.push(v)
     body.append(item)
     updateOrder()
-    notify([values.length - 1])
+    notify([values.length - 1], { action: 'insert' })
   }
   function remove(i) {
     if (opt.disabled || !Number.isInteger(i) || i < 0 || i >= values.length) return
     const item = body.children[i]
-    values.splice(i, 1)
+    const [v] = values.splice(i, 1)
     item.remove()
     item.firstElementChild.destroy?.()
     updateOrder()
-    notify([i])
+    notify([i], { action: 'remove', removed: v })
   }
   function move(i, to) {
     if (
@@ -236,7 +236,7 @@ export function arrayEditor(opt = {}) {
     if (i < to) target.after(body.children[i])
     else target.before(body.children[i])
     updateOrder()
-    notify([to])
+    notify([to], { action: 'move', from: i })
   }
   function entry(v, i) {
     const item = element('div', 'morsEntry')
@@ -305,8 +305,10 @@ export function arrayInput(opt = {}) {
 }
 export function dictInput(opt = {}) {
   function adapt(callback) {
-    return (rows, [i, ...path], event) =>
-      callback?.(Object.fromEntries(rows), rows[i] ? [rows[i][0], ...path] : [], event)
+    return (rows, [i, ...path], event) => {
+      const key = !path.length && event?.action === 'remove' ? event.removed[0] : rows[i][0]
+      callback?.(Object.fromEntries(rows), [key, ...path], event)
+    }
   }
   const entries = arrayEditor({
     ...opt,
@@ -326,8 +328,10 @@ export function dictInput(opt = {}) {
           name.value = key
           return
         }
+        if (key === next) return
+        const from = key
         key = next
-        write([key, value])
+        write([key, value], [], { action: 'rename', from })
       }
       const field = fieldFor(
         value,

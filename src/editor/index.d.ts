@@ -51,7 +51,11 @@ export function curveInput(
   },
 ): HTMLDivElement & Editable & ValueControl<Curve>
 export function anchorPicker(
-  options?: Base & { value?: number; onChange?: (index: number, point: [number, number]) => void },
+  options?: Base & {
+    value?: number
+    onChange?: (index: number, point: [number, number]) => void
+    onCommit?: (index: number, point: [number, number]) => void
+  },
 ): HTMLDivElement & ValueControl<number>
 export type PropertyValue =
   number | string | boolean | PropertyValue[] | { [name: string]: PropertyValue } | Gradient
@@ -109,7 +113,7 @@ export interface InspectorOptions {
     open?: boolean
     collapsible?: boolean
     subtitle?: string
-    fields: Array<PropertySpec & { key: string }>
+    fields: Array<PropertySpec & { key: string; visibleWhen?: (target: Values) => boolean }>
   }>
   value?: Values
   onChange?: (key: string, value: PropertyValue, current: Values, targets: Values[]) => void

@@ -7,7 +7,6 @@
   --soft: #a5a6bb;
   --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
   --pad: max(28px, calc((100vw - 1240px) / 2));
-  --mors-accent: #baacff;
 }
 body {
   margin: 0;
