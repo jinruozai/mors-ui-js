@@ -184,7 +184,8 @@ document.body.append(layout)
 - `segment`、`radioGroup`、`choiceMenu` 和没有开启自由输入的 `combobox` 在写入不存在的选项时清空选择，`getValue()` 返回 `undefined`。构造时省略值，分段和单选组默认选首个可用项。原生 `select` 延续 DOM 的空字符串语义。导航标签需要保留活动视图，`setValue` 收到未知 ID 时保持当前页。
 - `choiceMenu.setOptions(items)` 保留仍在列表内的值，关闭旧菜单并更新标签。用户选择触发一次 `onChange` 和一次 `onCommit`。同步值和选项列表不会触发回调。选项值需唯一。
 - `menuButton`、`choiceMenu`、`resourceField` 和 `combobox` 可用 `cancelEdit()` 关闭当前浮层。宿主永久卸载时调用 `destroy()`，也可以交给 `createScope().own(control)` 管理。
-- `pathInput` 和 `filePathInput` 的 `onBrowse` 可返回字符串或异步结果。返回 `undefined` 或抛出 `AbortError` 代表取消。当前请求失败时保留已有值并调用 `onError(error)`，未提供回调则写入错误控制台。新请求、输入变化、换值、取消或销毁都会使旧结果和旧异常失效。
+- `pathInput` 和 `filePathInput` 调用 `onBrowse(path, mode, signal)`。可同步或异步返回路径。返回 `undefined` 或抛出 `AbortError` 代表取消。当前请求失败时保留已有值并调用 `onError(error)`，未提供回调则写入错误控制台。
+- 发起下一次浏览、手动输入、换值、取消或销毁会中止未完成请求的 `AbortSignal`。宿主可将信号传给支持取消的操作。忽略信号的系统选择器可能继续运行，控件会丢弃过期结果和异常。已完成的请求不会收到事后取消。
 - `progress` 的 `setIndeterminate(true)` 暂停显示百分比，此时 `getValue()` 返回 `undefined`。`setIndeterminate(false)` 恢复上次百分比，默认 0。`setValue(n)` 和原有 `paintProgress(el, n)` 会立即切回确定态并更新读屏信息。
 
 - `button` 的 `on`、`off` 各传一组 `{label, icon, title}`，用 `pressed` 设初值。自定义内容可传 `content`，图标按钮仍需可读的标签。
@@ -258,7 +259,7 @@ document.body.append(form)
 - 显式传入 `targets` 或调用 `setTargets` 时只显示共同字段，缺省值可由字段 `value` 提供。不同轴数的向量不合并编辑。`setTargets([])` 清空选择。用 `visibleWhen: target => target.lit === true` 这类纯函数控制字段可见性，提交后对所有目标求值，全部满足才显示。搜索会临时展开命中组，清除搜索后恢复原有折叠状态。
 
 - `propertyField` 按 `kind` 分派控件。复合字段可用 `array / dict / struct / flags / curve / gradient / anchor / path / filePath / code / resource`，领域控件可以使用 `custom` 和 `render`。未指定 `path` 时按点号拆分 `key`，含点号的原始键传 `path: [key]`。
-- `fileBrowser` 复用 `collectionBrowser`，使用 `entries`、`setEntries`、`setFilter` 和 `onOpen` 接入项目。`resourceField` 支持路径拖入和 `accept` 过滤。`filePathInput` 的 `preview` 可返回 `{ node, dispose }`，换图时释放前一份资源，永久卸载时调用 `destroy()`。
+- `fileBrowser` 复用 `collectionBrowser`，使用 `entries`、`setEntries`、`setFilter` 和 `onOpen` 接入项目。`resourceField` 支持路径拖入和 `accept` 过滤。`filePathInput` 的 `preview` 可返回 `{ node, dispose }`，换图时释放前一份资源，永久卸载时调用 `destroy()`。销毁会终止路径操作和拖放，最后一份预览只释放一次。
 - `dataGrid` 双击、Enter 或 F2 编辑，Esc 取消，按 Shift 扩选。复制和粘贴用制表符及换行分隔。列可配置 `readOnly` 和 `parse`，解析返回 undefined 会跳过该格。一次粘贴触发一次 `onCommit(rows, edits)`，每项包含 `row, key, previous, value`。卸载时调用 `destroy()`。
 - `dockLayout` 用 `getLayout()` 和 `setLayout(snapshot)` 保存、恢复分区树与浮窗布局。面板 ID 需唯一且匹配。`changeReview` 只把勾选的变更交给 `onApply`。
 - [旧版入口对照](./coverage.md)列出 59 个用途对应的公开接口。[数据编辑器](../examples/sheet.js)演示组合控件和应用历史如何协作。

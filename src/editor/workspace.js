@@ -191,14 +191,35 @@ export function resourceField({
     if (item && !item.disabled && !el.disabled && (!accept || accept(item))) choose(item)
   }
   setValue(value)
-  return Object.assign(el, { setValue, getValue: () => value })
+  const destroy = el.destroy
+  return Object.assign(el, {
+    setValue,
+    getValue: () => value,
+    destroy() {
+      el.ondragover = el.ondrop = null
+      destroy()
+    },
+  })
 }
 export function filePathInput(opt = {}) {
   const preview = element('div', 'morsPathFace')
-  let lease
+  let lease,
+    previewRevision = 0,
+    disposed = false
+  function release() {
+    const previous = lease
+    lease = undefined
+    previous?.dispose?.()
+  }
   function show(path) {
-    lease?.dispose?.()
-    lease = opt.preview?.(path)
+    if (disposed) return
+    // A host callback can synchronously replace or destroy the field.
+    const owner = ++previewRevision
+    release()
+    if (disposed || owner !== previewRevision) return
+    const next = opt.preview?.(path)
+    if (disposed || owner !== previewRevision) return next?.dispose?.()
+    lease = next
     preview.replaceChildren(lease?.node ?? lease ?? icon('file'))
   }
   const control = pathInput({
@@ -210,17 +231,21 @@ export function filePathInput(opt = {}) {
   })
   const el = row([preview, control], { gap: 6 })
   el.classList.add('morsFilePath')
-  for (const action of opt.actions || [])
-    el.append(
-      button({
-        size: 'compact',
-        tone: 'quiet',
-        iconOnly: !!action.icon,
-        label: action.label,
-        icon: action.icon,
-        onClick: () => action.run(control.getValue()),
-      }),
-    )
+  const actions = (opt.actions ?? []).map((action) => {
+    const trigger = button({
+      size: 'compact',
+      tone: 'quiet',
+      iconOnly: !!action.icon,
+      label: action.label,
+      icon: action.icon,
+      disabled: opt.disabled,
+    })
+    trigger.onclick = () => {
+      if (!trigger.disabled) action.run(control.getValue())
+    }
+    return trigger
+  })
+  el.append(...actions)
   show(opt.value || '')
   return Object.assign(el, {
     setValue(v) {
@@ -229,10 +254,19 @@ export function filePathInput(opt = {}) {
     },
     getValue: control.getValue,
     cancelEdit: control.cancelEdit,
-    destroy: () => {
-      control.destroy()
-      lease?.dispose?.()
-      lease = null
+    destroy() {
+      if (disposed) return
+      disposed = true
+      for (const action of actions) {
+        action.onclick = null
+        action.disabled = true
+      }
+      try {
+        control.destroy()
+      } finally {
+        el.inert = true
+        release()
+      }
     },
   })
 }
@@ -298,7 +332,11 @@ export function codeInput(opt = {}) {
       paint()
     },
     cancelEdit: field.cancelEdit,
-    destroy: field.destroy,
+    destroy() {
+      field.onscroll = null
+      field.destroy()
+      el.inert = true
+    },
   })
 }
 
@@ -335,8 +373,15 @@ export function dataGrid({
   let start = [0, 0],
     end = [0, 0],
     editing
+  function releaseEditor() {
+    if (!editing) return
+    const field = editing
+    editing = null
+    field.onblur = field.onkeydown = null
+    field.destroy()
+  }
   const win = windowed(viewport, 32, draw, 4, (line) => {
-    if (editing && line.contains(editing)) editing = null
+    if (editing && line.contains(editing)) releaseEditor()
   })
   const valueAt = (r, c) => String(rows[r]?.[columns[c].key] ?? '')
   function range() {
@@ -423,9 +468,10 @@ export function dataGrid({
     editing = field
     function finish(commit) {
       if (editing !== field) return
-      editing = null
+      const value = field.value
+      releaseEditor()
       cell.textContent = valueAt(r, c)
-      if (commit) apply([[field.value]])
+      if (commit) apply([[value]])
     }
     field.onblur = () => finish(true)
     field.onkeydown = (e) => {
@@ -498,7 +544,22 @@ export function dataGrid({
     header.scrollLeft = viewport.scrollLeft
   }
   setRows(rows)
-  return Object.assign(el, { select, setRows, getRows: () => rows.slice(), destroy: win.destroy })
+  return Object.assign(el, {
+    select,
+    setRows,
+    getRows: () => rows.slice(),
+    destroy() {
+      viewport.onmousedown = viewport.ondblclick = viewport.onkeydown = null
+      viewport.onpaste = viewport.oncopy = viewport.onscroll = null
+      if (editing) {
+        const cell = editing.parentElement
+        releaseEditor()
+        cell.textContent = valueAt(+cell.dataset.row, +cell.dataset.col)
+      }
+      win.destroy()
+      el.inert = true
+    },
+  })
 }
 
 export function changeReview({ changes, onApply }) {

@@ -34,6 +34,19 @@ viewport.reveal('moon')
 viewport.destroy()
 const formatted: number = standard.numberInput({ percent: true, value: 0.73 }).getValue()
 standard.input({ type: 'date', min: '2026-01-01' })
+const scrubbed = standard.input({ type: 'number' })
+scrubbed.setValue(scrubbed.getValue() + 1)
+scrubbed.cancelEdit()
+const raw = standard.input({ type: 'number', scrub: false })
+raw.setValue(raw.getValue())
+// @ts-expect-error native numeric inputs without scrubbing do not own an edit session
+raw.cancelEdit()
+const packedColor: number = standard.colorInput({ valueKind: 'argb' }).getValue()
+const free = standard.combobox({ options: ['A'], freeText: true })
+free.setOptions(['B'])
+free.setValue('C')
+// @ts-expect-error free text accepts strings only
+free.setValue(3)
 standard.button({ off: { label: 'Play' }, on: { label: 'Pause' } }).setValue(true)
 standard.colorInput({ inline: true, value: '#ffbb66', onCancel: () => {} }).destroy()
 const color: number[] = standard
@@ -217,16 +230,24 @@ standard.enumInput({ options: typedChoices }).setValue(3)
 standard.arrayEditor({ value: ['oak'] }).insert('pine')
 standard.fileInput({ multiple: true, onChange: (files) => files.map((f) => f.name) })
 const pathOptions: standard.PathOptions = {
-  onBrowse: async (path, mode) => (mode === 'folder' ? path : undefined),
+  onBrowse: async (path, mode, signal) => {
+    signal.throwIfAborted()
+    return mode === 'folder' ? path : undefined
+  },
   onError: (error: unknown) => console.warn(error),
 }
-standard.pathInput(pathOptions).destroy()
-editor
-  .filePathInput({
-    ...pathOptions,
-    preview: (path) => ({ node: document.createTextNode(path), dispose() {} }),
-  })
-  .cancelEdit()
+const path = standard.pathInput(pathOptions)
+const filePath = editor.filePathInput({
+  ...pathOptions,
+  preview: (path) => ({ node: document.createTextNode(path), dispose() {} }),
+  actions: [{ label: 'Show', run: (v) => v.trim() }],
+})
+for (const picker of [path, filePath]) {
+  picker.setValue(picker.getValue().trim())
+  picker.cancelEdit()
+  picker.destroy()
+}
+standard.pathInput({ onBrowse: (path, mode) => (mode === 'file' ? path : undefined) })
 // @ts-expect-error pickers return a path or cancellation
 standard.pathInput({ onBrowse: async () => false })
 const bar = standard.progress({ indeterminate: true })

@@ -184,6 +184,7 @@ export function bindNative(field, opt, read, paint) {
       cancelEdit()
       finishPointer()
       life.abort()
+      field.disabled = true
     },
   }
 }

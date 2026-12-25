@@ -29,6 +29,9 @@ try {
   mkdirSync(pkg, { recursive: true })
   execFileSync('tar', ['-xzf', join(temp, archive.filename), '-C', pkg, '--strip-components=1'])
   const manifest = JSON.parse(read(join(pkg, 'package.json')))
+  const lock = JSON.parse(read('package-lock.json'))
+  assert.equal(lock.version, manifest.version, 'Stale package-lock version')
+  assert.equal(lock.packages[''].version, manifest.version, 'Stale root package in lockfile')
   const tag = 'v' + manifest.version
   if (process.env.GITHUB_REF_TYPE === 'tag')
     assert.equal(process.env.GITHUB_REF_NAME, tag, 'Tag must match the package version')
@@ -40,16 +43,40 @@ try {
   )
   assert.deepEqual(Object.keys(manifest.dependencies ?? {}), [], 'Runtime dependencies must be reviewed')
   const src = join(pkg, 'src')
+  const styles = new Set(
+    archive.files.filter((f) => f.path.endsWith('.css')).map((f) => join(pkg, f.path)),
+  )
+  const styleEntries = new Map([['./style.css', './src/style.css']])
+  for (const layer of ['standard', 'game', 'editor'])
+    styleEntries.set('./' + layer + '.css', './src/' + layer + '/style.css')
+  for (const [key, target] of styleEntries)
+    assert.equal(manifest.exports[key], target, 'Missing or misdirected style export ' + key)
   const visited = new Set()
   const visiting = new Set()
   const layer = (file) => relative(src, file).split(/[\\/]/)[0]
+  // The library uses local static imports only. Fail on unknown syntax instead of skipping edges.
+  function styleImports(file, code) {
+    const refs = []
+    for (const rule of code.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/@import\b([^;]*)(;|$)/gi)) {
+      const target = rule[1].trim()
+      const url = /^url\(\s*(.*?)\s*\)$/is.exec(target)
+      const match = /^(["']?)(\.\.?\/[\w./-]+\.css)\1$/.exec(url?.[1] ?? target)
+      assert(
+        match && (url || match[1]) && rule[2],
+        'Unsupported @import in ' + relative(src, file) + ' → ' + rule[0],
+      )
+      refs.push(match[2])
+    }
+    return refs
+  }
   function check(file) {
     if (visited.has(file)) return
     assert(!visiting.has(file), 'Circular dependency at ' + relative(src, file))
     visiting.add(file)
+    if (file.endsWith('.css')) assert(styles.has(file), 'Missing packed style ' + relative(src, file))
     const code = read(file)
     const refs = file.endsWith('.css')
-      ? Array.from(code.matchAll(/@import\s+['"]([^'"]+)['"]/g), (m) => m[1])
+      ? styleImports(file, code)
       : ts.preProcessFile(code, true, true).importedFiles.map((f) => f.fileName)
     for (const ref of refs) {
       const dest = resolve(dirname(file), ref)
@@ -70,6 +97,8 @@ try {
     visiting.delete(file)
     visited.add(file)
   }
+  check(join(src, 'style.css'))
+  assert.deepEqual(visited, styles, 'Every packed stylesheet must be reachable from style.css')
   writeFileSync(join(temp, 'package.json'), '{"type":"module"}')
   copyFileSync('tests/usage.ts', join(temp, 'usage.ts'))
   copyFileSync('tests/tsconfig.json', join(temp, 'tsconfig.json'))
@@ -105,7 +134,10 @@ try {
   const { load } = await import(pathToFileURL(probe))
   for (const [key, entry] of Object.entries(manifest.exports)) {
     check(join(pkg, entry.import ?? entry))
-    if (typeof entry === 'string') continue
+    if (typeof entry === 'string') {
+      assert(styleEntries.has(key), 'Unexpected export ' + key)
+      continue
+    }
     const source = program.getSourceFile(join(pkg, entry.types))
     assert(source, 'Consumer did not load ' + entry.types)
     const names = []
@@ -131,8 +163,12 @@ try {
     'public callables,',
     Object.keys(manifest.exports).length,
     'entry points and',
-    visited.size,
-    'modules and styles in the packed library.',
+    visited.size - styles.size,
+    'JavaScript modules,',
+    styleEntries.size,
+    'CSS entries reaching',
+    styles.size,
+    'stylesheets in the packed library.',
   )
 } finally {
   rmSync(temp, { recursive: true, force: true })

@@ -1,6 +1,6 @@
 {
   "name": "mors-ui-js",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Framework-free JavaScript UI for websites, games and engine editors. Composable DOM controls, draggable values, accessible trees and a dark glass theme.",
   "type": "module",
   "license": "MIT",

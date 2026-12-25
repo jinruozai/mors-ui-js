@@ -1,5 +1,5 @@
 import { msg } from './locale.js'
-import { element, icon } from '../core.js'
+import { controlEvents, element, icon } from '../core.js'
 import { button, input } from './controls.js'
 import { dialog } from './composition.js'
 import { banner, kbd } from './display.js'
@@ -152,36 +152,35 @@ export function contextMenu(anchor, options) {
 }
 export const quickPick = (opt) => menu({ ...opt, search: true })
 export function menuButton({ items, onSelect, search, align, ...opt }) {
-  const b = button({
-    ...opt,
-    onClick: () => {
-      if (disposed || !b.isConnected) return
-      if (current) {
-        current.close()
-        return
-      }
-      const entries = typeof items === 'function' ? items() : items
-      current = menu({
-        anchor: b,
-        label: opt.label,
-        items: entries,
-        search,
-        onSelect,
-        align,
-        onClose: () => {
-          current = null
-          b.setAttribute('aria-expanded', 'false')
-        },
-      })
-      if (current.isConnected) b.setAttribute('aria-expanded', 'true')
-      else current = null
-    },
+  const b = button({ ...opt, onClick: undefined })
+  const events = controlEvents(b)
+  let current
+  events.on(b, 'click', () => {
+    if (b.disabled || !b.isConnected) return
+    if (current) {
+      current.close()
+      return
+    }
+    const entries = typeof items === 'function' ? items() : items
+    if (events.signal.aborted) return
+    current = menu({
+      anchor: b,
+      label: opt.label,
+      items: entries,
+      search,
+      onSelect,
+      align,
+      onClose: () => {
+        current = null
+        b.setAttribute('aria-expanded', 'false')
+      },
+    })
+    if (current.isConnected) b.setAttribute('aria-expanded', 'true')
+    else current = null
   })
-  let current,
-    disposed = false
   b.setAttribute('aria-haspopup', search ? 'dialog' : 'menu')
   b.setAttribute('aria-expanded', 'false')
-  b.addEventListener('keydown', (e) => {
+  events.on(b, 'keydown', (e) => {
     if (e.key === 'ArrowDown' && !current) {
       e.preventDefault()
       b.click()
@@ -190,7 +189,7 @@ export function menuButton({ items, onSelect, search, align, ...opt }) {
   return Object.assign(b, {
     cancelEdit: () => current?.close(false),
     destroy() {
-      disposed = true
+      events.destroy()
       b.disabled = true
       b.cancelEdit()
     },

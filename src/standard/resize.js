@@ -1,4 +1,4 @@
-import { element, cancelDrag, dragSession, bounded } from '../core.js'
+import { controlEvents, element, cancelDrag, dragSession, bounded } from '../core.js'
 
 // Shared by percentage splits and pixel-sized workspace edges.
 export function resizeHandle({
@@ -13,6 +13,7 @@ export function resizeHandle({
   reset,
 }) {
   const grip = element('div', 'morsGrip')
+  const events = controlEvents(grip)
   grip.tabIndex = 0
   grip.setAttribute('role', 'separator')
   grip.setAttribute('aria-label', label)
@@ -23,7 +24,7 @@ export function resizeHandle({
     grip.setAttribute('aria-valuemax', Math.round(max))
     grip.setAttribute('aria-valuenow', Math.round(read()))
   }
-  grip.addEventListener('pointerdown', (e) => {
+  events.on(grip, 'pointerdown', (e) => {
     if (e.button || !e.isPrimary) return
     e.preventDefault()
     const start = read(),
@@ -43,7 +44,7 @@ export function resizeHandle({
       end: () => commit?.(read()),
     })
   })
-  grip.addEventListener('keydown', (e) => {
+  events.on(grip, 'keydown', (e) => {
     const dir = vertical ? { ArrowDown: 1, ArrowUp: -1 } : { ArrowRight: 1, ArrowLeft: -1 }
     const [min, max] = limits()
     if (!dir[e.key] && e.key !== 'Home' && e.key !== 'End') return
@@ -57,6 +58,13 @@ export function resizeHandle({
     change(bounded(next, min, max))
     commit?.(read())
   })
-  if (reset) grip.ondblclick = reset
-  return Object.assign(grip, { sync, cancelEdit: () => cancelDrag(grip) })
+  if (reset) events.on(grip, 'dblclick', reset)
+  return Object.assign(grip, {
+    sync,
+    cancelEdit: () => cancelDrag(grip),
+    destroy() {
+      events.destroy()
+      cancelDrag(grip)
+    },
+  })
 }

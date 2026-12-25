@@ -92,12 +92,19 @@ export function pathInput(opt = {}) {
   })
   // A pending picker belongs to the value and selection that opened it.
   let revision = 0,
+    pending,
     disposed = false
-  function invalidate() {
+  function replaceRequest(next) {
+    const previous = pending
+    pending = next
     revision++
+    previous?.abort()
   }
-  field.addEventListener('input', invalidate)
+  const invalidate = () => replaceRequest(undefined)
+  // Revoke the old request before onChange can open another picker.
+  field.addEventListener('input', invalidate, true)
   const setValue = (v) => {
+    if (disposed) return
     invalidate()
     field.setValue(v ?? '')
   }
@@ -115,24 +122,30 @@ export function pathInput(opt = {}) {
     size: 'compact',
     tone: 'quiet',
     disabled: opt.disabled || !opt.onBrowse,
-    async onClick() {
-      const request = ++revision
-      let result
-      try {
-        result = await opt.onBrowse(field.value, opt.mode || 'file')
-      } catch (error) {
-        if (disposed || request !== revision || error?.name === 'AbortError') return
-        if (opt.onError) opt.onError(error)
-        else console.error(error)
-        return
-      }
-      if (request === revision) apply(result)
-    },
   })
+  browse.onclick = async () => {
+    if (browse.disabled) return
+    const request = new AbortController()
+    replaceRequest(request)
+    if (request.signal.aborted) return
+    let result
+    try {
+      result = await opt.onBrowse(field.value, opt.mode || 'file', request.signal)
+    } catch (error) {
+      if (request.signal.aborted || error?.name === 'AbortError') return
+      if (opt.onError) opt.onError(error)
+      else console.error(error)
+      return
+    } finally {
+      if (pending === request) pending = undefined
+    }
+    if (!request.signal.aborted) apply(result)
+  }
   const el = layout('morsPath', [field, browse], { gap: 4 })
   el.ondragover = (e) => e.preventDefault()
   el.ondrop = (e) => {
     e.preventDefault()
+    if (opt.disabled) return
     apply(
       opt.readDrop
         ? opt.readDrop(e.dataTransfer)
@@ -147,10 +160,14 @@ export function pathInput(opt = {}) {
       field.cancelEdit?.()
     },
     destroy() {
+      if (disposed) return
       disposed = true
+      browse.onclick = el.ondragover = el.ondrop = null
       browse.disabled = true
-      field.removeEventListener('input', invalidate)
-      field.destroy?.()
+      field.removeEventListener('input', invalidate, true)
+      invalidate()
+      field.destroy()
+      el.inert = true
     },
   })
 }
@@ -194,7 +211,8 @@ export function arrayEditor(opt = {}) {
     icon: 'add',
     onClick: () => insert(opt.createItem?.() ?? ''),
   })
-  let values = []
+  let values = [],
+    disposed = false
   function notify(path, event) {
     notifyCollection(opt, values.slice(), path, event)
   }
@@ -217,7 +235,7 @@ export function arrayEditor(opt = {}) {
     add.disabled = opt.disabled || values.length >= (opt.max ?? Infinity)
   }
   function insert(v) {
-    if (opt.disabled || values.length >= (opt.max ?? Infinity)) return
+    if (disposed || opt.disabled || values.length >= (opt.max ?? Infinity)) return
     if (keyOf && indexOfKey(keyOf(v)) >= 0) throw new TypeError('Duplicate array item key')
     const item = entry(v, values.length)
     values.push(v)
@@ -226,7 +244,7 @@ export function arrayEditor(opt = {}) {
     notify([values.length - 1], { action: 'insert' })
   }
   function remove(i) {
-    if (opt.disabled || !Number.isInteger(i) || i < 0 || i >= values.length) return
+    if (disposed || opt.disabled || !Number.isInteger(i) || i < 0 || i >= values.length) return
     const item = body.children[i]
     const [v] = values.splice(i, 1)
     item.remove()
@@ -236,6 +254,7 @@ export function arrayEditor(opt = {}) {
   }
   function move(i, to) {
     if (
+      disposed ||
       opt.disabled ||
       !Number.isInteger(i) ||
       !Number.isInteger(to) ||
@@ -257,7 +276,7 @@ export function arrayEditor(opt = {}) {
     const item = element('div', 'morsEntry')
     const index = () => +item.dataset.index
     const write = (next, sub = [], event) => {
-      if (opt.disabled || item.parentNode !== body) return
+      if (disposed || opt.disabled || item.parentNode !== body) return
       const k = index()
       if (keyOf && !Object.is(keyOf(next), keyOf(values[k])) && indexOfKey(keyOf(next)) >= 0)
         throw new TypeError('Duplicate array item key')
@@ -280,20 +299,23 @@ export function arrayEditor(opt = {}) {
           iconOnly: true,
           label: title,
           disabled: opt.disabled,
-          onClick: action,
+          onClick: () => {
+            if (item.parentNode === body) action()
+          },
         }),
       )
     return item
   }
-  function destroy() {
+  function releaseItems() {
     for (const item of body.children) item.firstElementChild.destroy?.()
   }
   function setValue(v) {
+    if (disposed) return
     const next = (v ?? []).slice()
     if (keyOf && new Set(next.map(keyOf)).size !== next.length)
       throw new TypeError('Duplicate array item key')
     const nodes = next.map(entry)
-    destroy()
+    releaseItems()
     values = next
     body.replaceChildren(...nodes)
     updateOrder()
@@ -312,7 +334,13 @@ export function arrayEditor(opt = {}) {
     move,
     removeByKey: (key) => remove(indexOfKey(key)),
     moveByKey: (key, to) => move(indexOfKey(key), to),
-    destroy,
+    destroy() {
+      if (disposed) return
+      disposed = true
+      add.disabled = true
+      releaseItems()
+      el.inert = true
+    },
   })
 }
 export function arrayInput(opt = {}) {
@@ -358,8 +386,15 @@ export function dictInput(opt = {}) {
         opt.renderValue,
       )
       return Object.assign(layout('morsPair', [name, field], { gap: 4 }), {
-        cancelEdit: () => field.cancelEdit?.(),
-        destroy: () => field.destroy?.(),
+        cancelEdit() {
+          name.cancelEdit()
+          field.cancelEdit?.()
+        },
+        destroy() {
+          name.onchange = null
+          name.destroy()
+          field.destroy?.()
+        },
       })
     },
     onChange: adapt(opt.onChange),
@@ -382,12 +417,14 @@ export function structInput(opt = {}) {
   const { value = {}, fields, disabled } = opt
   const el = element('div', 'morsStruct')
   el.inert = !!disabled
-  let current
-  function destroy() {
+  let current,
+    disposed = false
+  function releaseRows() {
     for (const row of el.children) row.lastElementChild?.destroy?.()
   }
   function setValue(next) {
-    destroy()
+    if (disposed) return
+    releaseRows()
     current = { ...next }
     const specs = fields ?? Object.keys(current).map((key) => ({ key }))
     el.replaceChildren(
@@ -397,6 +434,7 @@ export function structInput(opt = {}) {
         const control = fieldFor(
           current[key],
           (v, path = [], event) => {
+            if (disposed || !el.contains(title)) return
             current = { ...current, [key]: v }
             notifyCollection(opt, { ...current }, [key, ...(Array.isArray(path) ? path : [])], event)
           },
@@ -411,7 +449,12 @@ export function structInput(opt = {}) {
   return Object.assign(el, {
     setValue,
     getValue: () => ({ ...current }),
-    destroy,
+    destroy() {
+      if (disposed) return
+      disposed = true
+      releaseRows()
+      el.inert = true
+    },
     cancelEdit() {
       for (const row of el.children) row.lastElementChild?.cancelEdit?.()
     },

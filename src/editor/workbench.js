@@ -1,4 +1,4 @@
-import { element, bounded } from '../core.js'
+import { controlEvents, element, bounded } from '../core.js'
 import { msg } from '../standard/locale.js'
 import { resizeHandle } from '../standard/resize.js'
 
@@ -15,6 +15,7 @@ export function workbench({
   onLayoutChange,
 }) {
   const root = element('div', 'morsWorkbench')
+  const events = controlEvents(root)
   const veil = element('div', 'morsWorkbenchVeil')
   const panels = { left, right, bottom },
     handles = {}
@@ -152,8 +153,8 @@ export function workbench({
     for (const k of edges) if (Number.isFinite(next.sizes?.[k])) requested[k] = next.sizes[k]
     draw()
   }
-  veil.onclick = () => setCollapsed(overlay, true)
-  root.addEventListener('keydown', (e) => {
+  events.on(veil, 'click', () => setCollapsed(overlay, true))
+  events.on(root, 'keydown', (e) => {
     if (e.key === 'Escape' && !e.isComposing && !e.defaultPrevented && overlay) {
       e.preventDefault()
       setCollapsed(overlay, true)
@@ -173,8 +174,9 @@ export function workbench({
       notify()
     },
     destroy() {
-      cancelEdit()
+      events.destroy()
       observer.disconnect()
+      for (const k of edges) handles[k].destroy()
     },
   })
 }

@@ -489,7 +489,11 @@ export interface PathOptions extends Field<string> {
   placeholder?: string
   readDrop?: (data: DataTransfer) => string | undefined
   onError?: (error: unknown) => void
-  onBrowse?: (path: string, mode: 'file' | 'folder') => string | undefined | Promise<string | undefined>
+  onBrowse?: (
+    path: string,
+    mode: 'file' | 'folder',
+    signal: AbortSignal,
+  ) => string | undefined | Promise<string | undefined>
 }
 export function pathInput(options?: PathOptions): HTMLDivElement & Editable & ValueControl<string>
 export type KeyPath = (string | number)[]

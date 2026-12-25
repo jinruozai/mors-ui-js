@@ -76,6 +76,19 @@ function layout(kind, children, opt = {}) {
   item.append(...children)
   return item
 }
+// Stable event targets owned by a control. Keep its root in the host layout after teardown.
+export function controlEvents(root) {
+  const lifetime = new AbortController()
+  const options = { signal: lifetime.signal }
+  return {
+    signal: lifetime.signal,
+    on: (target, type, handler) => target.addEventListener(type, handler, options),
+    destroy() {
+      lifetime.abort()
+      root.inert = true
+    },
+  }
+}
 // One pointer session for continuous edits. Only the last move per frame is painted.
 const drags = new WeakMap()
 export function cancelDrag(node) {

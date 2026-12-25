@@ -198,3 +198,236 @@ for (const motion of ['reduce', 'no-preference']) {
     },
   )
 }
+
+test('retained path controls release previews, actions, drops and pending work exactly once', async ({
+  page,
+}) => {
+  const log = await page.evaluate(async () => {
+    const events = []
+    const control = ui.editor.filePathInput({
+      value: 'oak',
+      actions: [{ label: 'Reveal', run: (v) => events.push('run ' + v) }],
+      preview: (v) => {
+        events.push('show ' + v)
+        return { node: document.createTextNode(v), dispose: () => events.push('release ' + v) }
+      },
+      readDrop: () => {
+        events.push('drop')
+        return 'drop'
+      },
+      onBrowse: async (value, mode, signal) => {
+        events.push(mode + ' ' + value)
+        signal.addEventListener('abort', () => events.push('abort'))
+        return 'late'
+      },
+      onChange: (v) => events.push('change ' + v),
+      onCommit: (v) => events.push('commit ' + v),
+    })
+    document.body.append(control)
+    const [browse, action] = control.querySelectorAll('button')
+    const drop = control.querySelector('.morsPath')
+    action.click()
+    browse.click()
+    control.destroy()
+    control.destroy()
+    action.click()
+    browse.click()
+    drop.dispatchEvent(new Event('drop'))
+    control.setValue('resurrect')
+    await Promise.resolve()
+    events.push(control.isConnected, control.getValue(), action.disabled, browse.disabled)
+    const disabled = ui.editor.filePathInput({
+      disabled: true,
+      actions: [{ label: 'X', run: () => events.push('disabled') }],
+    })
+    disabled.lastElementChild.click()
+    disabled.destroy()
+    return events
+  })
+  expect(log).toEqual([
+    'show oak',
+    'run oak',
+    'file oak',
+    'abort',
+    'release oak',
+    true,
+    'oak',
+    true,
+    true,
+  ])
+})
+
+test('browse signals cancel superseded work but never abort a completed request', async ({ page }) => {
+  const log = await page.evaluate(async () => {
+    const calls = [],
+      results = []
+    const control = ui.pathInput({
+      mode: 'folder',
+      onBrowse: (path, mode, signal) => new Promise((resolve) => calls.push({ signal, resolve })),
+      onCommit: (value) => results.push(value),
+    })
+    document.body.append(control)
+    const browse = () => control.querySelector('button').click()
+    const field = control.querySelector('input')
+    browse()
+    browse()
+    control.cancelEdit()
+    browse()
+    control.setValue('sync')
+    browse()
+    field.value = 'typed'
+    field.dispatchEvent(new Event('input'))
+    const abortedByTyping = calls[3].signal.aborted
+    control.cancelEdit()
+    browse()
+    calls[4].resolve('chosen')
+    await Promise.resolve()
+    browse()
+    control.destroy()
+    calls.forEach((c) => c.resolve('stale'))
+    await Promise.resolve()
+    return [abortedByTyping, calls.map((c) => c.signal.aborted), results, control.getValue()]
+  })
+  expect(log).toEqual([true, [true, true, true, true, false, true], ['chosen'], 'chosen'])
+})
+
+test('destroy leaves mounting to the owner and revokes retained event targets', async ({ page }) => {
+  const result = await page.evaluate(async () => {
+    const events = []
+    const options = { onChange: () => events.push('change'), onCommit: () => events.push('commit') }
+    const items = [{ id: 'a', label: 'A', hasChildren: true }]
+    const tree = ui.tree({
+      items,
+      expanded: ['a'],
+      loadChildren: async () => {
+        events.push('load')
+        return []
+      },
+      ...options,
+    })
+    const list = ui.list({ items, ...options })
+    const combo = ui.combobox({ options: ['A'], freeText: true, ...options })
+    const range = ui.rangeSlider({ value: [1, 2], ...options })
+    const split = ui.split(document.createElement('div'), document.createElement('div'), options)
+    const grid = ui.editor.dataGrid({
+      rows: [{ n: 1 }],
+      columns: [{ key: 'n', label: 'N' }],
+      ...options,
+    })
+    const controls = [list, tree, range, split, grid, combo]
+    document.body.append(...controls)
+    const key = (el, key) => el.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+    key(grid.querySelector('.morsGridBody'), 'Enter')
+    grid.querySelector('input').value = '123'
+    grid.destroy()
+    combo.querySelector('input').focus()
+    const option = document.querySelector('[role=listbox].morsSuggestions [role=option]')
+    controls.forEach((c) => {
+      c.destroy()
+      c.destroy()
+    })
+    option.click()
+    combo.querySelector('input').dispatchEvent(new Event('input'))
+    tree.querySelector('.morsTreeRow').click()
+    list.firstElementChild.click()
+    key(range.querySelector('.morsKnob'), 'ArrowRight')
+    key(split.querySelector('.morsGrip'), 'End')
+    await Promise.resolve()
+    return [
+      controls.every((c) => c.isConnected),
+      events,
+      grid.getRows(),
+      document.querySelectorAll('.morsFloat').length,
+    ]
+  })
+  expect(result).toEqual([true, [], [{ n: 1 }], 0])
+})
+
+test('editable value controls share the same runtime contract across factories and overloads', async ({
+  page,
+}) => {
+  const result = await page.evaluate(() => {
+    const controls = [
+      ui.input(),
+      ui.input({ type: 'number' }),
+      ui.textarea(),
+      ui.numberInput(),
+      ui.vectorInput(),
+      ui.slider(),
+      ui.rangeSlider(),
+      ui.combobox({ options: [] }),
+      ui.combobox({ freeText: true, options: [] }),
+      ui.colorInput(),
+      ui.colorInput({ valueKind: 'argb' }),
+      ui.colorInput({ valueKind: 'vector' }),
+      ui.choiceMenu({ options: [] }),
+      ui.arrayInput(),
+      ui.dictInput(),
+      ui.structInput({ value: {} }),
+      ui.pathInput(),
+      ui.editor.filePathInput(),
+      ui.editor.resourceField({ items: [] }),
+      ui.editor.codeInput(),
+      ui.editor.curveInput(),
+      ui.editor.gradientInput(),
+      ui.editor.curveEditor(),
+    ]
+    return controls
+      .map((c) => {
+        const missing = ['getValue', 'setValue', 'cancelEdit', 'destroy'].filter(
+          (k) => typeof c[k] !== 'function',
+        )
+        if (!missing.length) c.setValue(c.getValue())
+        c.cancelEdit?.()
+        c.destroy?.()
+        return missing.length ? [c.className, missing] : null
+      })
+      .filter(Boolean)
+  })
+  expect(result).toEqual([])
+})
+
+test('replaced rows reject stale writes and reentrant preview changes release every lease', async ({
+  page,
+}) => {
+  const log = await page.evaluate(() => {
+    const writes = [],
+      events = []
+    const rows = ui.structInput({
+      value: { asset: 'A' },
+      fields: [
+        {
+          key: 'asset',
+          render(value, write) {
+            writes.push(write)
+            return Object.assign(document.createElement('div'), {
+              destroy: () => events.push('release ' + value),
+            })
+          },
+        },
+      ],
+      onChange: () => events.push('edit'),
+    })
+    rows.setValue({ asset: 'B' })
+    writes[0]('late')
+    rows.destroy()
+    rows.destroy()
+    writes[1]('late')
+    const picker = ui.editor.filePathInput({
+      value: 'C',
+      preview(value) {
+        if (value === 'D') picker.setValue('E')
+        return { node: document.createTextNode(value), dispose: () => events.push('release ' + value) }
+      },
+    })
+    picker.setValue('D')
+    const image = picker.querySelector('.morsPathFace').textContent
+    picker.destroy()
+    return [rows.getValue(), image, events]
+  })
+  expect(log).toEqual([
+    { asset: 'B' },
+    'E',
+    ['release A', 'release B', 'release C', 'release D', 'release E'],
+  ])
+})

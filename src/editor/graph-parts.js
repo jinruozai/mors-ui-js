@@ -240,5 +240,13 @@ export function graphMinimap({ label = msg('map'), onNavigate } = {}) {
     e.preventDefault()
     onNavigate?.({ x: center.x + (delta[0] * 20) / scale, y: center.y + (delta[1] * 20) / scale })
   }
-  return Object.assign(el, { setGraph, setViewport, destroy: () => stop?.() })
+  return Object.assign(el, {
+    setGraph,
+    setViewport,
+    destroy() {
+      el.onpointerdown = el.onkeydown = null
+      stop?.()
+      el.inert = true
+    },
+  })
 }

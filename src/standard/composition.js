@@ -281,7 +281,10 @@ export function split(
     setValue,
     getValue: () => value,
     cancelEdit: grip.cancelEdit,
-    destroy: grip.cancelEdit,
+    destroy() {
+      grip.destroy()
+      el.inert = true
+    },
   })
 }
 export function dialog({ label, content, actions = [], closeLabel = msg('close'), onClose }) {

@@ -167,7 +167,11 @@ function curveInput(opt = {}) {
   const cancelEdit = () => handles.forEach(cancelDrag)
   return Object.assign(control, {
     cancelEdit,
-    destroy: cancelEdit,
+    destroy() {
+      cancelEdit()
+      control.inert = true
+      for (const b of [...handles, ...choices]) b.disabled = true
+    },
     setValue(v) {
       c = [...v]
       paint()
@@ -338,7 +342,7 @@ function gradientInput(opt = {}) {
     })
   }
   track.addEventListener('click', (e) => {
-    if (e.target !== track || opt.disabled) return
+    if (e.target !== track || opt.disabled || el.inert) return
     const rect = track.getBoundingClientRect()
     add(bounded((e.clientX - rect.left) / rect.width, 0, 1))
   })
@@ -358,6 +362,8 @@ function gradientInput(opt = {}) {
       for (const s of stops) cancelDrag(s.node)
       position.destroy()
       picker.destroy()
+      plus.disabled = del.disabled = true
+      el.inert = true
     },
     getValue: snapshot,
     setValue(next) {

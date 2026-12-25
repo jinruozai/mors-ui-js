@@ -1,5 +1,5 @@
 import { msg } from './locale.js'
-import { element, icon } from '../core.js'
+import { controlEvents, element, icon } from '../core.js'
 
 import { windowed, selection } from './collection.js'
 let virtualTreeId = 0
@@ -7,6 +7,7 @@ let virtualTreeId = 0
 export function tree(options = {}) {
   const uid = 'mors-tree-' + ++virtualTreeId + '-'
   const root = element('div', 'morsTree')
+  const events = controlEvents(root)
   root.setAttribute('role', 'tree')
   root.setAttribute('aria-label', options.label || msg('tree'))
   if (options.size) root.classList.add(options.size)
@@ -67,12 +68,12 @@ export function tree(options = {}) {
     return el
   }
   function request(r) {
-    if (!r.lazy || pending.has(r) || r.error) return
+    if (events.signal.aborted || !r.lazy || pending.has(r) || r.error) return
     const controller = new AbortController()
     pending.set(r, controller)
     r.node?.setAttribute('aria-busy', 'true')
     Promise.resolve()
-      .then(() => options.loadChildren(r.item, controller.signal))
+      .then(() => !controller.signal.aborted && options.loadChildren(r.item, controller.signal))
       .then((items) => {
         if (controller.signal.aborted) return
         const additions = new Map()
@@ -347,7 +348,7 @@ export function tree(options = {}) {
       options.onChange?.(r.item.id, r.item)
     } else changeOpen(r, !open(r))
   }
-  root.addEventListener('click', (e) => {
+  events.on(root, 'click', (e) => {
     if (e.target.closest('.morsTreeAction')) return
     const r = rows.get(e.target.closest('[role=treeitem]'))
     if (!r) return
@@ -357,7 +358,7 @@ export function tree(options = {}) {
   })
   let prefix = '',
     time = 0
-  root.addEventListener('keydown', (e) => {
+  events.on(root, 'keydown', (e) => {
     if (e.target.closest('.morsTreeAction') || e.altKey || e.ctrlKey || e.metaKey || e.isComposing)
       return
     const r = win && e.target === root ? cursor : rows.get(e.target)
@@ -429,6 +430,7 @@ export function tree(options = {}) {
     setSelection: (ids) => changeSelection(ids),
     getSelection: model.get,
     destroy() {
+      events.destroy()
       abortLoads()
       win?.destroy()
     },
@@ -468,7 +470,7 @@ export function tree(options = {}) {
       if (over) delete over.dataset.drop
       over = null
     }
-    root.addEventListener('dragstart', (e) => {
+    events.on(root, 'dragstart', (e) => {
       source = rows.get(e.target.closest('[role=treeitem]'))
       if (!source || source.item.selectable === false) {
         e.preventDefault()
@@ -491,18 +493,18 @@ export function tree(options = {}) {
       line.dataset.drop = pos
       return [r.item, pos, source.item]
     }
-    root.addEventListener('dragover', (e) => {
+    events.on(root, 'dragover', (e) => {
       clear()
       destination(e)
     })
-    root.addEventListener('dragleave', clear)
-    root.addEventListener('drop', (e) => {
+    events.on(root, 'dragleave', clear)
+    events.on(root, 'drop', (e) => {
       const args = destination(e)
       clear()
       source = null
       if (args) options.onDrop(...args)
     })
-    root.addEventListener('dragend', () => {
+    events.on(root, 'dragend', () => {
       clear()
       source = null
     })

@@ -1,4 +1,4 @@
-import { element, icon, size } from '../core.js'
+import { controlEvents, element, icon, size } from '../core.js'
 
 // Fixed-height rows. Scroll does not traverse the data set or recreate retained rows.
 export function windowed(host, height, draw, overscan = 4, release = () => {}) {
@@ -99,6 +99,7 @@ export function selection(multi = false) {
 }
 export function list(opt) {
   const el = size(element('div', 'morsList'), opt)
+  const events = controlEvents(el)
   el.tabIndex = 0
   el.setAttribute('role', 'listbox')
   const model = selection(opt.multi)
@@ -146,11 +147,11 @@ export function list(opt) {
     paint()
     opt.onChange?.(keys[i], rows[i], model.get())
   }
-  el.addEventListener('click', (e) => {
+  events.on(el, 'click', (e) => {
     const row = e.target.closest('.morsListRow')
     if (row && row.closest('.morsList') === el) select(+row.dataset.index, e)
   })
-  el.addEventListener('keydown', (e) => {
+  events.on(el, 'keydown', (e) => {
     if (e.target !== el) return
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault()
@@ -176,6 +177,7 @@ export function list(opt) {
       paint()
     },
     destroy() {
+      events.destroy()
       win?.destroy()
     },
   })

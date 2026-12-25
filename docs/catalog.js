@@ -1040,13 +1040,27 @@ export const sections = [
       [
         'pathInput',
         '路径输入',
-        '宿主提供浏览回调，可返回路径字符串或 Promise。',
+        '点击文件夹模拟异步浏览。等待时可直接输入新路径，旧请求会取消。',
         () =>
           ui.pathInput({
             label: '项目路径',
             value: 'res://',
             mode: 'folder',
-            onBrowse: (path) => (path === 'res://' ? 'res://scenes/' : 'res://'),
+            onBrowse: (path, mode, signal) =>
+              new Promise((resolve) => {
+                const timer = setTimeout(
+                  () => resolve(path === 'res://' ? 'res://scenes/' : 'res://'),
+                  800,
+                )
+                signal.addEventListener(
+                  'abort',
+                  () => {
+                    clearTimeout(timer)
+                    resolve(undefined)
+                  },
+                  { once: true },
+                )
+              }),
             onError: () => ui.toast('无法浏览该目录', { tone: 'error' }),
           }),
       ],
@@ -1260,6 +1274,7 @@ export const sections = [
           editor.filePathInput({
             value: 'res://moon.svg',
             preview: (path) => ui.icon(path.includes('moon') ? 'moon' : 'gem'),
+            actions: [{ label: '查看路径', icon: 'eye', run: (path) => ui.toast(path) }],
             onBrowse: (path) => (path.includes('moon') ? 'res://gem.svg' : 'res://moon.svg'),
           }),
       ],

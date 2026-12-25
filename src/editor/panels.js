@@ -28,6 +28,7 @@ export function sceneTree(opt) {
         iconOnly: true,
         label: item.label,
         onClick: () => {
+          if (el.inert) return
           const next = !isVisible(item)
           el.setVisible(item.id, next)
           opt.onVisibilityChange?.(item.id, next, item)

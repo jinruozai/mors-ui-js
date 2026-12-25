@@ -701,6 +701,7 @@ export function graphCanvas(opt = {}) {
     isDragging: () => !!stop,
     destroy() {
       dead = true
+      root.inert = true
       cancel()
       observer.disconnect()
       mini?.destroy()

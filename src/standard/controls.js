@@ -1,6 +1,7 @@
 import { msg } from './locale.js'
 import { axisOptions, bindNative, editSession, updateVector } from './edit.js'
 import {
+  controlEvents,
   icon,
   element,
   size,
@@ -199,6 +200,7 @@ function slider(opt = {}) {
   row.destroy = () => {
     range.destroy()
     numeric.destroy()
+    row.inert = true
   }
   row.append(label, control, numeric)
   if (opt.orientation === 'vertical') row.classList.add('morsVertical')
@@ -572,6 +574,8 @@ function bindNumber(field, opt = {}) {
     destroy() {
       cancelEdit()
       lifecycle.abort()
+      host.inert = true
+      host.classList.remove('typing')
       opt.dragLabel?.classList.remove('morsDragLabel')
     },
   })
@@ -672,7 +676,11 @@ function vectorInput(opt = {}) {
   }
   row.getValue = () => values.slice()
   row.cancelEdit = () => controls.forEach((c) => c.cancelEdit())
-  row.destroy = () => controls.forEach((c) => c.destroy())
+  row.destroy = () => {
+    controls.forEach((c) => c.destroy())
+    row.inert = true
+    if (opt.linked !== undefined) row.lastElementChild.disabled = true
+  }
   if (opt.linked !== undefined)
     row.append(
       button({
@@ -727,6 +735,7 @@ function rangeSlider(opt = {}) {
   )
   const out = layout('morsEnds', [numbers[0], '–', numbers[1], opt.unit || ''], { gap: 4 })
   const row = layout('stack morsInterval', [out, rail], opt)
+  const events = controlEvents(row)
   const knobs = values.map((v, i) => {
     const knob = size(element('button', 'morsKnob'), {
       disabled: opt.disabled,
@@ -734,7 +743,7 @@ function rangeSlider(opt = {}) {
     })
     knob.type = 'button'
     knob.setAttribute('role', 'slider')
-    knob.addEventListener('keydown', (e) => {
+    events.on(knob, 'keydown', (e) => {
       const delta = step * (e.shiftKey ? 10 : 1)
       const next = {
         ArrowLeft: (v) => v - delta,
@@ -777,7 +786,7 @@ function rangeSlider(opt = {}) {
     opt.onChange?.(values.slice())
     return true
   }
-  rail.addEventListener('pointerdown', (e) => {
+  events.on(rail, 'pointerdown', (e) => {
     if (opt.disabled || e.button || !e.isPrimary) return
     e.preventDefault()
     const rect = rail.getBoundingClientRect(),
@@ -809,6 +818,7 @@ function rangeSlider(opt = {}) {
   return Object.assign(row, {
     cancelEdit,
     destroy() {
+      events.destroy()
       cancelDrag(rail)
       numbers.forEach((number) => number.destroy())
     },
@@ -903,6 +913,7 @@ function combobox(opt = {}) {
     options.map((item) => (typeof item === 'string' ? { label: item, value: item } : item))
   let entries = normalize(opt.options || [])
   const list = element('div', 'morsSuggestions')
+  const events = controlEvents(host)
   host.setOptions = (next) => {
     entries = normalize(next)
     const previous = current
@@ -940,9 +951,9 @@ function combobox(opt = {}) {
   host.append(icon('search'), field)
   host.cancelEdit = close
   host.destroy = () => {
-    field.disabled = true
+    events.destroy()
     close()
-    host.remove()
+    field.disabled = true
   }
   function close() {
     scope?.close(false)
@@ -983,7 +994,7 @@ function combobox(opt = {}) {
     if (!items.length) list.textContent = opt.empty || msg('noMatches')
     if (!scope) {
       list.hidden = false
-      scope = popover({
+      const popup = popover({
         anchor: host,
         content: list,
         role: 'presentation',
@@ -991,41 +1002,44 @@ function combobox(opt = {}) {
         matchWidth: true,
         onClose: reset,
       })
+      if (!popup.isConnected) return
+      scope = popup
       scope.classList.add('morsComboSurface')
+      field.setAttribute('aria-expanded', 'true')
     }
     scope.reposition()
     highlight(query ? 0 : Math.max(0, items.indexOf(current)))
   }
   function choose(i) {
-    if (!items[i]) return
+    if (!scope || !items[i]) return
     current = items[i]
     close()
     field.blur()
     opt.onChange?.(current.value, field)
     opt.onCommit?.(current.value, field)
   }
-  list.addEventListener('mousedown', (e) => e.preventDefault())
-  list.addEventListener('click', (e) => choose(Number(e.target.dataset.index)))
-  field.addEventListener('focus', () => {
+  events.on(list, 'mousedown', (e) => e.preventDefault())
+  events.on(list, 'click', (e) => choose(Number(e.target.dataset.index)))
+  events.on(field, 'focus', () => {
     field.select()
     show()
   })
-  field.addEventListener('click', () => {
+  events.on(field, 'click', () => {
     if (!scope) show()
     field.select()
   })
-  field.addEventListener('input', () => {
+  events.on(field, 'input', () => {
     if (opt.freeText) {
       current = { label: field.value, value: field.value }
       opt.onChange?.(field.value, field)
     }
     show(field.value)
   })
-  field.addEventListener('blur', () => {
+  events.on(field, 'blur', () => {
     if (scope && opt.freeText) opt.onCommit?.(field.value, field)
     close()
   })
-  field.addEventListener('keydown', (e) => {
+  events.on(field, 'keydown', (e) => {
     if (e.isComposing) return
     if (e.key === 'Escape' && scope) {
       e.preventDefault()
@@ -1044,7 +1058,7 @@ function combobox(opt = {}) {
       else highlight(index + (e.key === 'ArrowDown' ? 1 : -1))
     }
   })
-  host.addEventListener('click', (e) => {
+  events.on(host, 'click', (e) => {
     if (e.target === host) field.focus()
   })
   return host
