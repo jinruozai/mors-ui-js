@@ -1,3 +1,4 @@
+import { bindNative } from '../standard/edit.js'
 import { element, icon, bounded } from '../core.js'
 import { button, input, textarea, segment, row, stack } from '../standard/controls.js'
 import { split, tabs, toolbar } from '../standard/composition.js'
@@ -204,9 +205,9 @@ export function filePathInput(opt = {}) {
   }
   const control = pathInput({
     ...opt,
-    onChange: (v) => {
+    onChange: (v, field, event) => {
       show(v)
-      opt.onChange?.(v)
+      opt.onChange?.(v, field, event)
     },
   })
   const el = row([preview, control], { gap: 6 })
@@ -229,7 +230,9 @@ export function filePathInput(opt = {}) {
       show(v)
     },
     getValue: control.getValue,
+    cancelEdit: control.cancelEdit,
     destroy: () => {
+      control.destroy()
       lease?.dispose?.()
       lease = null
     },
@@ -281,21 +284,22 @@ export function codeInput(opt = {}) {
     layer.style.transform = 'translate(' + -field.scrollLeft + 'px,' + -field.scrollTop + 'px)'
   }
   field.onscroll = sync
-  field.oninput = () => {
-    paint()
-    opt.onChange?.(field.value)
-  }
-  field.onchange = () => opt.onCommit?.(field.value)
+  const binding = bindNative(
+    field,
+    opt,
+    () => field.value,
+    (v) => {
+      if (field.value !== v) field.value = v
+      paint()
+    },
+  )
   const wrap = element('div')
   wrap.append(layer, field)
   el.append(lines, wrap)
   paint()
   return Object.assign(el, {
     getValue: () => field.value,
-    setValue(v) {
-      field.value = v
-      paint()
-    },
+    ...binding,
   })
 }
 
@@ -568,7 +572,11 @@ export function dockLayout({ panes, value = 40, vertical = false, onChange }) {
     area.append(strip, transfer)
     return area
   }
+  function cancelEdit() {
+    el.firstElementChild?.cancelEdit()
+  }
   function paint() {
+    cancelEdit()
     el.replaceChildren(
       split(pane(0), pane(1), {
         value: state.ratio,
@@ -584,7 +592,11 @@ export function dockLayout({ panes, value = 40, vertical = false, onChange }) {
   return Object.assign(el, {
     move,
     getLayout: snapshot,
+    cancelEdit,
+    destroy: cancelEdit,
     setLayout(next) {
+      if (!Array.isArray(next?.groups) || !next.groups.every(Array.isArray))
+        throw new TypeError('Invalid dock layout')
       const ids = next.groups.flat()
       if (
         !Array.isArray(next.active) ||
@@ -597,6 +609,7 @@ export function dockLayout({ panes, value = 40, vertical = false, onChange }) {
         ids.some((id) => !byId.has(id))
       )
         throw new TypeError('Invalid dock layout')
+      cancelEdit()
       state = structuredClone(next)
       paint()
     },

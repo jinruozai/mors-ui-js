@@ -13,7 +13,12 @@ export interface Writable<T> {
 export interface ValueControl<T> extends Writable<T> {
   getValue(): T
 }
+export interface Editable {
+  cancelEdit(): void
+  destroy(): void
+}
 export interface Edit<T> {
+  source: 'input' | 'step' | 'drag' | 'range'
   phase: 'begin' | 'update' | 'commit' | 'cancel'
   initialValue: T
   value: T
@@ -65,24 +70,29 @@ export interface NumericOptions extends Field<number> {
   onCancel?: () => void
   onGrab?: () => void
 }
+export interface TextEdit {
+  onEdit?: (event: Edit<string>) => void
+  onCancel?: () => void
+}
 export function input(options: NumericOptions & { type: 'number'; scrub?: boolean }): HTMLInputElement
 export function input(
-  options?: Field<string> & {
-    type?: string
-    placeholder?: string
-    min?: number | string
-    max?: number | string
-    step?: number
-  },
+  options?: Field<string> &
+    TextEdit & {
+      type?: string
+      placeholder?: string
+      min?: number | string
+      max?: number | string
+      step?: number
+    },
 ): HTMLInputElement
 export function textarea(
-  options?: Field<string, HTMLTextAreaElement> & { rows?: number; placeholder?: string },
+  options?: Field<string, HTMLTextAreaElement> & TextEdit & { rows?: number; placeholder?: string },
 ): HTMLTextAreaElement
-export function numberInput(options?: NumericOptions): HTMLSpanElement & ValueControl<number>
+export function numberInput(options?: NumericOptions): HTMLSpanElement & ValueControl<number> & Editable
 export function bindNumber(
   field: HTMLInputElement,
   options?: NumericOptions & { host?: HTMLElement },
-): HTMLElement & ValueControl<number>
+): HTMLElement & ValueControl<number> & Editable
 export function toggle(options?: Field<boolean>): HTMLLabelElement & Writable<boolean>
 export function check(options?: Field<boolean> & { radio?: boolean; name?: string }): HTMLLabelElement
 export type Choice<T> = string | { label: string; value: T; disabled?: boolean; icon?: string }
@@ -118,7 +128,7 @@ export interface SliderOptions extends NumericOptions {
   orientation?: 'vertical' | 'horizontal'
   boxed?: boolean
 }
-export function slider(options?: SliderOptions): HTMLDivElement & Writable<number>
+export function slider(options?: SliderOptions): HTMLDivElement & ValueControl<number> & Editable
 export interface VectorOptions extends Base {
   layout?: 'row' | 'column'
   onComponentChange?: (index: number, value: number) => void
@@ -133,10 +143,10 @@ export interface VectorOptions extends Base {
   bounds?: Array<{ min?: number; max?: number; precision?: number; step?: number }>
   onChange?: (value: number[], index: number) => void
   onCommit?: (value: number[], index: number) => void
-  onEdit?: (event: Edit<number[]> & { index: number }) => void
+  onEdit?: (event: Edit<number[]> & { index: number; linked: boolean }) => void
   onCancel?: () => void
 }
-export function vectorInput(options?: VectorOptions): HTMLDivElement & Writable<number[]>
+export function vectorInput(options?: VectorOptions): HTMLDivElement & ValueControl<number[]> & Editable
 export interface Continuous<T> extends Base {
   value?: T
   onChange?: (value: T) => void
@@ -144,7 +154,7 @@ export interface Continuous<T> extends Base {
 }
 export function rangeSlider(
   options?: Continuous<[number, number]> & { min?: number; max?: number; step?: number; unit?: string },
-): HTMLDivElement
+): HTMLDivElement & ValueControl<[number, number]> & Editable
 export type ColorOptions<T> = Field<T> & {
   alpha?: boolean
   favorites?: string[]
@@ -152,13 +162,13 @@ export type ColorOptions<T> = Field<T> & {
 }
 export function colorInput(
   options?: ColorOptions<string> & { valueKind?: 'hex' },
-): HTMLDivElement & ValueControl<string>
+): HTMLDivElement & Editable & ValueControl<string>
 export function colorInput(
   options: ColorOptions<number> & { valueKind: 'argb' },
-): HTMLDivElement & ValueControl<number>
+): HTMLDivElement & Editable & ValueControl<number>
 export function colorInput(
   options: ColorOptions<number[]> & { valueKind: 'vector'; valueScale?: 1 | 255 },
-): HTMLDivElement & ValueControl<number[]>
+): HTMLDivElement & Editable & ValueControl<number[]>
 export function progress(
   options?: Base & { value?: number; shape?: 'circle' | 'linear'; indeterminate?: boolean },
 ): HTMLDivElement
@@ -195,7 +205,7 @@ export function split(
   first: HTMLElement,
   second: HTMLElement,
   options?: Continuous<number> & { min?: number; max?: number; vertical?: boolean },
-): HTMLDivElement & ValueControl<number>
+): HTMLDivElement & Editable & ValueControl<number>
 export interface TabItem<T = string> {
   label: string
   icon?: string
@@ -460,11 +470,12 @@ export interface PathOptions extends Field<string> {
   readDrop?: (data: DataTransfer) => string | undefined
   onBrowse?: (path: string, mode: 'file' | 'folder') => string | undefined | Promise<string | undefined>
 }
-export function pathInput(options?: PathOptions): HTMLDivElement & ValueControl<string>
+export function pathInput(options?: PathOptions): HTMLDivElement & Editable & ValueControl<string>
 export type KeyPath = (string | number)[]
 export interface CollectionField<T> extends Base {
   value?: T
   onChange?: (value: T, path: KeyPath) => void
+  onCommit?: (value: T, path: KeyPath) => void
 }
 export type Write<T> = (value: T, path?: KeyPath) => void
 export interface ArrayOptions<T> extends CollectionField<T[]> {
@@ -478,13 +489,13 @@ export interface ArrayOptions<T> extends CollectionField<T[]> {
 export function arrayEditor<T = string>(
   options?: ArrayOptions<T>,
 ): HTMLDivElement &
-  ValueControl<T[]> & {
+  ValueControl<T[]> &
+  Editable & {
     insert(v: T): void
     remove(i: number): void
     move(i: number, to: number): void
     moveByKey(key: string | number, to: number): void
     removeByKey(key: string | number): void
-    destroy(): void
   }
 export const arrayInput: typeof arrayEditor
 export function dictInput<T = string>(
@@ -492,14 +503,14 @@ export function dictInput<T = string>(
     createValue?: () => T
     renderValue?: (value: T, write: Write<T>) => HTMLElement
   },
-): HTMLDivElement & ValueControl<Record<string, T>> & { destroy(): void }
+): HTMLDivElement & ValueControl<Record<string, T>> & Editable
 export function structInput<T extends object>(
   options: CollectionField<T> & {
     fields?: {
       [K in keyof T]: { key: K; label?: string; render?: (v: T[K], write: Write<T[K]>) => HTMLElement }
     }[keyof T][]
   },
-): HTMLDivElement & ValueControl<T> & { destroy(): void }
+): HTMLDivElement & ValueControl<T> & Editable
 
 export function confirmAction(options: {
   message: string
@@ -507,3 +518,4 @@ export function confirmAction(options: {
   cancel: string
   destructive?: boolean
 }): Promise<boolean>
+export * from '../state.js'

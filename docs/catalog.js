@@ -1271,26 +1271,87 @@ export const sections = [
       [
         'propertyForm',
         '多对象属性',
-        '支持嵌套路径、多目标混合值、字段校验与重置。',
-        () =>
-          editor.propertyForm({
-            targets: [{ stats: { hp: 80 } }, { stats: { hp: 110 } }],
-            defaults: { stats: { hp: 100 } },
-            groups: [
-              {
-                label: '角色属性',
-                fields: [
-                  {
-                    key: 'stats.hp',
-                    label: '生命',
-                    kind: 'number',
-                    validate: (v) => (v < 0 ? '生命值不能小于零' : ''),
-                  },
-                ],
+        '金色虚线标出不同的轴。拖动 X 同时增减两组尺寸，直接输入则统一设值。按 Esc 取消。',
+        () => {
+          const scope = ui.createScope()
+          const original = [{ size: [6, 4, 3] }, { size: [9, 7, 5] }]
+          const live = ui.signal(original)
+          const undoStack = []
+          const redoStack = []
+          const form = scope.own(
+            editor.propertyForm({
+              targets: original,
+              groups: [
+                {
+                  label: '尺寸 · 米',
+                  collapsible: false,
+                  fields: [
+                    {
+                      key: 'size',
+                      label: '尺寸',
+                      kind: 'vector',
+                      dragMode: 'relative',
+                      min: 0.1,
+                      max: 50,
+                      step: 0.1,
+                      precision: 1,
+                      linked: false,
+                    },
+                  ],
+                },
+              ],
+              onChange(key, value, first, targets) {
+                live.set(targets)
               },
-            ],
-            onMutation: console.log,
-          }),
+              onMutation({ previous }) {
+                undoStack.push(previous)
+                redoStack.length = 0
+                sync()
+              },
+            }),
+          )
+          const undo = ui.button({
+            label: '撤销',
+            size: 'compact',
+            onClick: () => restore(undoStack, redoStack),
+          })
+          const redo = ui.button({
+            label: '重做',
+            size: 'compact',
+            onClick: () => restore(redoStack, undoStack),
+          })
+          const status = ui.badge({ text: '已选 2 项' })
+          function sync() {
+            undo.disabled = !undoStack.length
+            redo.disabled = !redoStack.length
+          }
+          function restore(from, to) {
+            form.cancelEdit()
+            to.push(form.getTargets())
+            form.setTargets(from.pop())
+            live.set(form.getTargets())
+            sync()
+          }
+          sync()
+          const items = ['主厅', '东厢'].map((label, i) => {
+            const size = ui.text({ weight: 500 })
+            const dimensions = ui.computed([live], (targets) => targets[i].size.join(' × ') + ' m')
+            dimensions.subscribe((v) => (size.textContent = v), {
+              signal: scope.signal,
+              immediate: true,
+            })
+            return ui.row([ui.badge({ text: label, tone: i ? 'success' : 'default' }), size], {
+              gap: 12,
+            })
+          })
+          const bar = ui.row([status, undo, redo], { gap: 6 })
+          status.style.marginRight = 'auto'
+          const view = ui.panel([bar, form, ui.divider(), ...items], { gap: 10 })
+          view.style.width = 'min(100%, 410px)'
+          view.style.setProperty('--mors-label-width', '15%')
+          view.destroy = scope.destroy
+          return view
+        },
       ],
       [
         'changeReview',

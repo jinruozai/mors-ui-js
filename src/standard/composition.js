@@ -180,7 +180,12 @@ export function split(
     grip.sync()
   }
   setValue(value)
-  return Object.assign(el, { setValue, getValue: () => value })
+  return Object.assign(el, {
+    setValue,
+    getValue: () => value,
+    cancelEdit: grip.cancelEdit,
+    destroy: grip.cancelEdit,
+  })
 }
 export function dialog({ label, content, actions = [], closeLabel = 'Close', onClose }) {
   const el = element('dialog', 'morsDialog')
@@ -272,6 +277,7 @@ export function colorInput(opt = {}) {
           change()
         },
         onCommit: commit,
+        onCancel: opt.onCancel,
       })
     : null
   function setValue(v) {
@@ -334,5 +340,10 @@ export function colorInput(opt = {}) {
     paint()
   }
   setValue(opt.value ?? '#b5a7ff')
-  return Object.assign(el, { setValue, getValue: read })
+  return Object.assign(el, {
+    setValue,
+    getValue: read,
+    cancelEdit: () => fade?.cancelEdit(),
+    destroy: () => fade?.destroy(),
+  })
 }

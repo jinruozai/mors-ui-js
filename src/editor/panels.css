@@ -74,3 +74,8 @@
 .morsLog [data-level='error'] span {
   color: #ffa3b4;
 }
+.morsProperty .morsNumber[data-mixed] .morsAxis {
+  color: var(--mors-mixed);
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}

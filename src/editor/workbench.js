@@ -94,6 +94,7 @@ export function workbench({
       label: labels[k] ?? k,
       vertical: k === 'bottom',
       read: () => actual[k],
+      snapshot: () => requested[k],
       limits: () => limits(k),
       scale: () => (k === 'left' ? 1 : -1),
       change: (v) => {
@@ -123,7 +124,11 @@ export function workbench({
   }
   const observer = new ResizeObserver(measure)
   observer.observe(root)
+  function cancelEdit() {
+    for (const k of edges) handles[k].cancelEdit()
+  }
   function setLayout(next) {
+    cancelEdit()
     overlay = null
     if (next.collapsed) {
       closed.clear()
@@ -142,6 +147,7 @@ export function workbench({
   draw()
   return Object.assign(root, {
     measure,
+    cancelEdit,
     getLayout,
     setLayout,
     setCollapsed,
@@ -152,6 +158,7 @@ export function workbench({
       notify()
     },
     destroy() {
+      cancelEdit()
       observer.disconnect()
     },
   })

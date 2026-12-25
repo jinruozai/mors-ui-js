@@ -8,6 +8,8 @@ import { game, editor } from 'mors-ui-js'
 import 'mors-ui-js/style.css'
 ```
 
+状态订阅、派生值、同步批处理和作用域由 [state](../src/state.d.ts) 提供，详见[状态与生命周期](./architecture.md#状态与生命周期)。
+
 ## 标准控件
 
 [标准 API](../src/standard/index.d.ts) · [游戏 API](../src/game/index.d.ts) · [编辑器 API](../src/editor/index.d.ts)
@@ -235,6 +237,15 @@ const form = editor.propertyForm({
 })
 document.body.append(form)
 ```
+
+### 多选与编辑事件
+
+- [多对象属性示例](http://127.0.0.1:4173/#propertyForm) 中，拖动 X 可以同时调整主厅与东厢的宽度。输入 8 后，两者变为 `[8, 4, 3]` 与 `[8, 7, 5]`。点击联动后，各自按原始比例调整。起始轴为零时改用相同增量。
+- 数值、滑杆和向量字段默认使用 `dragMode: 'absolute'`。配置 `'relative'` 后，拖动数值框或它的拖动标签，将第一个目标的实际增量分别应用到所有目标，逐个限制范围。直接输入、方向键与原生滑杆轨道仍设绝对值。
+- `onEdit` 的 `source` 为 `input`、`step`、`drag` 或 `range`。原有只处理数值拖动的监听器可按 `source === 'drag'` 过滤。向量还包含 `index` 和当前 `linked`。
+- 表单的 `onChange(key, value, first, targets)` 最后一个参数是完整预览快照。预览取消时可用同一回调恢复画面。提交变化时 `onMutation({ key, path, value, previous, targets })` 提供完整前后快照。请保持快照只读。
+- `setTargets([])` 暂停交互。切换目标或销毁会取消正在进行的编辑。外部同步用 `setValue(patch)` 浅合并顶层属性，其他属性的拖动继续。自定义字段可以提供 `setValue`、`cancelEdit` 和 `destroy`。
+- 数组、结构与字典的内置叶子输入按子路径编辑。集合增删、重排、改键和自定义整体写入按完整字段替换。需要在结构不同的对象间编辑时，优先显式指定叶子 `path`。
 
 - `propertyField` 按 `kind` 分派控件。复合字段可用 `array / dict / struct / flags / curve / gradient / anchor / path / filePath / code / resource`，领域控件可以使用 `custom` 和 `render`。未指定 `path` 时按点号拆分 `key`，含点号的原始键传 `path: [key]`。
 - `fileBrowser` 复用 `collectionBrowser`，使用 `entries`、`setEntries`、`setFilter` 和 `onOpen` 接入项目。`resourceField` 支持路径拖入和 `accept` 过滤。`filePathInput` 的 `preview` 可返回 `{ node, dispose }`，换图时释放前一份资源，永久卸载时调用 `destroy()`。

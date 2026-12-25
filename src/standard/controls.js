@@ -1,4 +1,15 @@
-import { icon, element, size, layout, dragSession, scaleFor, decimalPlaces, bounded } from '../core.js'
+import { axisOptions, bindNative, editSession, updateVector } from './edit.js'
+import {
+  icon,
+  element,
+  size,
+  layout,
+  cancelDrag,
+  dragSession,
+  scaleFor,
+  decimalPlaces,
+  bounded,
+} from '../core.js'
 import { popover } from './popover.js'
 function bindToggle(el, change) {
   el.addEventListener('click', () => {
@@ -51,6 +62,22 @@ function button(opt = {}) {
   if (opt.onClick) el.addEventListener('click', opt.onClick)
   return el
 }
+function bindText(el, opt) {
+  if (opt.onCommit || opt.onEdit || opt.onCancel)
+    Object.assign(
+      el,
+      bindNative(
+        el,
+        opt,
+        () => el.value,
+        (v) => {
+          if (el.value !== v) el.value = v
+        },
+      ),
+    )
+  else if (opt.onChange) el.addEventListener('input', () => opt.onChange(el.value, el))
+  return el
+}
 function input(opt = {}) {
   const el = size(element('input', 'morsField'), opt)
   el.type = opt.type || 'text'
@@ -58,10 +85,10 @@ function input(opt = {}) {
   for (const key of ['min', 'max', 'step', 'value']) if (opt[key] != null) el[key] = opt[key]
   if (el.type === 'number' && opt.scrub !== false) {
     bindNumber(el, { ...opt, host: el })
-  } else if (opt.onChange)
-    el.addEventListener('input', () =>
-      opt.onChange(el.type === 'number' ? el.valueAsNumber : el.value, el),
-    )
+  } else if (el.type === 'number') {
+    if (opt.onChange) el.addEventListener('input', () => opt.onChange(el.valueAsNumber, el))
+    if (opt.onCommit) el.addEventListener('change', () => opt.onCommit(el.valueAsNumber, el))
+  } else return bindText(el, opt)
   return el
 }
 function textarea(opt = {}) {
@@ -69,8 +96,7 @@ function textarea(opt = {}) {
   el.rows = opt.rows ?? 3
   el.placeholder = opt.placeholder || ''
   el.value = opt.value || ''
-  if (opt.onChange) el.addEventListener('input', () => opt.onChange(el.value, el))
-  return el
+  return bindText(el, opt)
 }
 function select(opt = {}) {
   const el = size(element('select', 'morsField'), opt)
@@ -80,7 +106,11 @@ function select(opt = {}) {
     el.add(option)
   }
   if (opt.value != null) el.value = opt.value
-  if (opt.onChange) el.addEventListener('change', () => opt.onChange(el.value, el))
+  if (opt.onChange || opt.onCommit)
+    el.addEventListener('change', () => {
+      opt.onChange?.(el.value, el)
+      opt.onCommit?.(el.value, el)
+    })
   return el
 }
 function choice(opt, control) {
@@ -138,31 +168,41 @@ function slider(opt = {}) {
     suffix: opt.unit ?? '%',
     onEdit: opt.onEdit,
     onCancel: opt.onCancel,
-    onChange(value) {
+    onChange(value, field, event) {
       control.value = value
       paint()
-      opt.onChange?.(control.valueAsNumber, control)
+      opt.onChange?.(control.valueAsNumber, control, event)
     },
-    onCommit() {
-      numeric.setValue(control.valueAsNumber)
-      opt.onCommit?.(control.valueAsNumber, control)
+    onCommit(value, field, event) {
+      range.setValue(control.valueAsNumber)
+      opt.onCommit?.(control.valueAsNumber, control, event)
     },
   })
   function paint() {
     paintRange(control, control.value, '', null)
   }
-  row.setValue = (value) => {
-    if (control.valueAsNumber !== value) control.value = value
-    numeric.setValue(control.valueAsNumber)
-    paint()
+  const range = bindNative(
+    control,
+    opt,
+    () => control.valueAsNumber,
+    (value) => {
+      if (control.valueAsNumber !== value) control.value = value
+      numeric.setValue(control.valueAsNumber)
+      paint()
+    },
+  )
+  row.setValue = range.setValue
+  row.getValue = () => control.valueAsNumber
+  row.cancelEdit = () => {
+    range.cancelEdit()
+    numeric.cancelEdit()
+  }
+  row.destroy = () => {
+    range.destroy()
+    numeric.destroy()
   }
   row.append(label, control, numeric)
   if (opt.orientation === 'vertical') row.classList.add('morsVertical')
-  control.addEventListener('input', () => {
-    row.setValue(control.valueAsNumber)
-    opt.onChange?.(control.valueAsNumber, control)
-  })
-  control.addEventListener('change', () => opt.onCommit?.(control.valueAsNumber, control))
   paint()
   return row
 }
@@ -305,6 +345,7 @@ function bindNumber(field, opt = {}) {
   host.getValue = read
   host.setValue = (value) => {
     if (parse() !== value) field.value = format(normal(value))
+    if (!edit.active) initial = read()
   }
   if (host !== field && opt.axis) {
     const axis = element('span', 'morsAxis')
@@ -321,68 +362,122 @@ function bindNumber(field, opt = {}) {
   field.step = 'any'
   host.title = opt.hint || opt.title || '左右拖动调节 · Shift ×10 · Ctrl / ⌘ ×0.1 · 单击输入 · Esc 取消'
   let initial = read(),
-    pointer = false,
+    stop = null,
     discard = false
+  const lifecycle = new AbortController()
+  const listener = { signal: lifecycle.signal }
+  const edit = editSession(opt, field)
   const emit = (type) => field.dispatchEvent(new Event(type, { bubbles: true }))
-  const phase = (name, base) => opt.onEdit?.({ phase: name, initialValue: base, value: read() })
   const write = (value) => {
     if (parse() === value) return false
     field.value = format(value)
     emit('input')
     return true
   }
+  function rollback() {
+    if (!edit.active) return
+    discard = true
+    try {
+      initial = edit.active.initialValue
+      write(initial)
+      edit.cancel()
+      if (document.activeElement === field) field.blur()
+    } finally {
+      discard = false
+    }
+  }
+  function cancelEdit() {
+    if (stop) stop()
+    else rollback()
+  }
   function nudge(delta, event) {
     const base = read()
-    if (write(normal(base + delta * step * scaleFor(event)))) emit('change')
-    initial = read()
+    const next = normal(base + delta * step * scaleFor(event))
+    if (next === base) return
+    edit.begin('step', initial)
+    if (write(next)) emit('change')
   }
-  field.addEventListener('focus', () => {
-    initial = read()
-    host.classList.add('typing')
-  })
-  field.addEventListener('blur', () => {
-    host.classList.remove('typing')
-    if (!Number.isFinite(parse())) field.value = format(initial)
-  })
+  field.addEventListener(
+    'focus',
+    () => {
+      initial = read()
+      host.classList.add('typing')
+    },
+    listener,
+  )
+  field.addEventListener(
+    'blur',
+    () => {
+      host.classList.remove('typing')
+      if (discard || stop) return
+      // A native input can return to its starting string without a change event.
+      if (edit.active) {
+        if (!Number.isFinite(parse())) rollback()
+        else emit('change')
+      } else if (!Number.isFinite(parse())) field.value = format(initial)
+    },
+    listener,
+  )
+  field.addEventListener(
+    'input',
+    () => {
+      if (discard) return
+      edit.begin('input', initial)
+      if (Number.isFinite(parse())) edit.update(normal(read()))
+    },
+    listener,
+  )
   field.addEventListener(
     'change',
     (event) => {
-      if (discard) {
+      // A native blur may repeat a step already committed through a synthetic change.
+      if (event.isTrusted && !edit.active && parse() === initial) {
         event.stopImmediatePropagation()
         return
       }
-      const next = Number.isFinite(parse()) ? normal(read()) : initial
-      if (parse() !== next) {
-        field.value = format(next)
-        emit('input')
+      if (discard || !Number.isFinite(parse())) {
+        event.stopImmediatePropagation()
+        if (!discard) rollback()
+        return
       }
+      edit.begin('input', initial)
+      const next = normal(read())
+      write(next)
       initial = next
+      edit.commit(next)
     },
-    true,
+    { ...listener, capture: true },
   )
-  field.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') {
-      event.preventDefault()
-      event.stopPropagation()
-      discard = true
-      write(initial)
-      opt.onCancel?.()
-      field.blur()
-      discard = false
-    } else if (event.key === 'Enter') {
-      event.preventDefault()
-      field.blur()
-    } else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
-      event.preventDefault()
-      nudge(event.key === 'ArrowUp' ? 1 : -1, event)
-    }
-  })
-  host.addEventListener('click', (event) => {
-    if (event.detail && !event.target.closest('button') && event.target !== field) event.preventDefault()
-  })
+  field.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.isComposing) return
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        event.stopPropagation()
+        cancelEdit()
+        field.blur()
+      } else if (event.key === 'Enter') {
+        event.preventDefault()
+        field.blur()
+      } else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+        event.preventDefault()
+        nudge(event.key === 'ArrowUp' ? 1 : -1, event)
+      }
+    },
+    listener,
+  )
+  host.addEventListener(
+    'click',
+    (event) => {
+      if (event.detail && !event.target.closest('button') && event.target !== field)
+        event.preventDefault()
+    },
+    listener,
+  )
   function startScrub(event) {
     if (
-      pointer ||
+      stop ||
       !event.isPrimary ||
       event.button ||
       field.disabled ||
@@ -393,26 +488,25 @@ function bindNumber(field, opt = {}) {
     if (document.activeElement === field && event.target === field) return
     event.preventDefault()
     if (document.activeElement?.matches('input,textarea,select')) document.activeElement.blur()
-    if (!host.isConnected) return
-    pointer = true
+    if (!host.isConnected || lifecycle.signal.aborted) return
     opt.onGrab?.()
     const base = read()
     let started = false,
       raw = base,
       previous = event.clientX
     function clean() {
-      pointer = false
+      stop = null
       host.classList.remove('scrubbing')
       if (started) document.documentElement.classList.remove('morsScrubbing')
     }
-    dragSession(host, event, {
+    stop = dragSession(host, event, {
       threshold: 3,
       move(e) {
         if (!started) {
           started = true
           host.classList.add('scrubbing')
           document.documentElement.classList.add('morsScrubbing')
-          phase('begin', base)
+          edit.begin('drag', base)
         }
         raw = bounded(
           raw + (e.clientX - previous) * step * scaleFor(e),
@@ -420,25 +514,16 @@ function bindNumber(field, opt = {}) {
           field.max === '' ? Infinity : Number(field.max),
         )
         previous = e.clientX
-        if (write(normal(raw))) phase('update', base)
+        if (edit.active) write(normal(raw))
       },
       end() {
         clean()
-        if (read() !== base) {
-          emit('change')
-          phase('commit', base)
-        } else {
-          opt.onCancel?.()
-          phase('cancel', base)
-        }
+        if (read() !== base) emit('change')
+        else rollback()
       },
       cancel() {
         clean()
-        if (started) {
-          write(base)
-          opt.onCancel?.()
-          phase('cancel', base)
-        }
+        rollback()
       },
       tap() {
         clean()
@@ -447,24 +532,31 @@ function bindNumber(field, opt = {}) {
       },
     })
   }
-  host.addEventListener('pointerdown', startScrub)
+  host.addEventListener('pointerdown', startScrub, listener)
   if (opt.dragLabel) {
     opt.dragLabel.classList.add('morsDragLabel')
-    opt.dragLabel.addEventListener('pointerdown', startScrub)
-    opt.dragLabel.addEventListener('click', (e) => {
-      if (e.detail) e.preventDefault()
-    })
+    opt.dragLabel.addEventListener('pointerdown', startScrub, listener)
+    opt.dragLabel.addEventListener(
+      'click',
+      (e) => {
+        if (e.detail) e.preventDefault()
+      },
+      listener,
+    )
   }
-
-  field.addEventListener('input', () => {
-    if (Number.isFinite(parse())) opt.onChange?.(normal(read()), field)
+  return Object.assign(host, {
+    cancelEdit,
+    destroy() {
+      cancelEdit()
+      lifecycle.abort()
+      opt.dragLabel?.classList.remove('morsDragLabel')
+    },
   })
-  field.addEventListener('change', () => opt.onCommit?.(read(), field))
-  return host
 }
 function numberInput(opt = {}) {
   if (opt.percent) {
     const display = (v) => Number((v * 100).toPrecision(14))
+    const ratio = (e) => ({ ...e, value: e.value / 100, initialValue: e.initialValue / 100 })
     const host = numberInput({
       ...opt,
       percent: false,
@@ -473,9 +565,9 @@ function numberInput(opt = {}) {
       min: opt.min == null ? undefined : display(opt.min),
       max: opt.max == null ? undefined : display(opt.max),
       step: opt.step == null ? 1 : display(opt.step),
-      onChange: (v, f) => opt.onChange?.(v / 100, f),
-      onCommit: (v, f) => opt.onCommit?.(v / 100, f),
-      onEdit: (e) => opt.onEdit?.({ ...e, value: e.value / 100, initialValue: e.initialValue / 100 }),
+      onChange: (v, f, e) => opt.onChange?.(v / 100, f, ratio(e)),
+      onCommit: (v, f, e) => opt.onCommit?.(v / 100, f, ratio(e)),
+      onEdit: (e) => opt.onEdit?.(ratio(e)),
     })
     const { setValue, getValue } = host
     return Object.assign(host, {
@@ -499,69 +591,53 @@ function numberInput(opt = {}) {
   return bindNumber(field, opt)
 }
 function vectorInput(opt = {}) {
-  const settings = (opt.value || [0, 0, 0]).map((value, i) => ({
-    step: 0.01,
-    precision: 2,
-    ...opt,
-    ...opt.bounds?.[i],
-    value,
-  }))
-  const values = settings.map((s) => bounded(s.value, s.min ?? -Infinity, s.max ?? Infinity)),
-    axes = opt.labels || ['X', 'Y', 'Z', 'W']
+  const initial = opt.value ?? [0, 0, 0]
+  const axes = opt.labels ?? ['X', 'Y', 'Z', 'W']
+  let values = initial.map((v, i) => {
+    const s = axisOptions(opt, i)
+    return bounded(v, s.min ?? -Infinity, s.max ?? Infinity)
+  })
   let linked = !!opt.linked,
-    base = null
-  const controls = values.map((v, i) =>
+    base
+  function vectorEvent(e, i) {
+    return { ...e, value: values.slice(), initialValue: base.slice(), index: i, linked }
+  }
+  const controls = values.map((value, i) =>
     numberInput({
-      ...settings[i],
-      value: v,
+      ...axisOptions(opt, i),
+      value,
       label: (opt.label || '') + ' ' + axes[i],
       axis: axes[i],
-      onChange(next) {
-        const prev = base || values.slice()
-        values[i] = next
+      onChange(next, field, event) {
+        values = event.phase === 'cancel' ? base.slice() : updateVector(base, i, next, linked, opt)
         if (linked)
           controls.forEach((control, j) => {
-            if (j === i) return
-            const field = control.querySelector('input')
-            const value = prev[i] === 0 ? prev[j] + next : (prev[j] * next) / prev[i]
-            const precision = settings[j].precision ?? ((settings[j].step ?? 1) >= 1 ? 0 : 3)
-            values[j] = bounded(
-              Number(value.toFixed(precision)),
-              field.min === '' ? -Infinity : Number(field.min),
-              field.max === '' ? Infinity : Number(field.max),
-            )
-            field.value = values[j]
+            if (i !== j) control.setValue(values[j])
           })
         opt.onComponentChange?.(i, next)
-        opt.onChange?.(values.slice(), i)
+        opt.onChange?.(values.slice(), i, vectorEvent(event, i))
       },
-      onCommit() {
-        opt.onCommit?.(values.slice(), i)
+      onCommit(next, field, event) {
+        opt.onCommit?.(values.slice(), i, vectorEvent(event, i))
       },
       onEdit(e) {
-        if (e.phase === 'begin' || !base) base = values.slice()
+        if (e.phase === 'begin') base = values.slice()
         opt.onComponentEdit?.(i, e)
-        opt.onEdit?.({ ...e, value: values.slice(), initialValue: base.slice(), index: i })
-        if (e.phase === 'commit' || e.phase === 'cancel') base = null
+        opt.onEdit?.(vectorEvent(e, i))
       },
     }),
   )
-  for (const control of controls) {
-    const field = control.querySelector('input')
-    field.addEventListener('focus', () => {
-      base = values.slice()
-    })
-    field.addEventListener('blur', () => {
-      base = null
-    })
-  }
   const row = layout('morsVector', controls, { gap: 5, label: opt.label })
   if (opt.layout === 'column') row.classList.add('morsColumn')
-  row.setValue = (next) =>
+  row.setValue = (next) => {
     controls.forEach((control, i) => {
       control.setValue(next[i])
-      values[i] = control.querySelector('input').valueAsNumber
+      values[i] = control.getValue()
     })
+  }
+  row.getValue = () => values.slice()
+  row.cancelEdit = () => controls.forEach((c) => c.cancelEdit())
+  row.destroy = () => controls.forEach((c) => c.destroy())
   if (opt.linked !== undefined)
     row.append(
       button({
@@ -690,8 +766,25 @@ function rangeSlider(opt = {}) {
       },
     })
   })
+  function cancelEdit() {
+    cancelDrag(rail)
+    numbers.forEach((number) => number.cancelEdit())
+  }
   paint()
-  return row
+  return Object.assign(row, {
+    cancelEdit,
+    destroy() {
+      cancelDrag(rail)
+      numbers.forEach((number) => number.destroy())
+    },
+    getValue: () => values.slice(),
+    setValue(pair) {
+      const [low, high] = pair.map(limit).sort((a, b) => a - b)
+      values[0] = low
+      values[1] = high
+      paint()
+    },
+  })
 }
 function tagInput(opt = {}) {
   const tags = [...new Set(opt.value || [])],

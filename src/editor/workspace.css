@@ -227,7 +227,7 @@
 }
 .morsPropertyWrap small {
   display: block;
-  color: #ff9cae;
+  color: var(--mors-error);
   font-size: 12px;
   padding-left: 4px;
 }
@@ -241,7 +241,7 @@
 .morsProperty .morsMixed {
   font-size: 11px;
   white-space: nowrap;
-  color: #edc37e;
+  color: var(--mors-mixed);
 }
 .morsProperty > .morsButton.iconOnly {
   width: 23px;

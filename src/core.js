@@ -76,7 +76,12 @@ function layout(kind, children, opt = {}) {
   return item
 }
 // One pointer session for continuous edits. Only the last move per frame is painted.
+const drags = new WeakMap()
+export function cancelDrag(node) {
+  drags.get(node)?.()
+}
 function dragSession(node, start, { move, end, cancel, tap, threshold = 0, axis = 'x' }) {
+  cancelDrag(node)
   const id = start.pointerId,
     scope = new AbortController(),
     opts = { signal: scope.signal }
@@ -104,6 +109,7 @@ function dragSession(node, start, { move, end, cancel, tap, threshold = 0, axis 
   function finish(event, abort) {
     if (closed || (event.pointerId != null && event.pointerId !== id)) return
     closed = true
+    drags.delete(node)
     scope.abort()
     if (frame) cancelAnimationFrame(frame)
     if (node.hasPointerCapture(id)) node.releasePointerCapture(id)
@@ -114,6 +120,8 @@ function dragSession(node, start, { move, end, cancel, tap, threshold = 0, axis 
     } else tap?.()
   }
   node.setPointerCapture(id)
+  const stop = () => finish(start, true)
+  drags.set(node, stop)
   node.addEventListener('pointermove', update, opts)
   node.addEventListener('pointerup', (event) => finish(event, false), opts)
   for (const type of ['pointercancel', 'lostpointercapture'])
@@ -131,7 +139,7 @@ function dragSession(node, start, { move, end, cancel, tap, threshold = 0, axis 
     { capture: true, signal: scope.signal },
   )
   if (!threshold) update(start)
-  return () => finish(start, true)
+  return stop
 }
 const scaleFor = (event) => (event.shiftKey ? 10 : 1) / (event.ctrlKey || event.metaKey ? 10 : 1)
 const decimalPlaces = (n) =>

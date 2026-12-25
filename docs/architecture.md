@@ -3,6 +3,7 @@
 ## 依赖方向
 
 ```text
+src/state.js       可选状态、批量通知和资源作用域
 src/core.js        DOM、SVG、指针会话和数值边界
   └─ standard/     基础控件、布局、树和对话框
        ├─ game/    游戏手势和状态显示
@@ -88,10 +89,59 @@ view.setValue({ gain: -3 })
 
 ## 状态与生命周期
 
-- 预览更新用 `onChange`，历史记录用 `onCommit`。数值拖动的显式边界由 `onEdit` 提供。宿主保留初始快照，在取消时恢复。
-- 拖动通过 Pointer Capture 接收移出控件后的事件。同一帧只处理最后一个位置，松手时补齐末次更新。Esc、失去捕获或窗口失焦时清理会话。
-- 普通控件随 DOM 节点移除。外部订阅、引擎时钟和异步读写由调用方释放。搜索选择器在浮层打开时监听窗口定位事件，可调用 `destroy()` 主动关闭。
-- 原生页面应使用相对路径和 HTTP 服务。SSR 环境在客户端挂载时调用工厂。组件可以嵌入 React、Vue 等框架的 DOM 容器，外层框架负责挂载和清理。
+| 职责                                               | 归属                |
+| -------------------------------------------------- | ------------------- |
+| DOM、焦点、键盘、指针捕获、预览和取消              | 当前控件            |
+| 多对象属性快照、字段校验和修改路径                 | 属性表单            |
+| 组件间共享的临时值、派生值、订阅与清理             | 可选的 `state` 模块 |
+| 当前选择、文档、命令、历史、持久化、业务校验和渲染 | 宿主应用            |
+
+普通页面可以只用控件回调。几个视图需要共享状态时，使用 `signal` 保存值、`computed` 声明读取的来源、`batch` 合并同步通知。状态模块可以独立导入，无需 DOM、CSS 或全局应用实例。
+
+```js
+import { signal, computed, batch, createScope } from 'mors-ui-js/state'
+import { numberInput } from 'mors-ui-js/standard'
+
+const scope = createScope()
+const width = signal(6)
+const depth = signal(4)
+const area = computed([width, depth], (w, d) => w * d)
+const output = document.createElement('output')
+const input = scope.own(numberInput({ label: '宽度', value: width.get(), onChange: width.set }))
+width.subscribe(input.setValue, { signal: scope.signal })
+area.subscribe(
+  (m) => {
+    output.value = m + ' m²'
+  },
+  { signal: scope.signal, immediate: true },
+)
+document.body.append(input, output)
+batch(() => {
+  width.set(8)
+  depth.set(5)
+})
+// 宿主卸载时调用 scope.destroy()，再移除 DOM。
+```
+
+- `get()` 总是读取当前值。订阅按 `Object.is` 判断变化，对象和数组用新引用更新。派生函数应保持纯计算。最外层同步批次结束时通知订阅者，批次不回滚已执行的写入。
+- `subscribe(fn)` 返回取消函数。默认从下次变化开始通知，`immediate` 首次调用的两个参数都是当前值。订阅也可以绑定到任意 `AbortSignal`。
+- `scope.own(resource)` 接受清理函数或带 `destroy()` 的对象，返回传入的资源。销毁时先中止订阅和绑定到同一信号的事件，再逆序释放资源。重复销毁安全，销毁后登记的资源立即释放。某项清理失败时会继续释放其他资源，最后汇总异常。
+- 控件负责自己创建的资源。工作台和分栏内由宿主传入的面板仍由宿主管理。移动标签或临时移出 DOM 保留状态，永久卸载时主动销毁。SSR 环境在客户端挂载后创建 DOM 控件。
+
+## 编辑如何进入宿主历史
+
+1. 控件保存本次编辑的起始值。数值、滑杆与向量使用同一个编辑流程，`onEdit` 标出开始、更新、提交或取消。
+2. 属性表单从已提交的各目标分别推导候选值，沿属性路径复制，保留未修改的引用。整组选中对象通过校验后，`onChange` 才交给宿主预览。
+3. 编辑成功后，宿主用一次 `onMutation` 保存前后快照。独立字段用 `onCommit`。同一动作只选一个入口写历史。
+4. 取消时恢复原始预览。切换选区用 `setTargets`，写入其他顶层字段用 `setValue`。宿主要执行撤销或重做时先调用 `cancelEdit()`，再同步快照。
+
+[多对象示例](http://127.0.0.1:4173/#propertyForm) 演示这一分工。两个物体的尺寸实时刷新，撤销栈只存在于示例中。业务命令、三维坐标换算和构件生成可在同一层接入。
+
+## 外观与布局
+
+颜色和尺寸沿 DOM 继承。局部主题在面板根节点覆盖 `--mors-accent`、`--mors-pane`、`--mors-ink`、`--mors-dim`、`--mors-line`、`--mors-mixed` 和 `--mors-error`。属性名宽度由 `--mors-label-width` 控制。向量的多值轴同时有虚线与读屏说明。
+
+工作台用 `getLayout()` 输出请求的尺寸和折叠状态，宿主决定如何保存。窗口变窄只限制当前显示尺寸。拖动取消会恢复原始请求值。使用 `setLayout()` 恢复时会先结束旧的分隔条手势。
 
 ## 组合预览如何复用
 

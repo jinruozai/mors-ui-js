@@ -53,7 +53,12 @@
       "import": "./src/editor/index.js",
       "default": "./src/editor/index.js"
     },
-    "./editor.css": "./src/editor/style.css"
+    "./editor.css": "./src/editor/style.css",
+    "./state": {
+      "types": "./src/state.d.ts",
+      "import": "./src/state.js",
+      "default": "./src/state.js"
+    }
   },
   "sideEffects": [
     "**/*.css"

@@ -1,4 +1,4 @@
-import { element, size, layout, dragSession, svgNS, bounded, scaleFor } from '../core.js'
+import { element, size, layout, cancelDrag, dragSession, svgNS, bounded, scaleFor } from '../core.js'
 import { button, numberInput, input, slider } from '../standard/controls.js'
 function anchorPicker(opt = {}) {
   const labels = ['左上', '顶部居中', '右上', '左侧居中', '中心', '右侧居中', '左下', '底部居中', '右下']
@@ -82,6 +82,7 @@ function curveInput(opt = {}) {
         cancel() {
           c = start
           change()
+          opt.onCancel?.()
         },
       })
     })
@@ -148,7 +149,10 @@ function curveInput(opt = {}) {
     label: opt.label || '缓动曲线',
     gap: 18,
   })
+  const cancelEdit = () => handles.forEach(cancelDrag)
   return Object.assign(control, {
+    cancelEdit,
+    destroy: cancelEdit,
     setValue(v) {
       c = [...v]
       paint()
@@ -203,8 +207,9 @@ function gradientInput(opt = {}) {
       change(false)
     },
     onCommit: commit,
+    onCancel: opt.onCancel,
   })
-  const field = position.querySelector('input')
+
   const row = layout('morsColorTools', [picker, hex, position, plus, del], { gap: 4 })
   const fade =
     alpha &&
@@ -220,6 +225,7 @@ function gradientInput(opt = {}) {
         change()
       },
       onCommit: commit,
+      onCancel: opt.onCancel,
     })
   const snapshot = () => ({ stops: stops.map(({ pos, color }) => ({ pos, color })) })
   function paint(sync = true) {
@@ -232,7 +238,7 @@ function gradientInput(opt = {}) {
       s.node.setAttribute('aria-pressed', s === active)
       s.node.setAttribute('aria-label', s.color + ' · ' + Math.round(s.pos * 100) + '%')
     })
-    if (sync) field.value = Math.round(active.pos * 100)
+    if (sync) position.setValue(Math.round(active.pos * 100))
     if (picker.value !== active.color.slice(0, 7)) picker.value = active.color.slice(0, 7)
     if (fade) fade.setValue(parseInt(active.color.slice(7), 16))
     hex.textContent = active.color.toUpperCase()
@@ -302,6 +308,7 @@ function gradientInput(opt = {}) {
         cancel() {
           s.pos = start
           change()
+          opt.onCancel?.()
         },
       })
     })
@@ -342,6 +349,16 @@ function gradientInput(opt = {}) {
     { label: opt.label || '渐变', gap: 26 },
   )
   return Object.assign(el, {
+    cancelEdit() {
+      for (const s of stops) cancelDrag(s.node)
+      position.cancelEdit()
+      fade?.cancelEdit()
+    },
+    destroy() {
+      for (const s of stops) cancelDrag(s.node)
+      position.destroy()
+      fade?.destroy()
+    },
     getValue: snapshot,
     setValue(next) {
       if (next.stops.length < 2) return

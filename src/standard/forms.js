@@ -83,11 +83,20 @@ export function fileInput(opt = {}) {
 }
 export function pathInput(opt = {}) {
   const field = input({ ...opt, type: 'text', size: opt.size || 'compact', label: opt.label || '路径' })
+  // A pending picker belongs to the value and selection that opened it.
+  let revision = 0,
+    disposed = false
+  function invalidate() {
+    revision++
+  }
+  field.addEventListener('input', invalidate)
   const setValue = (v) => {
-    field.value = v ?? ''
+    invalidate()
+    if (field.setValue) field.setValue(v ?? '')
+    else field.value = v ?? ''
   }
   function apply(v) {
-    if (typeof v !== 'string' || opt.disabled) return
+    if (disposed || typeof v !== 'string' || opt.disabled) return
     setValue(v)
     opt.onChange?.(v, field)
     opt.onCommit?.(v, field)
@@ -100,10 +109,11 @@ export function pathInput(opt = {}) {
     tone: 'quiet',
     disabled: opt.disabled || !opt.onBrowse,
     async onClick() {
-      apply(await opt.onBrowse(field.value, opt.mode || 'file'))
+      const request = ++revision
+      const result = await opt.onBrowse(field.value, opt.mode || 'file')
+      if (request === revision) apply(result)
     },
   })
-  field.onchange = () => opt.onCommit?.(field.value, field)
   const el = layout('morsPath', [field, browse], { gap: 4 })
   el.ondragover = (e) => e.preventDefault()
   el.ondrop = (e) => {
@@ -114,18 +124,50 @@ export function pathInput(opt = {}) {
         : e.dataTransfer.getData('text/plain') || e.dataTransfer.files[0]?.name,
     )
   }
-  return Object.assign(el, { setValue, getValue: () => field.value })
+  return Object.assign(el, {
+    setValue,
+    getValue: () => field.value,
+    cancelEdit() {
+      invalidate()
+      field.cancelEdit?.()
+    },
+    destroy() {
+      disposed = true
+      browse.disabled = true
+      field.removeEventListener('input', invalidate)
+      field.destroy?.()
+    },
+  })
 }
 
 // render receives a write callback. Nested editors report paths relative to their parent.
 function fieldFor(value, write, label, render) {
   if (render) return render(value, write)
-  const opt = { value, label, size: 'compact', onChange: (v) => write(v) }
-  if (typeof value === 'boolean') return toggle(opt)
-  if (typeof value === 'number') return numberInput(opt)
-  if (Array.isArray(value)) return arrayInput({ ...opt, onChange: write })
-  if (value && typeof value === 'object') return structInput({ ...opt, onChange: write })
-  return input({ ...opt, value: value ?? '' })
+  const opt = { value, label, size: 'compact' }
+  if (typeof value === 'boolean')
+    return toggle({
+      ...opt,
+      onChange: (v) => write(v, [], { phase: 'update', source: 'input' }),
+      onCommit: (v) => write(v, [], { phase: 'commit', source: 'input' }),
+    })
+  if (value && typeof value === 'object') {
+    const make = Array.isArray(value) ? arrayInput : structInput
+    return make({
+      ...opt,
+      onChange: write,
+      onCommit: (v, path, event) => {
+        if (event) write(v, path, event)
+      },
+    })
+  }
+  const report = (v, field, event) => write(v, [], event)
+  const make = typeof value === 'number' ? numberInput : input
+  return make({ ...opt, value: value ?? '', onChange: report, onCommit: report })
+}
+// Structural changes are atomic. Nested text and number fields retain their edit boundary.
+function notifyCollection(opt, value, path, event) {
+  if (event?.phase !== 'commit') opt.onChange?.(value, path, event)
+  if (!event || event.phase === 'commit') opt.onCommit?.(value, path, event)
 }
 export function arrayEditor(opt = {}) {
   const el = element('div', 'morsCollection')
@@ -138,8 +180,8 @@ export function arrayEditor(opt = {}) {
     onClick: () => insert(opt.createItem?.() ?? ''),
   })
   let values = []
-  function notify(path) {
-    opt.onChange?.(values.slice(), path)
+  function notify(path, event) {
+    notifyCollection(opt, values.slice(), path, event)
   }
   const keyOf = opt.itemKey
   const indexOfKey = (key) => (keyOf ? values.findIndex((v) => Object.is(keyOf(v), key)) : -1)
@@ -199,13 +241,13 @@ export function arrayEditor(opt = {}) {
   function entry(v, i) {
     const item = element('div', 'morsEntry')
     const index = () => +item.dataset.index
-    const write = (next, sub = []) => {
+    const write = (next, sub = [], event) => {
       if (opt.disabled || item.parentNode !== body) return
       const k = index()
       if (keyOf && !Object.is(keyOf(next), keyOf(values[k])) && indexOfKey(keyOf(next)) >= 0)
         throw new TypeError('Duplicate array item key')
       values[k] = next
-      notify([k, ...(Array.isArray(sub) ? sub : [])])
+      notify([k, ...(Array.isArray(sub) ? sub : [])], event)
     }
     const control =
       opt.renderItem?.(v, write, i) ?? fieldFor(v, write, (opt.label || '元素') + ' ' + (i + 1))
@@ -247,6 +289,9 @@ export function arrayEditor(opt = {}) {
   return Object.assign(el, {
     getValue: () => values.slice(),
     setValue,
+    cancelEdit() {
+      for (const item of body.children) item.firstElementChild.cancelEdit?.()
+    },
     insert,
     remove,
     move,
@@ -259,6 +304,10 @@ export function arrayInput(opt = {}) {
   return arrayEditor(opt)
 }
 export function dictInput(opt = {}) {
+  function adapt(callback) {
+    return (rows, [i, ...path], event) =>
+      callback?.(Object.fromEntries(rows), rows[i] ? [rows[i][0], ...path] : [], event)
+  }
   const entries = arrayEditor({
     ...opt,
     value: [],
@@ -282,18 +331,20 @@ export function dictInput(opt = {}) {
       }
       const field = fieldFor(
         value,
-        (v, path = []) => {
+        (v, path = [], event) => {
           value = v
-          write([key, v], path)
+          write([key, v], path, event)
         },
         key,
         opt.renderValue,
       )
-      return layout('morsPair', [name, field], { gap: 4 })
+      return Object.assign(layout('morsPair', [name, field], { gap: 4 }), {
+        cancelEdit: () => field.cancelEdit?.(),
+        destroy: () => field.destroy?.(),
+      })
     },
-    onChange(rows, [i, ...path]) {
-      opt.onChange?.(Object.fromEntries(rows), rows[i] ? [rows[i][0], ...path] : [])
-    },
+    onChange: adapt(opt.onChange),
+    onCommit: adapt(opt.onCommit),
   })
   const el = element('div', 'morsCollection')
   el.append(entries)
@@ -305,9 +356,11 @@ export function dictInput(opt = {}) {
     setValue,
     getValue: () => Object.fromEntries(entries.getValue()),
     destroy: entries.destroy,
+    cancelEdit: entries.cancelEdit,
   })
 }
-export function structInput({ value = {}, fields, onChange, disabled } = {}) {
+export function structInput(opt = {}) {
+  const { value = {}, fields, disabled } = opt
   const el = element('div', 'morsStruct')
   el.inert = !!disabled
   let current
@@ -324,9 +377,9 @@ export function structInput({ value = {}, fields, onChange, disabled } = {}) {
         title.textContent = label
         const control = fieldFor(
           current[key],
-          (v, path = []) => {
+          (v, path = [], event) => {
             current = { ...current, [key]: v }
-            onChange?.({ ...current }, [key, ...(Array.isArray(path) ? path : [])])
+            notifyCollection(opt, { ...current }, [key, ...(Array.isArray(path) ? path : [])], event)
           },
           label,
           render,
@@ -336,5 +389,12 @@ export function structInput({ value = {}, fields, onChange, disabled } = {}) {
     )
   }
   setValue(value)
-  return Object.assign(el, { setValue, getValue: () => ({ ...current }), destroy })
+  return Object.assign(el, {
+    setValue,
+    getValue: () => ({ ...current }),
+    destroy,
+    cancelEdit() {
+      for (const row of el.children) row.lastElementChild?.cancelEdit?.()
+    },
+  })
 }

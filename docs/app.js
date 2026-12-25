@@ -100,6 +100,7 @@ function exampleTree({ id }) {
   })
   const pane = ui.stack([search, view], { gap: 10 })
   pane.classList.add('treePane')
+  pane.destroy = () => view.destroy()
   $('#preview').append(pane, board)
   const fn = id === 'tree' ? 'ui.tree' : 'editor.' + id
   const source = JSON.stringify(

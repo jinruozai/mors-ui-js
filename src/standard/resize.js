@@ -1,4 +1,4 @@
-import { element, dragSession, bounded } from '../core.js'
+import { element, cancelDrag, dragSession, bounded } from '../core.js'
 
 // Shared by percentage splits and pixel-sized workspace edges.
 export function resizeHandle({
@@ -6,6 +6,7 @@ export function resizeHandle({
   vertical = false,
   read,
   limits,
+  snapshot = read,
   scale = () => 1,
   change,
   commit,
@@ -26,6 +27,7 @@ export function resizeHandle({
     if (e.button || !e.isPrimary) return
     e.preventDefault()
     const start = read(),
+      initial = snapshot(),
       factor = scale()
     dragSession(grip, e, {
       axis: 'xy',
@@ -37,7 +39,7 @@ export function resizeHandle({
             ...limits(),
           ),
         ),
-      cancel: () => change(start),
+      cancel: () => change(initial),
       end: () => commit?.(read()),
     })
   })
@@ -56,5 +58,5 @@ export function resizeHandle({
     commit?.(read())
   })
   if (reset) grip.ondblclick = reset
-  return Object.assign(grip, { sync })
+  return Object.assign(grip, { sync, cancelEdit: () => cancelDrag(grip) })
 }

@@ -1,5 +1,6 @@
 import type {
   Child,
+  Editable,
   PathOptions,
   ArrayOptions,
   ColorOptions,
@@ -39,7 +40,7 @@ export interface Gradient {
 export type Curve = [number, number, number, number]
 export function gradientInput(
   options?: Continuous<Gradient> & { max?: number; alpha?: boolean },
-): HTMLDivElement & ValueControl<Gradient>
+): HTMLDivElement & Editable & ValueControl<Gradient>
 export function curveInput(
   options?: Continuous<Curve> & {
     xMin?: number
@@ -48,7 +49,7 @@ export function curveInput(
     yMax?: number
     presets?: Record<string, Curve>
   },
-): HTMLDivElement & ValueControl<Curve>
+): HTMLDivElement & Editable & ValueControl<Curve>
 export function anchorPicker(
   options?: Base & { value?: number; onChange?: (index: number, point: [number, number]) => void },
 ): HTMLDivElement & ValueControl<number>
@@ -73,9 +74,9 @@ export type PropertySpec = {
   | ({ kind: 'curve' } & NonNullable<Parameters<typeof curveInput>[0]>)
   | ({ kind: 'gradient' } & NonNullable<Parameters<typeof gradientInput>[0]>)
   | ({ kind: 'anchor' } & NonNullable<Parameters<typeof anchorPicker>[0]>)
-  | ({ kind: 'number' } & NumericOptions)
-  | ({ kind: 'slider' } & SliderOptions)
-  | ({ kind: 'vector' } & VectorOptions)
+  | ({ kind: 'number'; dragMode?: 'absolute' | 'relative' } & NumericOptions)
+  | ({ kind: 'slider'; dragMode?: 'absolute' | 'relative' } & SliderOptions)
+  | ({ kind: 'vector'; dragMode?: 'absolute' | 'relative' } & VectorOptions)
   | ({ kind: 'toggle' } & Field<boolean>)
   | ({ kind: 'text'; placeholder?: string } & Field<string>)
   | ({ kind: 'color'; valueKind?: 'hex' } & ColorOptions<string>)
@@ -111,7 +112,7 @@ export interface InspectorOptions {
     fields: Array<PropertySpec & { key: string }>
   }>
   value?: Values
-  onChange?: (key: string, value: PropertyValue, current: Values) => void
+  onChange?: (key: string, value: PropertyValue, current: Values, targets: Values[]) => void
   onCommit?: (key: string, value: PropertyValue, current: Values) => void
 }
 export const inspector: typeof propertyForm
@@ -169,6 +170,7 @@ export function timelineTrack(opt: {
 export function propertyForm(options: InspectorOptions): HTMLDivElement &
   Writable<Partial<Values>> & {
     destroy(): void
+    cancelEdit(): void
     setTargets(next: Values[]): void
     getTargets(): Values[]
     setFilter(query: string): void
@@ -224,7 +226,7 @@ export function filePathInput(
     preview?: (path: string) => Node | PreviewLease
     actions?: { label: string; icon?: string; run: (path: string) => void }[]
   },
-): HTMLDivElement & ValueControl<string> & { destroy(): void }
+): HTMLDivElement & ValueControl<string> & Editable
 export function codeInput(
   opt?: Base & {
     value?: string
@@ -233,7 +235,7 @@ export function codeInput(
     onChange?: (v: string) => void
     onCommit?: (v: string) => void
   },
-): HTMLDivElement & ValueControl<string>
+): HTMLDivElement & ValueControl<string> & Editable
 export type GridColumn<T> = {
   [K in keyof T]: {
     label: string
@@ -275,6 +277,8 @@ export function dockLayout(opt: {
   value?: number
   onChange?: (value: DockState) => void
 }): HTMLDivElement & {
+  cancelEdit(): void
+  destroy(): void
   move(id: string, side: 0 | 1): void
   getLayout(): DockState
   setLayout(layout: DockState): void
@@ -326,6 +330,7 @@ export function workbench(options: {
   onLayoutChange?: (layout: WorkbenchLayout) => void
 }): HTMLDivElement & {
   measure(): void
+  cancelEdit(): void
   getLayout(): WorkbenchLayout
   setLayout(layout: { sizes?: Partial<WorkbenchLayout['sizes']>; collapsed?: WorkbenchEdge[] }): void
   setCollapsed(edge: WorkbenchEdge, hidden: boolean): void

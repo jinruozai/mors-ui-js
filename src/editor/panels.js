@@ -1,3 +1,4 @@
+import { axisOptions, axisValue, updateVector } from '../standard/edit.js'
 import { resourceField, filePathInput, codeInput } from './workspace.js'
 import { curveInput, gradientInput, anchorPicker } from './fields.js'
 import { arrayInput, dictInput, structInput, enumInput, pathInput } from '../standard/forms.js'
@@ -99,7 +100,7 @@ export function propertyField({ kind, label, render, ...opt }) {
   const factory = render ?? factories[kind]
   if (!factory) throw new TypeError('Unknown property kind: ' + kind)
   const settings = { size: 'compact', boxed: true, ...opt, label }
-  if (['array', 'dict', 'struct', 'flags', 'anchor'].includes(kind))
+  if (['flags', 'anchor'].includes(kind))
     settings.onChange = (value, path) => {
       opt.onChange?.(value, path)
       opt.onCommit?.(value, path)
@@ -119,8 +120,7 @@ export function propertyField({ kind, label, render, ...opt }) {
     control.setValue = (value) => {
       control.value = value
     }
-  if (kind === 'text' || kind === 'select')
-    control.addEventListener('change', () => opt.onCommit?.(control.value, control))
+  if (row !== control && control.cancelEdit) row.cancelEdit = () => control.cancelEdit()
   if (row !== control && control.destroy) row.destroy = () => control.destroy()
   if (row !== control) row.setValue = (value) => control.setValue(value)
   return row
@@ -159,7 +159,14 @@ export function propertyForm({
     fields = new Map()
   let current = targets.slice(),
     committed = current
+  let destroyed = false
+  el.inert = !current.length
+  function cancelEdit() {
+    for (const f of fields.values()) f.row.cancelEdit?.()
+  }
   function setTargets(next) {
+    cancelEdit()
+    el.inert = !next.length
     current = next.slice()
     committed = current
     for (const f of fields.values()) f.refresh()
@@ -173,33 +180,96 @@ export function propertyForm({
       hint.textContent = '多值'
       hint.className = 'morsMixed'
       error.setAttribute('role', 'alert')
+      const vector = spec.kind === 'vector'
       const read = (target) => readPath(target, path) ?? spec.value
-      function feedback(next) {
-        const message = validate?.(next, current) || ''
-        error.textContent = message
+      function feedback(message) {
+        error.textContent = message || ''
         error.hidden = !message
         wrap.classList.toggle('invalid', !!message)
         return !message
       }
-      function change(next, control) {
-        if (!feedback(next)) return
-        current = current.map((target) => patch(target, path, next))
-        hint.hidden = true
-        spec.onChange?.(next, control)
-        onChange?.(key, next, current[0])
+      // Resolve every preview against the start snapshot. Repeated moves must not compound.
+      function resolve(target, next, control, event) {
+        const base = read(target)
+        const relative = spec.dragMode === 'relative' && event?.source === 'drag'
+        if (vector && Number.isInteger(control) && Array.isArray(base)) {
+          const i = control
+          const value = relative
+            ? axisValue(base[i] + (next[i] - event.initialValue[i]), axisOptions(spec, i))
+            : next[i]
+          return updateVector(base, i, value, event?.linked ?? spec.linked, spec)
+        }
+        if (relative && typeof base === 'number')
+          return axisValue(base + (next - event.initialValue), {
+            ...spec,
+            precision: spec.precision ?? 10,
+          })
+        if (
+          ['struct', 'array', 'dict'].includes(spec.kind) &&
+          event?.source &&
+          Array.isArray(control) &&
+          control.length
+        )
+          return patch(base, control, readPath(next, control))
+        return next
       }
-      function commit(next, control) {
-        if (!feedback(next)) {
-          current = committed
-          onError?.(key, error.textContent)
+      function prepare(next, control, event) {
+        if (!committed.length || destroyed) return
+        const result = []
+        for (const target of committed) {
+          const value = resolve(target, next, control, event)
+          const message = validate?.(value, committed)
+          if (message) {
+            feedback(message)
+            return
+          }
+          result.push(patch(target, path, value))
+        }
+        if (validate) feedback()
+        return result
+      }
+      function publish(next, control, event) {
+        displayMixed()
+        spec.onChange?.(next, control, event)
+        onChange?.(key, next, current[0], current.slice())
+      }
+      function restore(control, event) {
+        if (current === committed) return
+        current = committed
+        publish(read(current[0]), control, event)
+      }
+      function change(next, control, event) {
+        if (event?.phase === 'cancel') return restore(control, event)
+        const result = prepare(next, control, event)
+        if (!result) return
+        current = result
+        publish(read(current[0]), control, event)
+      }
+      function commit(next, control, event) {
+        const result = prepare(next, control, event)
+        if (!result) {
+          if (!destroyed && committed.length) {
+            restore(control, event)
+            row.setValue(read(committed[0]))
+            onError?.(key, error.textContent)
+          }
           return
         }
         const previous = committed
-        committed = current = current.map((target) => patch(target, path, next))
-        hint.hidden = true
-        onMutation?.({ key, path, value: next, targets: current.slice(), previous: previous.slice() })
-        spec.onCommit?.(next, control)
-        onCommit?.(key, next, current[0])
+        const changed = result.some((target, i) => {
+          const before = read(previous[i]),
+            after = read(target)
+          if (vector && Array.isArray(before) && Array.isArray(after))
+            return before.length !== after.length || before.some((v, j) => !Object.is(v, after[j]))
+          return !Object.is(before, after)
+        })
+        committed = current = changed ? result : previous
+        displayMixed()
+        const value = read(result[0])
+        if (changed)
+          onMutation?.({ key, path, value, targets: result.slice(), previous: previous.slice() })
+        spec.onCommit?.(value, control, event)
+        onCommit?.(key, value, result[0])
       }
       const row = propertyField({
         ...spec,
@@ -207,21 +277,39 @@ export function propertyForm({
         onChange: change,
         onCommit: commit,
         onCancel: () => {
-          current = committed
+          restore()
           refresh()
           spec.onCancel?.()
         },
       })
+      const axes = vector ? [...row.querySelectorAll('.morsVector input')] : []
+      function displayMixed() {
+        const first = read(current[0])
+        if (vector) {
+          hint.hidden = true
+          axes.forEach((input, i) => {
+            const mixed = current.some((t) => !Object.is(read(t)?.[i], first?.[i]))
+            input.parentNode.toggleAttribute('data-mixed', mixed)
+            if (mixed) input.setAttribute('aria-description', '多值')
+            else input.removeAttribute('aria-description')
+          })
+        } else {
+          hint.hidden =
+            current.length < 2 ||
+            !current.some((t) => {
+              const v = read(t)
+              return (
+                !Object.is(v, first) &&
+                (typeof v !== 'object' || JSON.stringify(v) !== JSON.stringify(first))
+              )
+            })
+        }
+      }
       function refresh(initializing = false) {
         const first = read(current[0])
         if (first !== undefined && !initializing) row.setValue(first)
-        hint.hidden =
-          current.length < 2 ||
-          !current.some((target) => {
-            const value = read(target)
-            return !Object.is(value, first) && JSON.stringify(value) !== JSON.stringify(first)
-          })
-        feedback(first)
+        displayMixed()
+        feedback(validate && current.length ? validate(first, current) : '')
       }
       const initial = readPath(defaults, path) ?? spec.defaultValue
       row.append(hint)
@@ -245,6 +333,7 @@ export function propertyForm({
       wrap.append(row, error)
       fields.set(key, {
         wrap,
+        root: path[0],
         row,
         refresh,
         search: [group.label, group.subtitle, key, spec.label, spec.search].join(' ').toLowerCase(),
@@ -270,12 +359,23 @@ export function propertyForm({
   }
   return Object.assign(el, {
     setTargets,
+    cancelEdit,
     destroy() {
+      if (destroyed) return
+      cancelEdit()
+      destroyed = true
+      el.inert = true
       for (const f of fields.values()) f.row.destroy?.()
     },
     getTargets: () => current.slice(),
     setValue(v) {
-      setTargets(current.map((t) => ({ ...t, ...v })))
+      const changed = [...fields.values()].filter((f) => Object.hasOwn(v, f.root))
+      for (const f of changed) f.row.cancelEdit?.()
+      const patchTargets = (targets) => targets.map((t) => ({ ...t, ...v }))
+      const next = patchTargets(committed)
+      current = current === committed ? next : patchTargets(current)
+      committed = next
+      for (const f of changed) f.refresh()
     },
     setFilter(query) {
       for (const f of fields.values()) f.wrap.hidden = !f.search.includes(query.trim().toLowerCase())

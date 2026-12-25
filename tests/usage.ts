@@ -117,3 +117,34 @@ work.destroy()
 
 import { confirmAction } from 'mors-ui-js/standard'
 void confirmAction({ message: 'Apply?', accept: 'Apply', cancel: 'Cancel' })
+import { signal, computed, batch, createScope } from 'mors-ui-js/state'
+const lifetime = createScope()
+const width = signal(5),
+  unit = signal('m')
+const caption = computed([width, unit], (n, s) => n.toFixed(1) + s.toUpperCase())
+caption.subscribe((v) => console.log(v.toLowerCase()), { signal: lifetime.signal, immediate: true })
+batch(() => {
+  width.set(6)
+  unit.set('cm')
+})
+const sizeForm = lifetime.own(
+  editor.propertyForm({
+    groups: [
+      {
+        label: 'Size',
+        fields: [
+          {
+            kind: 'vector',
+            label: 'Dimensions',
+            key: 'size',
+            dragMode: 'relative',
+            onEdit: (event) => console.log(event.source, event.index),
+          },
+        ],
+      },
+    ],
+    onChange: (key, v, first, targets) => console.log(targets.length),
+  }),
+)
+sizeForm.cancelEdit()
+lifetime.destroy()
