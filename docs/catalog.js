@@ -11,10 +11,20 @@ export const sections = [
       [
         'progress',
         '进度条',
-        '显示已完成的百分比。用 paintProgress 更新已有节点。',
+        '从等待切换到确定进度。也可以通过 paintProgress 更新已有节点。',
         () => {
           const bar = ui.progress({ label: '正在载入资源', value: 72 })
-          return ui.stack([bar, ui.button({ label: '完成', onClick: () => ui.paintProgress(bar, 100) })])
+          return ui.stack([
+            bar,
+            ui.row(
+              [
+                ui.button({ label: '等待', tone: 'plain', onClick: () => bar.setIndeterminate(true) }),
+                ui.button({ label: '继续', tone: 'plain', onClick: () => bar.setIndeterminate(false) }),
+                ui.button({ label: '完成', onClick: () => bar.setValue(100) }),
+              ],
+              { wrap: true },
+            ),
+          ])
         },
       ],
       [
@@ -989,7 +999,7 @@ export const sections = [
       [
         'choiceMenu',
         '菜单选择',
-        '自绘下拉支持图标、非字符串值和 setOptions。',
+        '自绘下拉保留选项值类型。更新选项后，失效的选择会清空。',
         () =>
           ui.choiceMenu({
             label: '工作视图',
@@ -1037,6 +1047,7 @@ export const sections = [
             value: 'res://',
             mode: 'folder',
             onBrowse: (path) => (path === 'res://' ? 'res://scenes/' : 'res://'),
+            onError: () => ui.toast('无法浏览该目录', { tone: 'error' }),
           }),
       ],
       [
@@ -1109,7 +1120,7 @@ export const sections = [
       [
         'menuButton',
         '菜单按钮',
-        '通过选项描述生成菜单，支持方向键。',
+        '方向键选择，Esc 关闭。卸载时调用 destroy() 释放菜单。',
         () =>
           ui.menuButton({
             label: '文件',

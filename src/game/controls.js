@@ -41,7 +41,7 @@ export function lensTabs({ label, items, value = items[0]?.value, onChange }) {
     })
   }
   el.append(orb, ...buttons)
-  setValue(value)
+  setValue(items.some((item) => item.value === value) ? value : items[0].value)
   return Object.assign(el, { setValue, getValue: () => value })
 }
 

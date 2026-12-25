@@ -5,7 +5,7 @@ import { toolbar } from '../standard/composition.js'
 import { badge, image } from '../standard/display.js'
 import { list, windowed } from '../standard/collection.js'
 import { pathInput } from '../standard/forms.js'
-import { quickPick } from '../standard/overlay.js'
+import { menuButton } from '../standard/overlay.js'
 
 export function resourceImagePreview(item) {
   if (item.thumbnail)
@@ -157,22 +157,19 @@ export function resourceField({
   disabled,
   accept,
 }) {
-  const el = button({
+  const el = menuButton({
     size: 'compact',
     label,
     disabled,
-    onClick: () =>
-      quickPick({
-        anchor: el,
-        items: items
-          .filter((item) => !accept || accept(item))
-          .map((item) => ({ ...item, keywords: item.path })),
-        onSelect: choose,
-      }),
+    search: true,
+    items: () =>
+      items.filter((item) => !accept || accept(item)).map((item) => ({ ...item, keywords: item.path })),
+    onSelect: choose,
   })
   function setValue(id) {
-    value = id
+    el.cancelEdit()
     const item = items.find((item) => item.id === id)
+    value = item?.id
     el.replaceChildren(
       item ? (renderPreview?.(item) ?? resourceImagePreview(item)) : icon('folder'),
       item?.label || label,
@@ -191,7 +188,7 @@ export function resourceField({
     e.preventDefault()
     const path = e.dataTransfer.getData('text/plain')
     const item = items.find((x) => x.path === path || x.id === path)
-    if (item && !item.disabled && !disabled && (!accept || accept(item))) choose(item)
+    if (item && !item.disabled && !el.disabled && (!accept || accept(item))) choose(item)
   }
   setValue(value)
   return Object.assign(el, { setValue, getValue: () => value })

@@ -25,7 +25,7 @@ import 'mors-ui-js/style.css'
 | 下拉、单选组、分段选择 | `select`、`radioGroup`、`segment` | `options`、`value`、`onChange`。选项可传字符串或 `{label, value}`，原生下拉返回字符串 |
 | 开关、复选框           | `toggle`、`check`                 | `label`、`value`、`onChange`                                                          |
 | 滑杆                   | `slider`                          | `min`、`max`、`step`、`value`、`unit`、`orientation`、`boxed`、`onChange`、`onCommit` |
-| 进度                   | `progress`                        | `value` 在 0 到 100 之间，后续用 `MorsUI.paintProgress(node, value)` 更新             |
+| 进度                   | `progress`                        | `value` 在 0 到 100 之间，用 `setValue(n)` 更新，`setIndeterminate(true)` 进入等待态  |
 | 滑动确认               | `game.slide`                      | `label`、`done`、`onConfirm`。拖到 90% 后松手确认，键盘可用空格或回车                 |
 | 横排、纵排、面板       | `row`、`stack`、`panel`           | 第一个参数是子节点数组，第二个参数可传 `gap`、`wrap`、`label`                         |
 
@@ -181,7 +181,11 @@ document.body.append(layout)
 
 ## 常用扩展
 
-- `segment` 支持 `getValue()` 和静默的 `setValue(value)`，可以同步地址栏与活动面板。
+- `segment`、`radioGroup`、`choiceMenu` 和没有开启自由输入的 `combobox` 在写入不存在的选项时清空选择，`getValue()` 返回 `undefined`。构造时省略值，分段和单选组默认选首个可用项。原生 `select` 延续 DOM 的空字符串语义。导航标签需要保留活动视图，`setValue` 收到未知 ID 时保持当前页。
+- `choiceMenu.setOptions(items)` 保留仍在列表内的值，关闭旧菜单并更新标签。用户选择触发一次 `onChange` 和一次 `onCommit`。同步值和选项列表不会触发回调。选项值需唯一。
+- `menuButton`、`choiceMenu`、`resourceField` 和 `combobox` 可用 `cancelEdit()` 关闭当前浮层。宿主永久卸载时调用 `destroy()`，也可以交给 `createScope().own(control)` 管理。
+- `pathInput` 和 `filePathInput` 的 `onBrowse` 可返回字符串或异步结果。返回 `undefined` 或抛出 `AbortError` 代表取消。当前请求失败时保留已有值并调用 `onError(error)`，未提供回调则写入错误控制台。新请求、输入变化、换值、取消或销毁都会使旧结果和旧异常失效。
+- `progress` 的 `setIndeterminate(true)` 暂停显示百分比，此时 `getValue()` 返回 `undefined`。`setIndeterminate(false)` 恢复上次百分比，默认 0。`setValue(n)` 和原有 `paintProgress(el, n)` 会立即切回确定态并更新读屏信息。
 
 - `button` 的 `on`、`off` 各传一组 `{label, icon, title}`，用 `pressed` 设初值。自定义内容可传 `content`，图标按钮仍需可读的标签。
 - `numberInput({ value: 0.72, percent: true })` 显示 72%，读取、提交和编辑事件保持比率单位。整数可用 `radix: 'hex'` 或 `'bin'`。向量的 `layout: 'column'` 适合窄栏。

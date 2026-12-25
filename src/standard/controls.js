@@ -292,11 +292,8 @@ function radioGroup(opt = {}) {
 }
 function paintProgress(el, value) {
   const n = Math.round(Math.max(0, Math.min(100, Number(value) || 0)))
-  if (el.classList.contains('morsPending')) {
-    el.removeAttribute('aria-valuenow')
-    el.querySelector('output').textContent = ''
-    return
-  }
+  el.classList.remove('morsPending')
+  el.removeAttribute('aria-busy')
   if (el.classList.contains('morsCircleProgress')) el.style.setProperty('--progress', n + '%')
   if (el.getAttribute('role') === 'progressbar') el.setAttribute('aria-valuenow', n)
   el.querySelector('output').textContent = n + '%'
@@ -312,13 +309,26 @@ function progress(opt = {}) {
   title.append(opt.label || '', element('output'))
   track.append(element('i'))
   if (opt.shape === 'circle') el.classList.add('morsCircleProgress')
-  if (opt.indeterminate) {
+  el.append(title, track)
+  // The public paintProgress helper and setValue share the same rendered value.
+  let last
+  function getValue() {
+    return el.hasAttribute('aria-valuenow') ? Number(el.getAttribute('aria-valuenow')) : undefined
+  }
+  function setIndeterminate(pending) {
+    if (pending === el.classList.contains('morsPending')) return
+    if (!pending) return paintProgress(el, last)
+    last = getValue()
     el.classList.add('morsPending')
     el.setAttribute('aria-busy', 'true')
+    el.removeAttribute('aria-valuenow')
+    el.style.removeProperty('--progress')
+    track.firstChild.style.removeProperty('transform')
+    title.querySelector('output').textContent = ''
   }
-  el.append(title, track)
   paintProgress(el, opt.value)
-  return el
+  if (opt.indeterminate) setIndeterminate(true)
+  return Object.assign(el, { getValue, setValue: (v) => paintProgress(el, v), setIndeterminate })
 }
 function bindNumber(field, opt = {}) {
   if (field.closest('.morsNumber')) return field.closest('.morsNumber')
@@ -898,8 +908,11 @@ function combobox(opt = {}) {
     const previous = current
     current =
       entries.find((item) => item.value === previous?.value) ?? (opt.freeText ? previous : undefined)
-    if (scope) show(field.value === previous?.label ? '' : field.value)
-    else field.value = current?.label ?? ''
+    if (scope && field.value !== previous?.label) show(field.value)
+    else {
+      field.value = current?.label ?? ''
+      if (scope) show()
+    }
   }
   let current = entries.find((item) => item.value === opt.value),
     items = [],
@@ -909,7 +922,7 @@ function combobox(opt = {}) {
   host.setValue = (value) => {
     current =
       entries.find((item) => item.value === value) ??
-      (opt.freeText ? { label: value, value } : undefined)
+      (opt.freeText && value != null ? { label: value, value } : undefined)
     field.value = current?.label ?? ''
     if (scope) show()
   }
@@ -925,7 +938,9 @@ function combobox(opt = {}) {
   field.setAttribute('aria-expanded', 'false')
   list.hidden = true
   host.append(icon('search'), field)
+  host.cancelEdit = close
   host.destroy = () => {
+    field.disabled = true
     close()
     host.remove()
   }
@@ -951,6 +966,7 @@ function combobox(opt = {}) {
     item.scrollIntoView({ block: 'nearest' })
   }
   function show(query = '') {
+    if (field.disabled) return
     items = entries.filter(
       (item) => !item.disabled && item.label.toLowerCase().includes(query.trim().toLowerCase()),
     )

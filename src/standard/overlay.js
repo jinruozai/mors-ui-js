@@ -88,6 +88,7 @@ export function menu({
         disabled: item.disabled,
         icon: item.icon,
         onClick: () => {
+          if (!box.isConnected) return
           box.close()
           item.onClick?.(item)
           onSelect?.(item)
@@ -154,14 +155,16 @@ export function menuButton({ items, onSelect, search, align, ...opt }) {
   const b = button({
     ...opt,
     onClick: () => {
+      if (disposed || !b.isConnected) return
       if (current) {
         current.close()
         return
       }
-      b.setAttribute('aria-expanded', 'true')
+      const entries = typeof items === 'function' ? items() : items
       current = menu({
         anchor: b,
-        items: typeof items === 'function' ? items() : items,
+        label: opt.label,
+        items: entries,
         search,
         onSelect,
         align,
@@ -170,9 +173,12 @@ export function menuButton({ items, onSelect, search, align, ...opt }) {
           b.setAttribute('aria-expanded', 'false')
         },
       })
+      if (current.isConnected) b.setAttribute('aria-expanded', 'true')
+      else current = null
     },
   })
-  let current
+  let current,
+    disposed = false
   b.setAttribute('aria-haspopup', search ? 'dialog' : 'menu')
   b.setAttribute('aria-expanded', 'false')
   b.addEventListener('keydown', (e) => {
@@ -181,7 +187,14 @@ export function menuButton({ items, onSelect, search, align, ...opt }) {
       b.click()
     }
   })
-  return b
+  return Object.assign(b, {
+    cancelEdit: () => current?.close(false),
+    destroy() {
+      disposed = true
+      b.disabled = true
+      b.cancelEdit()
+    },
+  })
 }
 export function choiceMenu(opt) {
   let value = opt.value,
@@ -191,16 +204,20 @@ export function choiceMenu(opt) {
     items: () => items.map((item) => ({ ...item, checked: item.value === value })),
     onSelect: (item) => {
       setValue(item.value)
-      opt.onChange?.(value, b)
+      opt.onChange?.(item.value, b)
+      opt.onCommit?.(item.value, b)
     },
   })
   b.classList.add('morsChoiceMenu')
   function setValue(v) {
-    value = v
-    const current = items.find((item) => Object.is(item.value, v))
+    b.cancelEdit()
+    const current = items.find((item) => item.value === v)
+    value = current?.value
     b.replaceChildren()
     if (current?.icon) b.append(icon(current.icon))
-    b.append(current?.label ?? opt.placeholder ?? msg('choose'), icon('down'))
+    const text = current?.label ?? opt.placeholder ?? msg('choose')
+    b.append(text, icon('down'))
+    if (opt.label) b.setAttribute('aria-description', text)
   }
   setValue(value)
   return Object.assign(b, {

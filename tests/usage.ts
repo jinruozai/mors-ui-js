@@ -100,6 +100,7 @@ editor.timelineTrack({
   onCommit: (_, t, keys) => console.log(t, keys),
 })
 editor.graphConnection().setEndpoints(0, 0, 32, 64, { vertical: true })
+editor.graphPort({ id: 'pose', direction: 'in' }).focus()
 // @ts-expect-error direction must be in or out
 editor.graphPort({ id: 'pose', direction: 'left' })
 
@@ -120,8 +121,6 @@ stage.zoomBy(1.2)
 stage.destroy()
 work.destroy()
 
-import { confirmAction } from 'mors-ui-js/standard'
-void confirmAction({ message: 'Apply?', accept: 'Apply', cancel: 'Cancel' })
 import { signal, computed, batch, createScope } from 'mors-ui-js/state'
 const lifetime = createScope()
 const width = signal(5),
@@ -189,7 +188,124 @@ const profile = editor.curveEditor({
 profile.selectPoint(1)
 editor.curvePath(profile.getValue(), (x, y) => [x * 100, 100 - y * 100])
 const savedDock: editor.DockState = dock.getLayout()
-dock.move('tree', 'props', 'bottom')
-dock.floatPane('props', { x: 5 })
+dock.move('files', 'picker', 'bottom')
+dock.floatPane('picker', { x: 5 })
 dock.setLayout(savedDock)
 editor.propertyField({ label: 'Profile', kind: 'curveEditor', value: profile.getValue() })
+
+// A consumer must be able to use the published return types, not just import each name.
+const controls = standard.toolbar([standard.toggle({ label: 'Visible' }), standard.kbd('V')])
+standard.bindToolbar(document.createElement('div'), 'Tools')
+standard.bindToggle(button, (pressed, el) => (el.disabled = pressed))
+standard.bindNumber(document.createElement('input'), { step: 1 }).cancelEdit()
+standard.paintRange(document.createElement('input'), 12, 'm')
+standard.slider({ onEdit: (event) => console.log(event.initialValue) }).destroy()
+standard.rangeSlider({ value: [1, 4] }).setValue([0, 2])
+const typedChoices = [
+  { label: 'One', value: 1 },
+  { label: 'Two', value: 2 },
+]
+const parts = standard.segment({ options: typedChoices, onCommit: (v) => v.toFixed() })
+const activePart: number | undefined = parts.getValue()
+// @ts-expect-error option keys stay numeric
+parts.setValue('1')
+const combo = standard.combobox({ options: typedChoices })
+combo.setOptions(typedChoices.slice(1))
+combo.cancelEdit()
+combo.destroy()
+standard.enumInput({ options: typedChoices }).setValue(3)
+standard.arrayEditor({ value: ['oak'] }).insert('pine')
+standard.fileInput({ multiple: true, onChange: (files) => files.map((f) => f.name) })
+const pathOptions: standard.PathOptions = {
+  onBrowse: async (path, mode) => (mode === 'folder' ? path : undefined),
+  onError: (error: unknown) => console.warn(error),
+}
+standard.pathInput(pathOptions).destroy()
+editor
+  .filePathInput({
+    ...pathOptions,
+    preview: (path) => ({ node: document.createTextNode(path), dispose() {} }),
+  })
+  .cancelEdit()
+// @ts-expect-error pickers return a path or cancellation
+standard.pathInput({ onBrowse: async () => false })
+const bar = standard.progress({ indeterminate: true })
+bar.setIndeterminate(false)
+standard.paintProgress(bar, 33)
+bar.setValue(50)
+const amount: number | undefined = bar.getValue()
+const menuItems = [{ label: 'Open', path: 'folder' }]
+const menuTrigger = standard.menuButton({
+  items: () => menuItems,
+  onSelect: (entry) => entry.path.trim(),
+})
+menuTrigger.cancelEdit()
+menuTrigger.destroy()
+modes.setOptions(typedChoices)
+const currentMode: number | undefined = modes.getValue()
+// @ts-expect-error choice can be cleared by option replacement
+const requiredMode: number = modes.getValue()
+modes.destroy()
+field.cancelEdit()
+field.destroy()
+const surface = { anchor: button, items: menuItems }
+standard.menu(surface).close()
+standard.quickPick(surface).reposition()
+standard.contextMenu(button, { items: menuItems })()
+standard.popover({ anchor: button, content: 'Label' }).close(false)
+standard.tooltip(button, { text: 'Help' })()
+standard.drawer({ label: 'Settings', content: 'Settings' }).showModal()
+standard.dialog({ label: 'Save', content: controls }).close()
+standard.confirmAction({ message: 'Delete?', accept: 'Delete', cancel: 'Cancel', anchor: button })
+standard.toast('Done').close()
+standard.getLocale().toUpperCase()
+
+const message = standard.banner({ label: 'Hint', content: standard.text({ text: 'Ready' }) })
+const labels = standard.row([
+  standard.tag({ text: 'Tag' }),
+  standard.badge({ text: 'A' }),
+  standard.divider(),
+])
+const box = standard.panel([
+  standard.spinner(),
+  standard.icon('layers'),
+  standard.image({ src: 'logo.svg' }),
+])
+const area = standard.scrollArea([standard.disclosure({ label: 'Tools', children: [labels] })])
+standard.split(area, box).setValue(40)
+standard.absolute([{ content: standard.view([message]), left: 10 }])
+standard.breadcrumbs({ items: menuItems, onChange: (item) => item.path.trim() })
+standard.seriesChart({ series: [] }).setValue([{ label: 'Cost', values: [1, 2] }])
+standard.list({ items: entries }).setSelection(['1'])
+standard
+  .table({ rows: entries, columns: [{ key: 'id', label: 'ID', render: (row) => row.path }] })
+  .setRows([])
+
+editor.anchorPicker().setValue(3)
+editor.curveInput().setValue([0.25, 0.1, 0.25, 1])
+editor.gradientInput().cancelEdit()
+editor.codeInput({ readOnly: true }).destroy()
+editor.fileTree({ items }).destroy()
+editor.consolePanel().log('Ready')
+editor.collectionBrowser({ entries }).setFilter('star')
+editor.resourceImagePreview(entries[0])
+editor.changeReview({
+  changes: [{ label: 'Height', before: 0, after: 1 }],
+  onApply: (changes) => changes[0].after.toFixed(),
+})
+editor.keyframe({ label: 'Y' }).setPosition(0.2)
+editor.clipList({ items: [{ id: 1, label: 'Walk', duration: 1 }] }).setValue(1)
+editor.graphNode(nodes[0]).setSelected(false)
+editor.graphMinimap().destroy()
+editor.stateNode({ label: 'Idle' }).focus()
+editor.transitionLink().setEndpoints(0, 0, 12, 14)
+game.ability({ label: 'Jump' }).reset()
+game.lensTabs({ label: 'Views', items: typedChoices }).setValue(1)
+game.slide({ label: 'Open', onConfirm: (trigger) => trigger.focus() })
+standard.select({ options: ['wide', 'compact'] }).setValue('wide')
+// @ts-expect-error numeric choices cannot silently produce string callbacks
+standard.segment<number>({ options: ['one'] })
+standard.segment<'a' | 'b'>({ options: ['a', 'b'] })
+standard.segment({ options: ['day', 'night'], value: 'day', onChange: (v) => v.toUpperCase() })
+standard.radioGroup({ options: typedChoices, onChange: (v) => v.toFixed() })
+standard.combobox({ options: ['rose', 'blue'], onChange: (v) => v.toUpperCase() })

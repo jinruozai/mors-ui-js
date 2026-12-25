@@ -104,8 +104,9 @@ export function pathInput(opt = {}) {
   function apply(v) {
     if (disposed || typeof v !== 'string' || opt.disabled) return
     setValue(v)
+    const owner = revision
     opt.onChange?.(v, field)
-    opt.onCommit?.(v, field)
+    if (owner === revision && !disposed) opt.onCommit?.(v, field)
   }
   const browse = button({
     label: msg('browse'),
@@ -116,7 +117,15 @@ export function pathInput(opt = {}) {
     disabled: opt.disabled || !opt.onBrowse,
     async onClick() {
       const request = ++revision
-      const result = await opt.onBrowse(field.value, opt.mode || 'file')
+      let result
+      try {
+        result = await opt.onBrowse(field.value, opt.mode || 'file')
+      } catch (error) {
+        if (disposed || request !== revision || error?.name === 'AbortError') return
+        if (opt.onError) opt.onError(error)
+        else console.error(error)
+        return
+      }
       if (request === revision) apply(result)
     },
   })

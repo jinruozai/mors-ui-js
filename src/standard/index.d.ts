@@ -102,7 +102,8 @@ export function toggle(options?: Field<boolean>): HTMLLabelElement & ValueContro
 export function check(
   options?: Field<boolean> & { radio?: boolean; name?: string },
 ): HTMLLabelElement & ValueControl<boolean>
-export type Choice<T> = string | { label: string; value: T; disabled?: boolean; icon?: string }
+export type Choice<T> =
+  (NoInfer<T> & string) | { label: string; value: T; disabled?: boolean; icon?: string }
 export interface Choices<T, E> extends Field<T, E> {
   options: Choice<T>[]
 }
@@ -117,12 +118,12 @@ export function segment<T = string>(
 ): HTMLDivElement & ValueControl<T | undefined>
 export function combobox<T = string>(
   options: Choices<T, HTMLInputElement> & { placeholder?: string; empty?: string; freeText?: false },
-): HTMLDivElement &
-  ValueControl<T | undefined> & { destroy(): void; setOptions(options: Choice<T>[]): void }
+): HTMLDivElement & ValueControl<T | undefined> & Editable & { setOptions(options: Choice<T>[]): void }
 export function combobox(
   options: Choices<string, HTMLInputElement> & { placeholder?: string; empty?: string; freeText: true },
 ): HTMLDivElement &
-  ValueControl<string | undefined> & { destroy(): void; setOptions(options: Choice<string>[]): void }
+  ValueControl<string | undefined> &
+  Editable & { setOptions(options: Choice<string>[]): void }
 export function tagInput(
   options?: Base & {
     value?: string[]
@@ -185,7 +186,8 @@ export function colorInput(
 ): HTMLDivElement & Editable & ValueControl<number[]>
 export function progress(
   options?: Base & { value?: number; shape?: 'circle' | 'linear'; indeterminate?: boolean },
-): HTMLDivElement
+): HTMLDivElement &
+  Writable<number> & { getValue(): number | undefined; setIndeterminate(value: boolean): void }
 export function paintProgress(el: HTMLElement, value: number): void
 export function paintRange(
   el: HTMLInputElement,
@@ -414,7 +416,7 @@ export function menuButton<T extends MenuItem>(
     align?: SurfaceOptions['align']
     onSelect?: (item: T) => void
   },
-): HTMLButtonElement
+): HTMLButtonElement & Editable
 export type MenuOption<T> = MenuItem & { value: T }
 export function choiceMenu<T>(
   options: Field<T, HTMLButtonElement> & {
@@ -423,7 +425,9 @@ export function choiceMenu<T>(
     search?: boolean
     align?: SurfaceOptions['align']
   },
-): HTMLButtonElement & ValueControl<T> & { setOptions(items: MenuOption<T>[]): void }
+): HTMLButtonElement &
+  Editable &
+  ValueControl<T | undefined> & { setOptions(items: MenuOption<T>[]): void }
 export interface ListItem {
   id: string
   label: string
@@ -484,6 +488,7 @@ export interface PathOptions extends Field<string> {
   mode?: 'file' | 'folder'
   placeholder?: string
   readDrop?: (data: DataTransfer) => string | undefined
+  onError?: (error: unknown) => void
   onBrowse?: (path: string, mode: 'file' | 'folder') => string | undefined | Promise<string | undefined>
 }
 export function pathInput(options?: PathOptions): HTMLDivElement & Editable & ValueControl<string>

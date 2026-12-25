@@ -69,7 +69,7 @@ This is a modern browser library. The host supplies file access, persistence and
 
 The [run controls](./examples/run-bar.js) in the 36px header preview the project or current clip using sample animation data. You can pause, restart, stop, use arrow keys in game input mode, switch cameras and run in a separate window. The language selector covers the header, project menu, main panel titles and search hints.
 
-Run `npm ci`, `npx playwright install chromium firefox webkit` and `npm test` for type checking and browser tests.
+Run `npm ci`, `npx playwright install chromium firefox webkit` and `npm run verify` for formatting, type checking, browser tests and a packed consumer check. Pin tested Git revisions and review the [changelog](./CHANGELOG.md) before upgrading.
 
 ### Node editors
 

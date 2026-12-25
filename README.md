@@ -32,10 +32,10 @@ npm run dev
 
 ## 在自己的项目里使用
 
-从 GitHub 安装。要锁定依赖，可在地址后加入 `#` 和提交 SHA。
+从 GitHub 安装。生产项目建议用已验证的完整提交 SHA 锁定依赖，并提交锁文件。升级前查看[变更记录](./CHANGELOG.md)。
 
 ```sh
-npm install git+https://github.com/jinruozai/mors-ui-js.git
+npm install "git+https://github.com/jinruozai/mors-ui-js.git#<commit-sha>"
 ```
 
 在支持 CSS 导入的构建工具中使用下面的示例。只用标准控件时，加载标准样式即可。
@@ -176,8 +176,7 @@ document.body.append(view)
 ```sh
 npm ci
 npx playwright install chromium firefox webkit
-npm test
-npm pack --dry-run
+npm run verify
 ```
 
 测试包含 TypeScript 调用检查和真实浏览器交互。可通过 `CHROME_PATH` 指向已安装的 Chrome。开发流程和新增控件的约定见 [CONTRIBUTING.md](./CONTRIBUTING.md)。

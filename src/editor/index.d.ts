@@ -222,7 +222,7 @@ export function resourceField<T extends Resource>(
     onChange?: (id: string) => void
     onCommit?: (id: string) => void
   },
-): HTMLButtonElement & ValueControl<string | undefined>
+): HTMLButtonElement & Editable & ValueControl<string | undefined>
 export interface PreviewLease {
   node: Node
   dispose?(): void
